@@ -238,6 +238,16 @@ Esta sección es la referencia para animar una cafetera o una receta nueva con e
 - `prefers-reduced-motion` y `reducedMotion`: sin animaciones continuas y cambio de cámara inmediato.
 - Constantes que se pueden ajustar sin tocar specs: `POUR_WINDOW`, `FLIP_PORTION`, `PLUNGER_INSERT_PORTION`, `CAP_WINDOW` e `IDLE_PREVIEW_PROGRESS` (en `scene-state.ts`), `MAX_FILTER_WATER` (en `brewer-models.ts`), `MAX_GRAINS` y la densidad de granos (en `grains.ts`) y `CAMERA_TILT_MS` (en `useCameraTilt.ts`).
 
+### Ajustes posteriores (2026-12-08, pedidos por el usuario)
+- **Pausa**: al pausar o terminar, `ProceduralBrewScene` recibe `paused` y el contenedor expone `data-paused="true"`. El CSS pone `animation-play-state: paused` en todas las animaciones continuas: quedan quietas donde están y siguen desde ahí al reanudar. No se usa `animation: none`, que las devolvería al inicio. La reposición previa en reposo sigue animada.
+- **Tazas del rendimiento (C-17 D-03)**: las tres tazas usan la misma silueta con el `viewBox` recortado y alturas de 12, 14 y 17 px. Antes, la chica era un dibujo más chico dentro del mismo cuadro y se veía diminuta. Las cifras pasan de `font-bold` a peso normal.
+- **Foto de molienda gruesa**: la de Alorin tiene mucha cascarilla clara y se lee como yerba. Retocarla (recorte o limpieza) no alcanzó.
+  - El usuario aprobó reemplazarla por [la foto de Michael Burrows en Pexels](https://www.pexels.com/photo/ground-coffee-in-cup-with-paper-filter-7125650/) (Pexels License).
+  - Descarga de 1200×1800, recorte 900×600 de la zona nítida y salida a 600×400 (92 KB, con el ajuste de tono) en `public/images/grind/coarse.jpg` y `design-system/assets/photos/grind-coarse.jpg`. El crédito de la tarjeta pasa a "Foto: Michael Burrows, Pexels License".
+  - Es un asset compartido, así que el design system sube a la revisión 8 (`README.md`, `brand.md`, `.active-orchestrator-state.json`).
+  - Mockups afectados: el de la estación de C-17 (archivado) cargaba las fotos de Alorin desde Wikimedia, así que no cambia. Ningún mockup de C-19 usa la foto.
+  - La foto original era mucho más oscura que las otras tres. El usuario descartó usar la de Alorin con menos zoom: el recorte ya cubre casi todo el café del tazón y la cascarilla se sigue viendo. Se comparó en la tarjeta con dos ajustes de tono (`mockups/verify/c19-fix-grind-coarse-tone-options.png`) y el usuario eligió el más cálido: sombras levantadas (gamma 0,62) y ganancia R 1,35 / G 1,02 / B 0,55, hacia el marrón de la serie de Alorin. La licencia de Pexels permite modificarla.
+
 ## Risks / Trade-offs
 
 - **La vista de costado se ve más geométrica que el dibujo aprobado.** → La galería de consistencia del mockup compara las 6 de costado. Las proporciones se calibran contra las siluetas actuales antes de aprobar.

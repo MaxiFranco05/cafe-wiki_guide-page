@@ -58,6 +58,8 @@ export interface ProceduralBrewSceneProps {
   /** Recipe phases, so the scene can follow the sequence (filter drain, plunger, cap, flip). */
   readonly phases?: readonly ScenePhase[];
   readonly phaseIndex?: number;
+  /** Freezes every continuous animation in place (paused or completed brew). */
+  readonly paused?: boolean;
 }
 
 /**
@@ -74,6 +76,7 @@ export const ProceduralBrewScene = memo(function ProceduralBrewScene({
   className,
   phases,
   phaseIndex,
+  paused = false,
 }: ProceduralBrewSceneProps) {
   const osReducedMotion = usePrefersReducedMotion();
   const effectiveReducedMotion = reducedMotion ?? osReducedMotion;
@@ -132,6 +135,7 @@ export const ProceduralBrewScene = memo(function ProceduralBrewScene({
       ref={wrapperRef}
       className={['brew-scene', 'procedural-svg-wrapper', className ?? ''].filter(Boolean).join(' ')}
       data-reduced-motion={effectiveReducedMotion ? 'true' : 'false'}
+      data-paused={paused ? 'true' : 'false'}
       data-tilting="false"
       style={initialCamera}
     >

@@ -10,12 +10,14 @@ export interface CupYieldProps {
 
 const CUP_ORDER: readonly CupSizeId[] = ['small', 'medium', 'large'];
 
-/** Cup outlines grow with the cup size; heights 11 / 13 / 15 px (C-17 D-03). */
-const CUP_ICON: Readonly<Record<CupSizeId, { readonly height: number; readonly body: string; readonly handle: string }>> = {
-  small: { height: 11, body: 'M8 12h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-6Z', handle: 'M20 14h2a2.5 2.5 0 0 1 0 5h-2' },
-  medium: { height: 13, body: 'M6 8h15v9a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6V8Z', handle: 'M21 10h2a3 3 0 0 1 0 6h-2' },
-  large: { height: 15, body: 'M4 3h18v14a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V3Z', handle: 'M22 6h2.5a3.5 3.5 0 0 1 0 7H22' },
-};
+/**
+ * One cup outline, scaled by size so the difference reads as size and not as a different icon.
+ * The viewBox is cropped to the cup, so the small cup stays legible (C-17 D-03, adjusted in C-19).
+ */
+const CUP_BODY = 'M4 3h18v14a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V3Z';
+const CUP_HANDLE = 'M22 6h2.5a3.5 3.5 0 0 1 0 7H22';
+const CUP_VIEWBOX = '2.5 1.5 25 24';
+const CUP_HEIGHT: Readonly<Record<CupSizeId, number>> = { small: 12, medium: 14, large: 17 };
 
 function safeEstimate(totalWaterMl: number, coffeeGrams: number, cupSizeMl: number): number | null {
   try {
@@ -53,18 +55,18 @@ export const CupYield: React.FC<CupYieldProps> = ({ totalWaterMl, coffeeGrams })
             </span>
           )}
           <span className="inline-flex items-end gap-0.5" aria-hidden="true">
-            <b className="text-xs leading-none font-bold tabular-nums">{formatHalves(values[index] ?? 0)}</b>
+            <b className="text-xs leading-none font-normal tabular-nums">{formatHalves(values[index] ?? 0)}</b>
             <svg
-              height={CUP_ICON[size].height}
-              viewBox="0 0 30 26"
+              height={CUP_HEIGHT[size]}
+              viewBox={CUP_VIEWBOX}
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="2"
               strokeLinejoin="round"
               style={{ width: 'auto' }}
             >
-              <path d={CUP_ICON[size].body} />
-              <path d={CUP_ICON[size].handle} />
+              <path d={CUP_BODY} />
+              <path d={CUP_HANDLE} />
             </svg>
           </span>
         </React.Fragment>

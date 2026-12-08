@@ -113,3 +113,10 @@ El sistema SHALL dibujar la AeroPress apoyada sobre el émbolo cuando la directi
 #### Scenario: Directivas existentes sin orientación
 - **WHEN** la escena recibe cualquier directiva sin `vesselOrientation`
 - **THEN** expone `data-orientation="upright"` y la dibuja como hasta ahora
+
+### Requirement: Escena congelada al pausar
+El sistema SHALL congelar en su posición actual todas las animaciones continuas de la escena (granos, cuchara, remolino, órbita, gotas, ondas y burbujas) mientras la preparación está en pausa o terminada, y SHALL reanudarlas desde ese punto al reanudar.
+
+#### Scenario: Pausar mientras se revuelve
+- **WHEN** la preparación está corriendo en un paso con cuchara y el usuario pausa
+- **THEN** el contenedor de la escena expone `data-paused="true"`, la cuchara y el remolino quedan quietos donde estaban, y al reanudar vuelve a `data-paused="false"` y siguen girando

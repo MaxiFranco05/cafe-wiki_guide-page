@@ -6,7 +6,9 @@ const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
  * Orientative particle size per method (Honest Coffee Guide, accessed 2026-12-07; the page itself says
  * ranges are where most grounds lie, not hard limits) and the reference photo level shown in the station.
  * Chemex and Melitta use the general pour-over entry because the source has no specific one.
- * Photos: one consistent series by Alorin on Wikimedia Commons (CC BY 4.0), center-cropped (C-17 D-05).
+ * Photos: fine, medium and medium-coarse from one series by Alorin on Wikimedia Commons (CC BY 4.0),
+ * center-cropped (C-17 D-05). Coarse is by Michael Burrows on Pexels (Pexels License): the Alorin coarse
+ * photo had so much pale chaff that it read as yerba mate (C-19 follow-up).
  */
 export const GRIND_REFERENCE_DATA: GrindReferenceCatalog = {
   source: {
@@ -43,9 +45,9 @@ export const GRIND_REFERENCE_DATA: GrindReferenceCatalog = {
     },
     coarse: {
       src: '/images/grind/coarse.jpg',
-      author: 'Alorin',
-      license: 'CC BY 4.0',
-      sourceUrl: `${COMMONS}Coarsely_grounded_coffee_beans_in_white_bowl.png`,
+      author: 'Michael Burrows',
+      license: 'Pexels License',
+      sourceUrl: 'https://www.pexels.com/photo/ground-coffee-in-cup-with-paper-filter-7125650/',
     },
   },
 };

@@ -161,6 +161,12 @@ describe('BrewTimer (variant B live panel)', () => {
     expect(screen.getByRole('button', { name: /reanudar/i })).toBeInTheDocument();
     expect(h.wakeCalls).toContain('release');
     expect(screen.queryByText('Pantalla activa')).not.toBeInTheDocument();
+    // C-19: the scene freezes its loops (stirring, drips) while paused and resumes with the timer.
+    expect(document.querySelector('.brew-scene')?.getAttribute('data-paused')).toBe('true');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /reanudar/i }));
+    });
+    expect(document.querySelector('.brew-scene')?.getAttribute('data-paused')).toBe('false');
   });
 
   it('reset returns to 00:00 on phase 1', async () => {

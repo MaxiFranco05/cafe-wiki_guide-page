@@ -15,14 +15,14 @@
 
 ## Fotos de molienda (Rev 6, C-17)
 
-Recorte central (1200×800 → 600×400) de una misma serie de Wikimedia Commons, autor **Alorin**, licencia **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**. La licencia exige crédito: la tarjeta de molienda de la estación muestra "Foto: Alorin, CC BY 4.0" con enlace al archivo.
+Fina, media y media-gruesa: recorte central (1200×800 → 600×400) de una misma serie de Wikimedia Commons, autor **Alorin**, licencia **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**. La licencia exige crédito: la tarjeta de molienda de la estación muestra "Foto: Alorin, CC BY 4.0" con enlace al archivo.
 
 | Archivo | Original |
 |---|---|
 | `grind-fine.jpg` | [Finely grounded coffee beans in white bowl](https://commons.wikimedia.org/wiki/File:Finely_grounded_coffee_beans_in_white_bowl.png) |
 | `grind-medium.jpg` | [Grounded coffee beans in white bowl](https://commons.wikimedia.org/wiki/File:Grounded_coffee_beans_in_white_bowl.png) |
 | `grind-medium-coarse.jpg` | [Less coarsely grounded coffee beans in white bowl](https://commons.wikimedia.org/wiki/File:Less_coarsely_grounded_coffee_beans_in_white_bowl.png) |
-| `grind-coarse.jpg` | [Coarsely grounded coffee beans in white bowl](https://commons.wikimedia.org/wiki/File:Coarsely_grounded_coffee_beans_in_white_bowl.png) |
+| `grind-coarse.jpg` | Rev 8 (C-19): [ground-coffee-in-cup-with-paper-filter-7125650](https://www.pexels.com/photo/ground-coffee-in-cup-with-paper-filter-7125650/), autor **Michael Burrows**, [Pexels License](https://www.pexels.com/license/). Recorte 900×600 de la zona nítida (de 1200×1800) → 600×400, con ajuste de tono hacia el marrón cálido de la serie de Alorin (sombras levantadas con gamma 0,62 y ganancia R 1,35 / G 1,02 / B 0,55). Reemplaza a la de Alorin, que por la cascarilla clara se leía como yerba mate. |
 
 ## Fotos del inicio y de la Wiki (Rev 7, C-18)
 

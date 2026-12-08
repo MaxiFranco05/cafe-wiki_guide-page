@@ -35,6 +35,12 @@ Criterios de aceptación visuales: mockup aprobado `mockups/scene.html` (revisi�
 - [x] 5.1 Dev server: capturas 390×844 y 1440×900 de V60 (bloom arriba, vertido de costado, drenado), AeroPress (cuchara, prensado), AeroPress invertida (tapa, volteo) y prensa francesa (costra, prensado) en `mockups/verify/`, comparadas con el mockup aprobado, sin errores de consola
 - [x] 5.2 Registrar `Visual verify` en `design.md`
 
+## 6. Ajustes posteriores (pedidos por el usuario el 2026-12-08)
+
+- [x] 6.1 Congelar las animaciones de la escena al pausar o terminar (`paused` → `data-paused`, `animation-play-state: paused`), con tests en `procedural-brew-scene.test.tsx` y `brew-timer.test.tsx`
+- [x] 6.2 Tazas del rendimiento: misma silueta recortada en 12/14/17 px y cifras en peso normal, con `cup-yield.test.tsx` y captura `mockups/verify/c19-fix-cups-mobile.png`
+- [x] 6.3 Reemplazar la foto de molienda gruesa (parece yerba por la cascarilla) por la de Michael Burrows (Pexels, aprobada por el usuario), con test de crédito en `grind-reference.catalog.test.ts` y capturas `mockups/verify/c19-fix-grind-coarse-*.png`
+
 ## Workflow follow-up
 
 - Commit en `dev` con Conventional Commits, solo con confirmación del usuario.

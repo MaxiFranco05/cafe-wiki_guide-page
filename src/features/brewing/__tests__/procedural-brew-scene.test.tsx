@@ -364,6 +364,16 @@ describe('Reduced motion and preview wrapper', () => {
     Reflect.deleteProperty(window, 'matchMedia');
   });
 
+  it('freezes every continuous animation while the brew is paused', () => {
+    const stir = directive({ vesselType: 'beaker_french_press', agitator: 'spoon_stir', coffeeBedTurbulence: 'active_slurry' });
+    const { container, rerender } = render(<ProceduralBrewScene directive={stir} progress={0.5} reducedMotion={false} />);
+    const wrapper = container.querySelector('.brew-scene') as HTMLElement;
+    expect(wrapper.dataset.paused).toBe('false');
+    rerender(<ProceduralBrewScene directive={stir} progress={0.5} reducedMotion={false} paused />);
+    expect(wrapper.dataset.paused).toBe('true');
+    expect(container.querySelector('[data-primitive="spoon"]')).not.toBeNull();
+  });
+
   it('delegates BrewPreviewVesselSvg to the scene', () => {
     const { container } = render(<BrewPreviewVesselSvg directive={directive({ vesselType: 'hourglass_chemex' })} reducedMotion />);
     expect(container.querySelector('svg[data-vessel="hourglass_chemex"]')).not.toBeNull();

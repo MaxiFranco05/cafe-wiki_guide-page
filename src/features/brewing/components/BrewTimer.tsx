@@ -405,6 +405,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
             progress={sceneProgress}
             phases={phases}
             phaseIndex={activeIndex}
+            paused={status === 'paused' || isCompleted}
             reducedMotion={reducedMotion}
             className="brew-timer-scene"
           />

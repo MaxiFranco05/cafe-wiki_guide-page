@@ -30,12 +30,22 @@ describe('grind reference catalog (C-17 D-04/D-05)', () => {
     expect(GRIND_REFERENCE.source.accessedOn).toBe('2026-12-07');
   });
 
-  it('credits every photo (CC BY 4.0, Alorin) with a link to its Commons file', () => {
-    for (const photo of Object.values(GRIND_PHOTOS)) {
-      expect(photo.src).toMatch(/^\/images\/grind\/(fine|medium|medium-coarse|coarse)\.jpg$/);
+  it('credits the Alorin series (CC BY 4.0) with a link to its Commons file', () => {
+    for (const level of ['fine', 'medium', 'medium-coarse'] as const) {
+      const photo = GRIND_PHOTOS[level];
+      expect(photo.src).toBe(`/images/grind/${level}.jpg`);
       expect(photo.author).toBe('Alorin');
       expect(photo.license).toBe('CC BY 4.0');
       expect(photo.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:.+\.png$/);
     }
+  });
+
+  it('uses a chaff-free coarse photo credited to its Pexels author (C-19 follow-up)', () => {
+    expect(GRIND_PHOTOS.coarse).toEqual({
+      src: '/images/grind/coarse.jpg',
+      author: 'Michael Burrows',
+      license: 'Pexels License',
+      sourceUrl: 'https://www.pexels.com/photo/ground-coffee-in-cup-with-paper-filter-7125650/',
+    });
   });
 });

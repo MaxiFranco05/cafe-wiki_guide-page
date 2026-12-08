@@ -269,6 +269,15 @@
   }
 }
 
+/* Paused or completed brew: freeze every loop where it is instead of resetting it. */
+.brew-scene[data-paused='true'] .scene-spin,
+.brew-scene[data-paused='true'] .scene-orbit,
+.brew-scene[data-paused='true'] .scene-ripple,
+.brew-scene[data-paused='true'] .scene-drop,
+.brew-scene[data-paused='true'] .scene-bubble {
+  animation-play-state: paused;
+}
+
 .brew-scene[data-reduced-motion='true'] .scene-spin,
 .brew-scene[data-reduced-motion='true'] .scene-orbit,
 .brew-scene[data-reduced-motion='true'] .scene-ripple,
