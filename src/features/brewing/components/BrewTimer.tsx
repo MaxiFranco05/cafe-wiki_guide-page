@@ -10,7 +10,8 @@ import {
   formatPaddedClock,
 } from '../utils/brew-station.helpers';
 import { resolvePhaseInstruction, resolvePhaseTitle } from '../utils/recipe-display.helpers';
-import { ProceduralBrewScene, usePrefersReducedMotion } from './ProceduralBrewScene';
+import { usePrefersReducedMotion } from './ProceduralBrewScene';
+import { LiveBrewScene } from './LiveBrewScene';
 import { BELOW_LG_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useIsInView } from '../hooks/useIsInView';
 import { useSwipeCard } from '../hooks/useSwipeCard';
@@ -400,9 +401,12 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
               </div>
             )}
           </div>
-          <ProceduralBrewScene
+          <LiveBrewScene
             directive={phase.svgDirective}
             progress={sceneProgress}
+            live={status === 'running' && !reducedMotion}
+            sample={timer.sample}
+            clock={timer.clock}
             phases={phases}
             phaseIndex={activeIndex}
             paused={status === 'paused' || isCompleted}

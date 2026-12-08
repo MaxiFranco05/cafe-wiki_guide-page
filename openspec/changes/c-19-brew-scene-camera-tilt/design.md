@@ -239,6 +239,11 @@ Esta sección es la referencia para animar una cafetera o una receta nueva con e
 - Constantes que se pueden ajustar sin tocar specs: `POUR_WINDOW`, `FLIP_PORTION`, `PLUNGER_INSERT_PORTION`, `CAP_WINDOW` e `IDLE_PREVIEW_PROGRESS` (en `scene-state.ts`), `MAX_FILTER_WATER` (en `brewer-models.ts`), `MAX_GRAINS` y la densidad de granos (en `grains.ts`) y `CAMERA_TILT_MS` (en `useCameraTilt.ts`).
 
 ### Ajustes posteriores (2026-12-08, pedidos por el usuario)
+- **Avance a saltos y desenfoque**: el timer publica el progreso como mucho una vez por segundo o cada 1 % de la fase. En fases largas (infusión de 3:30 en la prensa), eso eran saltos de ~2 s, y cada salto disparaba una transición de `transform` de 120 ms que Chrome dibuja como imagen, borrosa un instante.
+  - `useLiveSceneProgress` muestrea el motor monotónico (`timer.sample()`) en su propio loop de `requestAnimationFrame`, limitado a 125 ms y con pasos mínimos de 0,002.
+  - Solo re-renderiza `LiveBrewScene`, nunca el árbol del timer (`RN-UX-04`). Ignora lecturas de la fase siguiente hasta que el padre cambia de fase.
+  - Se quitaron las transiciones de `transform` de `.scene-grain-layer` y `.scene-stream`.
+  - Con movimiento reducido, en pausa y en reposo usa el progreso publicado.
 - **Pausa**: al pausar o terminar, `ProceduralBrewScene` recibe `paused` y el contenedor expone `data-paused="true"`. El CSS pone `animation-play-state: paused` en todas las animaciones continuas: quedan quietas donde están y siguen desde ahí al reanudar. No se usa `animation: none`, que las devolvería al inicio. La reposición previa en reposo sigue animada.
 - **Tazas del rendimiento (C-17 D-03)**: las tres tazas usan la misma silueta con el `viewBox` recortado y alturas de 12, 14 y 17 px. Antes, la chica era un dibujo más chico dentro del mismo cuadro y se veía diminuta. Las cifras pasan de `font-bold` a peso normal.
 - **Foto de molienda gruesa**: la de Alorin tiene mucha cascarilla clara y se lee como yerba. Retocarla (recorte o limpieza) no alcanzó.

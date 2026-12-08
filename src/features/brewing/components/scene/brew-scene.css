@@ -47,17 +47,12 @@
   transform: translate(100px, calc(100px + var(--z-mid) * var(--cam-cos) * 1px)) scale(1, var(--cam-cos));
 }
 
-.brew-scene .scene-grain-layer,
-.brew-scene .scene-stream {
-  transition: transform 120ms linear;
-}
-
 /* Pour impact moves on the plane: depth offset shrinks toward the side view. */
 .brew-scene .scene-stream {
   transform: translate(calc(var(--ix) * 1px), calc(var(--iy) * var(--cam-sin) * 1px));
-  transition:
-    transform 120ms linear,
-    opacity 240ms ease-out;
+  /* No transform transition: the scene now updates ~8 times per second (useLiveSceneProgress), and
+     transform transitions on SVG make Chrome rasterize the layer, which looked blurry on each step. */
+  transition: opacity 240ms ease-out;
 }
 
 .brew-scene[data-tilting='true'] .scene-stream {
