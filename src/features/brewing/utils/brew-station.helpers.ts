@@ -7,14 +7,21 @@ export interface MethodVisualAsset {
   readonly objectPosition?: string;
 }
 
+/** One photo per vessel (C-16 D-01); the same files the Wiki brewer cards use. */
 const METHOD_VISUAL_ASSETS: Readonly<Record<BrewMethod['id'], MethodVisualAsset>> = {
   v60: { imageSrc: '/images/coffee/v60-moody.jpg' },
   chemex: { imageSrc: '/images/coffee/immersion-moody.jpg' },
-  melitta: { imageSrc: '/images/coffee/v60-moody.jpg', objectPosition: 'center bottom' },
-  aeropress: { imageSrc: '/images/coffee/pro-machine-moody.jpg', objectPosition: 'right center' },
-  'french-press': { imageSrc: '/images/coffee/immersion-moody.jpg', objectPosition: 'right center' },
+  melitta: { imageSrc: '/images/coffee/melitta-moody.jpg' },
+  aeropress: { imageSrc: '/images/coffee/aeropress-moody.jpg' },
+  'french-press': { imageSrc: '/images/coffee/french-press-moody.jpg' },
   espresso: { imageSrc: '/images/coffee/espresso-moody.jpg' },
 };
+
+/** Home hero photo (C-16 D-02, option A approved): never reused by a method card. */
+export const HOME_HERO_PHOTO: MethodVisualAsset = { imageSrc: '/images/coffee/pro-machine-moody.jpg' };
+
+/** Intrinsic size of every photo in public/images/coffee (prevents layout shift, C-16 D-08). */
+export const COFFEE_PHOTO_SIZE = { width: 1200, height: 670 } as const;
 
 /**
  * Resolves static photography path and framing alignment for a brew method.
@@ -110,4 +117,15 @@ export function formatPaddedClock(totalSeconds: number): string {
  */
 export function getMethodVesselType(method: BrewMethod): SvgStageDirective['vesselType'] {
   return method.profiles[0]?.phases[0]?.svgDirective.vesselType ?? 'cone_v60';
+}
+
+/**
+ * Formats a half-step quantity with a fraction glyph: 0.5 -> "½", 1.5 -> "1½", 2 -> "2" (C-17 cup yield).
+ */
+export function formatHalves(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return '0';
+  const whole = Math.floor(value);
+  const hasHalf = value - whole >= 0.5;
+  if (!hasHalf) return String(whole);
+  return whole === 0 ? '½' : `${whole}½`;
 }

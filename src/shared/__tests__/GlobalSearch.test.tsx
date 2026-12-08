@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -15,6 +15,50 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
     const input = screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i });
     expect(input).toBeInTheDocument();
     expect(input).toHaveAttribute('placeholder', 'Buscar cafetera, grano, cata...');
+  });
+
+  describe('placeholder per viewport (C-16 D-09)', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const stubPhone = (matches: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: matches && query === '(max-width: 639px)',
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+      }));
+
+    it('uses the short placeholder on phones', () => {
+      stubPhone(true);
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <TopNavbar />
+        </MemoryRouter>
+      );
+      expect(screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i })).toHaveAttribute(
+        'placeholder',
+        'Buscar en la guía'
+      );
+    });
+
+    it('keeps the full placeholder from 640px up', () => {
+      stubPhone(false);
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <TopNavbar />
+        </MemoryRouter>
+      );
+      expect(screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i })).toHaveAttribute(
+        'placeholder',
+        'Buscar cafetera, grano, cata...'
+      );
+    });
   });
 
   it('finds brew methods from catalog when typing method queries like v60 or espresso', async () => {

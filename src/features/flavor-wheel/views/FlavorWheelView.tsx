@@ -9,7 +9,7 @@ import { MobileFlavorTreeAccordion } from '../components/MobileFlavorTreeAccordi
 import { SunburstFlavorWheelSvg } from '../components/SunburstFlavorWheelSvg';
 import { useFlavorSelection } from '../hooks/useFlavorSelection';
 import { useGuideDismissed } from '../hooks/useGuideDismissed';
-import { NARROW_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
+import { NARROW_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { countDescriptors } from '../utils/wheel-geometry';
 import '../flavor-wheel.css';
 

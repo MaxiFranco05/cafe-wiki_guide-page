@@ -427,6 +427,28 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 
 ---
 
+## FASE 6 — Pulido de UX (feedback de usuarios)
+
+> Correcciones visuales y de uso detectadas al probar la v1.0.0 con usuarios reales.
+
+### [ ] [C-16] `c-16-home-images-and-sections-polish`
+- **Estado**: `[ ]` en implementación (`openspec/changes/c-16-home-images-and-sections-polish/`)
+- **Scope**: foto propia por cafetera en la home y la estación, hero con "Continuar con {método}", filtros en una fila y tarjeta compacta en mobile, tarjetas de Wiki y Rueda SCA balanceadas, Espresso con "Ratio", placeholder corto del buscador y limpieza de textos sin uso
+- **Dependencias**: C-03, C-10, C-11
+- **Governance**: BAJO
+- **Leer antes**: `openspec/specs/home-method-selector-ui/spec.md`, `design-system/README.md` (`Revision: 5`)
+
+---
+
+### [ ] [C-17] `c-17-brew-station-kitchen-ux`
+- **Estado**: `[ ]` planificado, mockup aprobado (`openspec/changes/c-17-brew-station-kitchen-ux/`)
+- **Scope**: botones −/+ en dosis, rendimiento en tazas, dial táctil, barra de inicio fija, modo cocina mobile, vista previa con swipe, pasos completados que se descartan, reinicio en dos toques, vibración y referencia de molienda con fotos (Alorin, CC BY 4.0)
+- **Dependencias**: C-05, C-08, C-14
+- **Governance**: MEDIO
+- **Leer antes**: `openspec/specs/brew-timer-live-execution-ui/spec.md`, `openspec/specs/brewing-scaling-and-espresso-engine/spec.md`, `openspec/specs/timer-engine-and-kitchen-adapters/spec.md`
+
+---
+
 ## Resumen de Changes
 
 | ID | Change | Fase | Dependencias | Governance | UI Mockup (`system-and-mockups`) |
@@ -446,6 +468,8 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 | `C-12` | `pwa-offline-and-production-readiness` | FASE 4 | `C-08, C-10, C-11` | MEDIO | Sí (Indicador Offline / PWA shell) |
 | `C-13` | `multi-recipe-catalog-and-custom-recipes-domain` | FASE 5 | `C-02, C-04, C-07` | MEDIO | No (esquemas, 19 recetas, motor y storage) |
 | `C-14` | `recipe-selector-and-custom-editor-ui` | FASE 5 | `C-05, C-08, C-13` | MEDIO | Sí (Selector/modal + Editor custom `/brew`) |
+| `C-16` | `c-16-home-images-and-sections-polish` | FASE 6 | `C-03, C-10, C-11` | BAJO | Sí (Home `/`: fotos por método, hero, filtros, tarjetas compactas) |
+| `C-17` | `c-17-brew-station-kitchen-ux` | FASE 6 | `C-05, C-08, C-14` | MEDIO | Sí (Estación: −/+, tazas, dial táctil, modo cocina, swipe, molienda) |
 
 ## Backlog futuro (sin change asignado)
 
@@ -456,8 +480,8 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 - **Glosario**: términos de barismo y cata (bloom, crema, canalización, TDS, etc.).
 - **Autores**: baristas y referentes cuyas recetas usa la app (Hoffmann, Kasuya, Rao, etc.).
 - **Asociaciones**: SCA, World Coffee Research, Q Grader y entidades del café de especialidad.
-- **Catálogo editorial (C-16, a definir)**: historia, simbología e hitos con fuentes para las 60 fichas de la Wiki (C-10 ya tiene el capítulo listo y oculto mientras no haya contenido), y fuentes para la tabla origen ↔ varietal (`src/data/wiki/origin-varietals.ts`).
-- **Imágenes para la PWA (C-12)**: convertir las 12 fotos del design system (620–790 KB cada una) a WebP/AVIF con varios tamaños antes de incluirlas en la caché offline.
+- **Catálogo editorial (sin número asignado)**: historia, simbología e hitos con fuentes para las 60 fichas de la Wiki (C-10 ya tiene el capítulo listo y oculto mientras no haya contenido), y fuentes para la tabla origen ↔ varietal (`src/data/wiki/origin-varietals.ts`).
+- **Imágenes para la PWA**: convertir las 12 fotos del design system (1200×670 px, 60–103 KB cada una) a WebP/AVIF con varios tamaños y `srcset`.
 
 **Primer change recomendado**: `C-01` (`foundation-and-ui-shell`) — levanta desde el primer paso el esqueleto Vite + React + TypeScript con los tokens del Design System aprobado (`design-system/tokens.css`) y el layout navegable para ir viendo los resultados visuales en el navegador a medida que se avanza.
 

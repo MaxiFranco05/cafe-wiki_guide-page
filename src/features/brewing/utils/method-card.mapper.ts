@@ -11,9 +11,9 @@ export interface MethodCardViewModel {
   readonly href: string;
   readonly category: BrewMethod['category'];
   readonly categoryBadge: string;
+  readonly categoryBadgeShort: string;
   readonly vesselType: SvgStageDirective['vesselType'];
   readonly imageSrc: string;
-  readonly objectPosition?: string;
   readonly title: string;
   readonly description: string;
   readonly referenceAuthor: string;
@@ -40,10 +40,8 @@ export function deriveMethodCardViewModel(method: BrewMethod): MethodCardViewMod
   const vesselType = profile.phases[0]?.svgDirective.vesselType ?? 'cone_v60';
   const ratioFormatted = formatRatioNumber(profile.ratio);
 
-  const ratioBadge =
-    method.scalingMode === 'espresso_yield_ratio'
-      ? t('methods.yieldLabel', { yield: ratioFormatted })
-      : t('methods.ratioLabel', { ratio: ratioFormatted });
+  // Every method, Espresso included, labels its brew ratio as "Ratio" (C-16).
+  const ratioBadge = t('methods.ratioLabel', { ratio: ratioFormatted });
 
   const doseBadge = t('methods.doseLabel', { dose: method.defaultDoseGrams });
 
@@ -57,9 +55,9 @@ export function deriveMethodCardViewModel(method: BrewMethod): MethodCardViewMod
     href: `/brew/${method.id}`,
     category: method.category,
     categoryBadge: t(`home.categoryBadges.${method.category}`),
+    categoryBadgeShort: t(`home.categoryBadgesShort.${method.category}`),
     vesselType,
     imageSrc: visual.imageSrc,
-    objectPosition: visual.objectPosition,
     title: t(method.nameKey),
     description: t(profile.descriptionKey),
     referenceAuthor: profile.referenceAuthor,

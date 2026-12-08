@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { METHODS_CATALOG } from '../../data/methods';
 import { WIKI_SECTIONS } from '../../features/wiki/sections';
 import { t } from '../../i18n';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface SearchEntry {
   readonly id: string;
@@ -22,6 +23,8 @@ function normalizeSearchText(input: string): string {
 }
 
 export const GlobalSearch: React.FC = () => {
+  // Short placeholder on phones so it is never cut (C-16 D-09).
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -183,7 +186,7 @@ export const GlobalSearch: React.FC = () => {
           aria-label={t('nav.search.ariaLabel')}
           aria-expanded={showDropdown}
           aria-controls="global-search-results"
-          placeholder={t('nav.search.placeholder')}
+          placeholder={t(isPhone ? 'nav.search.placeholderShort' : 'nav.search.placeholder')}
           onChange={(e) => {
             setQuery(e.target.value);
             setIsOpen(true);
