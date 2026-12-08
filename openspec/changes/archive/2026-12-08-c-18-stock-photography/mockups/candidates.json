@@ -1,0 +1,224 @@
+{
+ "s1": {
+  "hero": {
+   "src": "px",
+   "id": "29621590",
+   "author": "zehra-k-710717493",
+   "link": "https://www.pexels.com/photo/close-up-of-espresso-machine-brewing-coffee-29621590/"
+  },
+  "v60": {
+   "src": "us",
+   "id": "aN8NihFnzWU",
+   "author": "kvncnls",
+   "link": "https://unsplash.com/photos/aN8NihFnzWU"
+  },
+  "chemex": {
+   "src": "px",
+   "id": "11069896",
+   "author": "evlivanburak",
+   "link": "https://www.pexels.com/photo/coffee-in-jar-11069896/"
+  },
+  "melitta": {
+   "src": "us",
+   "id": "wPDrnku_XJg",
+   "author": "sarah35",
+   "link": "https://unsplash.com/photos/wPDrnku_XJg"
+  },
+  "aeropress": {
+   "src": "px",
+   "id": "2074121",
+   "author": "viktoria-alipatova-1083711",
+   "link": "https://www.pexels.com/photo/person-pouring-liquid-on-black-and-brown-container-2074121/"
+  },
+  "french-press": {
+   "src": "px",
+   "id": "22608915",
+   "author": "viniciusvieirafotografia",
+   "link": "https://www.pexels.com/photo/coffee-in-a-percolator-22608915/"
+  },
+  "espresso": {
+   "src": "px",
+   "id": "32488184",
+   "author": "userpascal",
+   "link": "https://www.pexels.com/photo/freshly-brewed-espresso-in-glass-cup-32488184/"
+  },
+  "moka": {
+   "src": "px",
+   "id": "15444159",
+   "author": "efe-ersoy-393937500",
+   "link": "https://www.pexels.com/photo/pot-on-stove-15444159/"
+  },
+  "siphon": {
+   "src": "px",
+   "id": "22039679",
+   "author": "wsilvasjb",
+   "link": "https://www.pexels.com/photo/coffee-filter-next-to-white-cups-on-table-22039679/"
+  },
+  "cezve": {
+   "src": "us",
+   "id": "5QA1oWxgBIE",
+   "author": "carouliss",
+   "link": "https://unsplash.com/photos/5QA1oWxgBIE"
+  },
+  "drip": {
+   "src": "us",
+   "id": "AjcABUQ7WuA",
+   "author": "ronan18",
+   "link": "https://unsplash.com/photos/AjcABUQ7WuA"
+  },
+  "beans": {
+   "src": "px",
+   "id": "19162213",
+   "author": "mographe",
+   "link": "https://www.pexels.com/photo/dark-coffee-beans-19162213/"
+  }
+ },
+ "final": {
+  "hero": {
+   "src": "px",
+   "id": "29621590",
+   "author": "zehra-k-710717493",
+   "link": "https://www.pexels.com/photo/close-up-of-espresso-machine-brewing-coffee-29621590/"
+  },
+  "v60": {
+   "src": "us",
+   "id": "qA02F8NIk5U",
+   "author": "seanbenesh",
+   "link": "https://unsplash.com/photos/qA02F8NIk5U"
+  },
+  "chemex": {
+   "src": "px",
+   "id": "14747990",
+   "author": "vintagelenses",
+   "link": "https://www.pexels.com/photo/bowl-with-liquid-and-vase-with-strings-14747990/"
+  },
+  "melitta": {
+   "src": "px",
+   "id": "26711778",
+   "author": "jonathanborba",
+   "link": "https://www.pexels.com/photo/person-preparing-a-coffee-26711778/"
+  },
+  "aeropress": {
+   "src": "px",
+   "id": "20372609",
+   "author": "masudriguez",
+   "link": "https://www.pexels.com/photo/woman-brewing-coffee-at-cafe-20372609/"
+  },
+  "french-press": {
+   "src": "px",
+   "id": "12247242",
+   "author": "pudinx",
+   "link": "https://www.pexels.com/photo/photo-of-a-french-press-coffee-maker-12247242/"
+  },
+  "espresso": {
+   "src": "px",
+   "id": "32488184",
+   "author": "userpascal",
+   "link": "https://www.pexels.com/photo/freshly-brewed-espresso-in-glass-cup-32488184/"
+  },
+  "moka": {
+   "src": "px",
+   "id": "714563",
+   "author": "three-shots-21264",
+   "link": "https://www.pexels.com/photo/stainless-steel-coffee-maker-on-stove-714563/"
+  },
+  "siphon": {
+   "src": "us",
+   "id": "m3gnv-H69Rs",
+   "author": "onice",
+   "link": "https://unsplash.com/photos/m3gnv-H69Rs"
+  },
+  "cezve": {
+   "src": "px",
+   "id": "11065388",
+   "author": "rukiye-demir-169878558",
+   "link": "https://www.pexels.com/photo/coffee-cup-in-metal-tableware-11065388/"
+  },
+  "drip": {
+   "src": "px",
+   "id": "8937257",
+   "author": "thirdman",
+   "link": "https://www.pexels.com/photo/coffee-being-brewed-8937257/"
+  },
+  "beans": {
+   "src": "us",
+   "id": "YC6RVdoTtIk",
+   "author": "timmossholder",
+   "link": "https://unsplash.com/photos/YC6RVdoTtIk"
+  }
+ },
+ "s2": {
+  "hero": {
+   "src": "px",
+   "id": "2128018",
+   "author": "ekrulila",
+   "link": "https://www.pexels.com/photo/shallow-focus-photography-of-clear-drinking-glass-in-beverage-maker-2128018/"
+  },
+  "v60": {
+   "src": "us",
+   "id": "qA02F8NIk5U",
+   "author": "seanbenesh",
+   "link": "https://unsplash.com/photos/qA02F8NIk5U"
+  },
+  "chemex": {
+   "src": "px",
+   "id": "14747990",
+   "author": "vintagelenses",
+   "link": "https://www.pexels.com/photo/bowl-with-liquid-and-vase-with-strings-14747990/"
+  },
+  "melitta": {
+   "src": "px",
+   "id": "26711778",
+   "author": "jonathanborba",
+   "link": "https://www.pexels.com/photo/person-preparing-a-coffee-26711778/"
+  },
+  "aeropress": {
+   "src": "px",
+   "id": "20372609",
+   "author": "masudriguez",
+   "link": "https://www.pexels.com/photo/woman-brewing-coffee-at-cafe-20372609/"
+  },
+  "french-press": {
+   "src": "px",
+   "id": "12247242",
+   "author": "pudinx",
+   "link": "https://www.pexels.com/photo/photo-of-a-french-press-coffee-maker-12247242/"
+  },
+  "espresso": {
+   "src": "us",
+   "id": "DnyhOAB0qTw",
+   "author": "richgascho",
+   "link": "https://unsplash.com/photos/DnyhOAB0qTw"
+  },
+  "moka": {
+   "src": "px",
+   "id": "714563",
+   "author": "three-shots-21264",
+   "link": "https://www.pexels.com/photo/stainless-steel-coffee-maker-on-stove-714563/"
+  },
+  "siphon": {
+   "src": "us",
+   "id": "m3gnv-H69Rs",
+   "author": "onice",
+   "link": "https://unsplash.com/photos/m3gnv-H69Rs"
+  },
+  "cezve": {
+   "src": "px",
+   "id": "11065388",
+   "author": "rukiye-demir-169878558",
+   "link": "https://www.pexels.com/photo/coffee-cup-in-metal-tableware-11065388/"
+  },
+  "drip": {
+   "src": "px",
+   "id": "8937257",
+   "author": "thirdman",
+   "link": "https://www.pexels.com/photo/coffee-being-brewed-8937257/"
+  },
+  "beans": {
+   "src": "us",
+   "id": "YC6RVdoTtIk",
+   "author": "timmossholder",
+   "link": "https://unsplash.com/photos/YC6RVdoTtIk"
+  }
+ }
+}

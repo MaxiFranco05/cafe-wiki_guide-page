@@ -25,7 +25,15 @@ Each method card in the selector grid SHALL combine the approved Dark-Only moody
 
 #### Scenario: Espresso card metrics from default "normale" profile
 - **WHEN** the `espresso` method (`scalingMode === "espresso_yield_ratio"`) is displayed
-- **THEN** its card displays the `portafilter_espresso` inline SVG silhouette, the `Presión` category badge, the base yield (`Yield 1:2` from the `normale` profile), the default dry dose (`18 g`), and the target shot window (`25–30 s`)
+- **THEN** its card displays the `portafilter_espresso` inline SVG silhouette, the `Presión` category badge, the base ratio labelled like every other method (`Ratio 1:2` from the `normale` profile, never `Yield`), the default dry dose (`18 g`), and the target shot window (`25–30 s`)
+
+#### Scenario: Each card shows a photo of its own brewing vessel
+- **WHEN** the 6 method cards are rendered on `/`
+- **THEN** each card uses a distinct photograph of its own vessel (`v60` → `v60-moody.jpg`, `chemex` → `immersion-moody.jpg`, `melitta` → `melitta-moody.jpg`, `aeropress` → `aeropress-moody.jpg`, `french-press` → `french-press-moody.jpg`, `espresso` → `espresso-moody.jpg`), no two cards share a photograph, and no card repeats the hero photograph
+
+#### Scenario: Compact card layout on narrow viewports
+- **WHEN** the home is rendered at a viewport narrower than `640px`
+- **THEN** each method card uses a compact horizontal layout (photo thumbnail beside the title, category badge, vessel silhouette and metrics) no taller than `136px`, keeps a minimum touch target of `44px`, and the full-bleed photo card layout is used from `640px` upwards
 
 ### Requirement: Interactive Category Filter Bar with Keyboard Accessibility
 The home selector view SHALL provide a filter bar of interactive category chips allowing the user to filter the method grid by extraction category (`all`, `pour_over`, `immersion`, `hybrid`, `pressure`) with accessible toggle state (`aria-pressed`) and item counts.
@@ -42,12 +50,26 @@ The home selector view SHALL provide a filter bar of interactive category chips 
 - **WHEN** the user navigates across filter chips using `Tab` and activates a chip with `Enter` or `Space`
 - **THEN** focus rings (`--shadow-focus`) are visible, each chip meets the minimum touch target height (`>= 44px` on mobile), and the filtered grid updates without page reload
 
+#### Scenario: Single-row filter bar on narrow viewports
+- **WHEN** the home is rendered at a viewport narrower than `640px`
+- **THEN** the 5 filter chips are laid out in a single horizontally scrollable row without wrapping, the page itself does not scroll horizontally, and a chip that receives keyboard focus is scrolled into view
+
 ### Requirement: One-Tap Navigation to the Brew Station
 Selecting any method card or the primary hero call-to-action SHALL navigate in a single tap/click to `/brew/:methodSlug` so the user reaches the method's brew station in under `100 ms` (`US-001 CA-2`).
 
 #### Scenario: Clicking or pressing Enter on a MethodCard
 - **WHEN** the user clicks or presses `Enter` on a `MethodCard` for `<methodSlug>`
 - **THEN** the router navigates immediately to `/brew/<methodSlug>` where the default profile (`normal` or `normale`) and `defaultDoseGrams` are ready
+
+#### Scenario: Hero call-to-action resumes the last used method
+- **GIVEN** the stored preferences contain a valid `lastSelectedMethodSlug` (e.g., `aeropress`)
+- **WHEN** the home is rendered
+- **THEN** the primary hero call-to-action reads "Continuar con {method name}" (e.g., "Continuar con AeroPress") and activating it navigates to `/brew/<lastSelectedMethodSlug>`
+
+#### Scenario: Hero call-to-action without stored history
+- **GIVEN** the stored preferences have no `lastSelectedMethodSlug`, or storage is unavailable or invalid
+- **WHEN** the home is rendered
+- **THEN** the primary hero call-to-action reads "Abrir Hario V60" and navigates to `/brew/v60`
 
 ### Requirement: Dual Direct Access to Sensory Wiki and SCA Flavor Wheel
 The home selector view SHALL provide dedicated discovery banners/cards linking directly to both the Sensory Wiki (`/wiki`) and the Interactive SCA Flavor Wheel (`/flavor-wheel`).
@@ -59,3 +81,25 @@ The home selector view SHALL provide dedicated discovery banners/cards linking d
 #### Scenario: Navigating to SCA Flavor Wheel from home discovery section
 - **WHEN** the user activates the SCA Flavor Wheel discovery CTA on `/`
 - **THEN** the router navigates to `/flavor-wheel`
+
+#### Scenario: Balanced discovery cards
+- **WHEN** the discovery section is rendered at `768px` or wider
+- **THEN** the Sensory Wiki and SCA Flavor Wheel cards share the same structure (media, tag, title, description, call-to-action), render at equal height side by side, and their call-to-action buttons share the same visual weight
+
+### Requirement: Above-the-Fold Method Discovery on Mobile
+On a `390x844` viewport the home SHALL show the hero copy, its primary call-to-action, and the "Métodos de Extracción" heading within the first screen, without scrolling.
+
+#### Scenario: Methods heading visible on first screen
+- **WHEN** the user opens `/` on a `390x844` viewport with no scroll
+- **THEN** the hero title, the primary call-to-action, and the "Métodos de Extracción" heading are all fully inside the visible area above the bottom tab bar
+
+### Requirement: Stable, Deferred Photo Loading
+The home SHALL reserve space for every photograph before it loads and SHALL defer photographs that are not part of the hero.
+
+#### Scenario: No layout shift while photos load
+- **WHEN** the home renders before any photograph has finished downloading
+- **THEN** every `<img>` declares its intrinsic `width` and `height`, so the page layout does not move when the photos arrive
+
+#### Scenario: Non-hero photos load lazily
+- **WHEN** the home is rendered on a `390x844` viewport
+- **THEN** the hero photograph loads eagerly with high fetch priority, and the method-card and discovery photographs use lazy loading and asynchronous decoding

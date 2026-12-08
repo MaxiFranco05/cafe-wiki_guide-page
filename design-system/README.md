@@ -1,7 +1,7 @@
 # Design System — Cafetería Wiki & Guide Page
 
 - **Mode:** `system-and-mockups`
-- **Revision:** `6` (2026-12-08: +4 fotos de molienda para la estación (C-17), Alorin CC BY 4.0, sin cambios de tokens)
+- **Revision:** `7` (2026-12-08: las 12 fotos del inicio y de la Wiki pasan a ser fotos reales de Unsplash y Pexels (C-18), créditos en `brand.md`, sin cambios de tokens. Rev 6: +4 fotos de molienda (C-17), Alorin CC BY 4.0)
 - **Approval:** `approved (2026-11-17, by user — Café · Chocolate · Blanco Beige + Fondo 2 Ondas & Granos)`
 
 ## Propósito y Fuentes

@@ -78,3 +78,14 @@ El adaptador de almacenamiento SHALL leer y guardar preferencias del usuario (`m
 #### Scenario: Fallback en memoria cuando localStorage lanza QuotaExceededError o SecurityError
 - **WHEN** `localStorage.setItem` lanza `QuotaExceededError` o `localStorage` está deshabilitado por privacidad
 - **THEN** el adaptador conserva y devuelve las preferencias actualizadas desde su almacén en memoria durante la sesión activa
+
+### Requirement: Vibración háptica encapsulada en un adaptador
+Un adaptador de vibración SHALL encapsular `navigator.vibrate` en `src/adapters/`, exponer patrones para cambio de fase y finalización, respetar el estado `muted` y no fallar donde la API no existe.
+
+#### Scenario: Dispositivo compatible
+- **WHEN** `navigator.vibrate` existe, `muted = false` y se invoca `pulse("phase_transition")`
+- **THEN** el adaptador llama a `navigator.vibrate` una vez con el patrón corto de cambio de fase
+
+#### Scenario: Silenciado o sin soporte
+- **WHEN** `muted = true` o `navigator.vibrate` no existe
+- **THEN** `pulse(...)` retorna sin llamar a la API ni arrojar errores

@@ -103,7 +103,7 @@
     "heroCtaContinue": "Continuar con {method}",
     "heroCtaDiscoverShort": "Wiki y Rueda",
     "heroCtaDiscover": "Explorar Wiki y Rueda SCA",
-    "heroMediaAlt": "Máquina profesional de espresso de doble grupo en barra con manómetros iluminados",
+    "heroMediaAlt": "Portafiltro de una máquina de espresso sobre una taza de vidrio, en una barra en penumbra",
     "methodsTitle": "Métodos de Extracción",
     "methodsSubtitle": "Seleccioná una cafetera para abrir su estación con receta base pre-cargada.",
     "filters": {
@@ -138,7 +138,7 @@
       "desc": "Entrená el paladar recorriendo los anillos aromáticos y vinculá cada nota con la Wiki.",
       "cta": "Abrir Rueda de Sabores"
     },
-    "wikiBannerAlt": "Granos de café tostado de especialidad y cucharas de cata"
+    "wikiBannerAlt": "Granos de café recién tostados cayendo de la tostadora mientras una mano los remueve con una pala"
   },
   "brew": {
     "backToCatalog": "Volver al catálogo",
@@ -485,7 +485,7 @@
         "eyebrow": "Wiki del Café",
         "title": "Todo sobre el café, por tema",
         "desc": "Elegí qué querés conocer: de dónde viene el grano, qué planta es, cómo se procesó, con qué cafetera prepararlo o qué bebida pedir.",
-        "heroAlt": "Granos de café tostado y cucharas de cata",
+        "heroAlt": "Granos de café recién tostados en la bandeja de enfriado de una tostadora",
         "sectionsAria": "Secciones de la Wiki",
         "entriesCount": "{count} fichas",
         "explore": "Explorar {section}"

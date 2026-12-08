@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-18 Fotografía en el Home — Mockup</title>
+  <!-- Approved design system (Rev 6). Mockup layer uses tokens only: no loose hex. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%),
+        radial-gradient(900px 500px at -10% 40%, var(--bg-backdrop-glow-2), transparent 60%),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+    img { display: block; }
+
+    /* ---------- Simplified shell (real app keeps its AppLayout unchanged) ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
+      height: 64px; padding: 0 16px; background: var(--bg-glass); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      background: var(--bg-dark-card); border: 1px solid var(--border-strong); color: var(--accent-gold); }
+    .nav-links { display: none; gap: 6px; margin-left: 12px; }
+    .nav-links a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .nav-links a.on { background: var(--accent-primary); color: var(--text-on-accent); }
+    .search { margin-left: auto; position: relative; flex: 1; max-width: 260px; }
+    .search input { width: 100%; height: 40px; border-radius: var(--radius-pill); border: 1px solid var(--border-recessed);
+      background: var(--bg-elevated); color: var(--text-primary); padding: 0 14px 0 36px; font: 500 13px var(--font-sans); }
+    .search input::placeholder { color: var(--text-muted); }
+    .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .ph-long { display: none; }
+    .tabbar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; height: 64px; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle);
+    }
+    .tabbar a { display: grid; place-items: center; align-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+    .tabbar a.on { color: var(--accent-gold); }
+    .tabbar span.dot { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid currentColor; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+
+    /* ---------- Shared bits ---------- */
+    .tag { justify-self: start; align-self: start; font: 500 11px var(--font-mono); letter-spacing: .04em; padding: 4px 10px; border-radius: 6px;
+      background: var(--accent-gold-soft); border: 1px solid var(--accent-gold); color: var(--accent-gold); white-space: nowrap; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border-radius: 10px;
+      font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform var(--duration-press) var(--ease-out); }
+    .btn:active { transform: scale(var(--scale-press)); }
+    .btn-primary { background: var(--accent-primary); color: var(--text-on-accent); }
+    .btn-ghost { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .btn-gold-outline { background: transparent; color: var(--accent-gold); border: 1px solid var(--accent-gold); }
+    .btn-gold-outline:hover { background: var(--accent-gold-soft); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ---------- Hero (D-02 / D-04) ---------- */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 20px; overflow: hidden; background: var(--bg-dark-card);
+      border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); }
+    .hero-media { position: relative; height: 150px; order: -1; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.08) saturate(1.15) brightness(.82); }
+    .hero-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-dark-card), transparent 70%); }
+    .hero-copy { padding: 4px 20px 20px; display: grid; gap: 10px; }
+    .hero h1 { margin: 0; font-size: 1.55rem; line-height: 1.15; letter-spacing: -0.02em; }
+    .hero p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); max-width: 48ch; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .hero-ctas .btn-primary { flex: 1 1 auto; }
+    .cta-label-short { display: inline; }
+    .cta-label-long { display: none; }
+
+    /* ---------- Methods (D-05 / D-06) ---------- */
+    .methods { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .methods-head h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.015em; }
+    .methods-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+    .filters { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
+      margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip { flex: none; scroll-snap-align: start; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px;
+      border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary);
+      font: 600 13px var(--font-sans); cursor: pointer; }
+    .chip b { font: 500 11px var(--font-mono); padding: 2px 6px; border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--accent-gold); }
+    .chip[aria-pressed="true"] { background: var(--accent-primary-soft); border-color: var(--accent-primary); color: var(--text-primary); }
+    .chip[aria-pressed="true"] b { background: var(--accent-primary); color: var(--text-on-accent); }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .card { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; min-height: 120px; padding: 8px 12px 8px 8px;
+      border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-photo { position: relative; border-radius: 11px; overflow: hidden; }
+    .card-photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1) saturate(1.2) brightness(.8); }
+    .card-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4px; min-width: 0; }
+    .badge-long { display: none; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card .tag { font-size: 10px; padding: 3px 8px; background: transparent; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .vessel { width: 32px; height: 32px; flex: none; border-radius: 9px; display: grid; place-items: center;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--svg-vessel-stroke); }
+    .vessel svg { width: 20px; height: 20px; }
+    .card h3 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .card .author { font: 500 11px var(--font-mono); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card .desc { display: none; }
+    .card-bottom { display: grid; gap: 4px; }
+    .metrics { display: flex; gap: 12px; font: 500 12px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent-gold); }
+
+    /* ---------- Discovery (D-07) ---------- */
+    .discover { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .dcard { display: grid; grid-template-rows: 104px 1fr; border-radius: 18px; overflow: hidden; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); }
+    .dmedia { position: relative; overflow: hidden; background: var(--bg-dark-card); }
+    .dmedia img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1) saturate(1.2) brightness(.7); }
+    .dmedia::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-surface), transparent 75%); }
+    .dmedia.wheel { display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 60%, var(--accent-gold-soft), transparent 65%), var(--bg-dark-card); }
+    .dmedia.wheel::after { display: none; }
+    .dbody { padding: 16px 20px 20px; display: grid; gap: 8px; align-content: start; }
+    .dbody h3 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+    .dbody p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
+    .dbody .btn { justify-self: start; margin-top: 6px; }
+
+    .footer { text-align: center; font: 500 11px var(--font-mono); color: var(--text-muted); padding: 8px 0 0; }
+
+    /* ---------- sm: 640px+ ---------- */
+    @media (min-width: 640px) {
+      .ph-short { display: none; } .ph-long { display: inline; }
+      .badge-short { display: none; } .badge-long { display: inline; }
+      .filters { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+      .card { display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; padding: 20px;
+        background: var(--bg-dark-card); color: var(--text-on-photo); box-shadow: var(--shadow-card); border-radius: 18px; }
+      .card-photo { position: absolute; inset: 0; border-radius: 0; }
+      .card-photo img { filter: contrast(1.12) saturate(1.22) brightness(.74); }
+      .card-photo::after { content: ''; position: absolute; inset: 0;
+        background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-canvas) 25%, transparent), color-mix(in srgb, var(--bg-canvas) 60%, transparent) 50%, color-mix(in srgb, var(--bg-canvas) 95%, transparent)); }
+      .card-body { position: relative; display: contents; }
+      .card-top { position: relative; align-items: flex-start; }
+      .card .tag { font-size: 11px; padding: 4px 10px; background: color-mix(in srgb, var(--bg-canvas) 80%, transparent); }
+      .vessel { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--bg-canvas) 80%, transparent); }
+      .vessel svg { width: 24px; height: 24px; }
+      .card-bottom { position: relative; display: grid; gap: 8px; }
+      .card .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .card h3 { font-size: 1.25rem; }
+      .card .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-on-photo); opacity: .85; }
+      .metrics { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--text-on-photo) 15%, transparent); }
+      .card:hover h3 { color: var(--accent-gold); }
+    }
+
+    /* ---------- md: 768px+ ---------- */
+    @media (min-width: 768px) {
+      .nav { padding: 0 36px; }
+      .nav-links { display: flex; }
+      .tabbar { display: none; }
+      main { padding: 32px 36px 48px; gap: 36px; }
+      .hero { grid-template-columns: 1.05fr 1.15fr; }
+      .hero-media { order: 0; height: auto; min-height: 310px; }
+      .hero-media::after { background: linear-gradient(to right, var(--bg-dark-card), color-mix(in srgb, var(--bg-dark-card) 40%, transparent) 35%, transparent 70%); }
+      .hero-copy { padding: 40px; gap: 14px; align-content: center; background: linear-gradient(135deg, var(--bg-dark-card), var(--bg-surface)); }
+      .hero h1 { font-size: 2.25rem; }
+      .hero p { font-size: 15.5px; }
+      .hero-ctas .btn-primary { flex: none; }
+      .cta-label-short { display: none; } .cta-label-long { display: inline; }
+      .methods-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+      .methods-head h2 { font-size: 1.5rem; }
+      .discover { grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+      .dcard { grid-template-rows: none; grid-template-columns: 1fr 172px; }
+      .dmedia { order: 2; }
+      .dmedia::after { background: linear-gradient(to left, transparent, var(--bg-surface) 95%); }
+      .dbody { padding: 26px 24px 26px 28px; gap: 10px; }
+      .dbody h3 { font-size: 1.45rem; }
+    }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; } .filters { scroll-behavior: auto; }
+    }
+
+    /* ---------- Review panel (mockup only, hidden with ?capture=1) ---------- */
+    .review { position: fixed; right: 12px; top: 76px; z-index: 30; display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-tooltip); border: 1px solid var(--border-strong); box-shadow: var(--shadow-card); font-size: 12px; }
+    .review b { font: 600 10px var(--font-mono); letter-spacing: .08em; color: var(--accent-gold); text-transform: uppercase; }
+    .review .row { display: flex; gap: 6px; align-items: center; }
+    .review button { min-height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-secondary); font: 600 12px var(--font-sans); cursor: pointer; }
+    .review button[aria-pressed="true"] { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .capture .review { display: none; }
+    .capture-full .tabbar { position: static; }
+      @media (min-width: 1024px) { .wiki-brewers .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .wiki-brewers .card { min-height: 200px; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8h18l-6.5 14h-5L7 8Z"/></svg>
+      </span>
+      <span data-brand-name="short">Atelier Brew</span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a class="on" href="#">Métodos</a><a href="#">Estación de Preparación</a><a href="#">Wiki &amp; Orígenes</a><a href="#">Rueda SCA</a>
+    </nav>
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" aria-label="Buscar en toda la guía de café" class="search-input" />
+    </label>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Precisión de barra en cada extracción.</h1>
+        <p>Calculá proporciones en gramos, escalá cada vertido automáticamente y seguí los tiempos con pantalla activa en la mesada.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" id="hero-cta" href="#">Abrir Hario V60</a>
+          <a class="btn btn-ghost" href="#descubrir-cafe"><span class="cta-label-short">Wiki y Rueda</span><span class="cta-label-long">Explorar Wiki y Rueda SCA</span></a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img id="hero-img" src="../../../../public/images/coffee/pro-machine-moody.jpg" width="1200" height="670" alt="Máquina profesional de espresso de doble grupo en barra" fetchpriority="high" loading="eager" />
+      </div>
+    </section>
+
+    <!-- METHODS -->
+    <section class="methods" aria-labelledby="methods-title">
+      <div class="methods-head methods-head-row">
+        <div>
+          <h2 id="methods-title">Métodos de Extracción</h2>
+          <p>Seleccioná una cafetera para abrir su estación con receta base pre-cargada.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar métodos por tipo de extracción">
+          <button class="chip" type="button" aria-pressed="true" data-cat="all">Todos <b>6</b></button>
+          <button class="chip" type="button" aria-pressed="false" data-cat="pour_over">Filtro <b>3</b></button>
+          <button class="chip" type="button" aria-pressed="false" data-cat="immersion">Inmersión <b>1</b></button>
+          <button class="chip" type="button" aria-pressed="false" data-cat="hybrid">Híbrido <b>1</b></button>
+          <button class="chip" type="button" aria-pressed="false" data-cat="pressure">Presión <b>1</b></button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- DISCOVERY -->
+    <section class="discover" id="descubrir-cafe" aria-label="Descubrir café">
+      <article class="dcard">
+        <div class="dmedia">
+          <img id="beans-img" src="../../../../public/images/coffee/beans-moody.jpg" width="1200" height="670" alt="Granos de café tostado de especialidad y cucharas de cata" loading="lazy" decoding="async" />
+        </div>
+        <div class="dbody">
+          <span class="tag">ORÍGENES · VARIETALES · PROCESOS</span>
+          <h3>Wiki Sensorial del Café</h3>
+          <p>Fichas de origen, altitud y procesos (lavado, natural, honey) y qué cafetera destaca cada perfil.</p>
+          <a class="btn btn-gold-outline" href="#">Explorar Wiki Sensorial</a>
+        </div>
+      </article>
+      <article class="dcard">
+        <div class="dmedia wheel" aria-hidden="true">
+          <svg width="96" height="96" viewBox="0 0 80 80">
+            <g fill="none" stroke-width="9" transform="rotate(-90 40 40)" id="wheel-outer"></g>
+            <g fill="none" stroke-width="6" transform="rotate(-70 40 40)" opacity=".55" id="wheel-inner"></g>
+            <circle cx="40" cy="40" r="9" fill="var(--accent-gold)" />
+          </svg>
+        </div>
+        <div class="dbody">
+          <span class="tag">CATA &amp; ANÁLISIS SENSORIAL</span>
+          <h3>Rueda de Sabores SCA</h3>
+          <p>Entrená el paladar recorriendo los anillos aromáticos y vinculá cada nota con la Wiki.</p>
+          <a class="btn btn-gold-outline" href="#">Abrir Rueda de Sabores</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="methods wiki-brewers" aria-labelledby="wiki-title">
+      <div class="methods-head"><div><h2 id="wiki-title">Cafeteras de la Wiki</h2><p>Las 4 fotos que solo usa la Wiki, con el mismo tratamiento de las tarjetas.</p></div></div>
+      <div class="grid" id="wiki-grid"></div>
+    </section>
+
+    <p class="footer">Versión 1.0.0</p>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación móvil">
+    <a class="on" href="#"><span class="dot"></span>Métodos</a><a href="#"><span class="dot"></span>Preparar</a><a href="#"><span class="dot"></span>Wiki</a><a href="#"><span class="dot"></span>Rueda SCA</a>
+  </nav>
+
+  <aside class="review" aria-label="Opciones del mockup">
+    <b>Set de fotos</b>
+    <div class="row">
+      <button type="button" data-set="final" aria-pressed="true">Elegido</button><button type="button" data-set="actual" aria-pressed="false">Actuales</button>
+      <button type="button" data-set="s1" aria-pressed="false">1 · Claroscuro</button>
+      <button type="button" data-set="s2" aria-pressed="false">2 · Barra cálida</button>
+    </div>
+    <b>Historial</b>
+    <div class="row">
+      <button type="button" data-history="0" aria-pressed="true">Sin historial</button>
+      <button type="button" data-history="1" aria-pressed="false">Último: AeroPress</button>
+    </div>
+  </aside>
+
+  <script>
+    const IMG = '../../../../public/images/coffee/';
+    const VESSELS = {
+      cone_v60: '<path d="M7 8h18l-6.5 14h-5L7 8Z"/><path d="M11 8l3.5 14" stroke="var(--accent-gold)" stroke-width="1.4"/><path d="M9 22h14"/><circle cx="16" cy="26.5" r="1.5" fill="var(--accent-gold)" stroke="none"/>',
+      hourglass_chemex: '<path d="M9 5h14l-5 10 4 12H10l4-12L9 5Z"/><path d="M12.5 15h7" stroke="var(--accent-gold)" stroke-width="2.2"/>',
+      wedge_melitta: '<path d="M8 7h16l-4 12h-8L8 7Z"/><path d="M11 19v4c0 2.2 2.2 4 5 4s5-1.8 5-4v-4"/><path d="M13 12h6" stroke="var(--accent-gold)" stroke-width="1.4"/>',
+      cylinder_aeropress: '<rect x="11" y="11" width="10" height="14" rx="1.5"/><path d="M13 11V6h6v5" stroke="var(--accent-gold)"/><path d="M10 6h12"/><path d="M9 25h14"/>',
+      beaker_french_press: '<rect x="9" y="8" width="12" height="18" rx="2"/><path d="M21 12h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3"/><path d="M15 4v15" stroke="var(--accent-gold)"/><path d="M10 19h10" stroke="var(--accent-gold)" stroke-width="1.5"/>',
+      portafilter_espresso: '<path d="M6 10h11v5a5.5 5.5 0 0 1-11 0v-5Z"/><path d="M17 12h9" stroke="var(--accent-gold)" stroke-width="2.2"/><path d="M9.5 21v4M13.5 21v4" stroke="var(--accent-gold)"/>',
+    };
+    const BADGE_SHORT = { pour_over: 'Filtro', immersion: 'Inmersión', hybrid: 'Híbrido', pressure: 'Presión' };
+    const BADGE = { pour_over: 'Filtro · Pour-Over', immersion: 'Inmersión Pura', hybrid: 'Híbrido · Inmersión + Presión', pressure: 'Presión · 9 Bar' };
+    // D-01: one photo per method, none repeats the hero.
+    const METHODS = [
+      { id: 'v60', name: 'Hario V60', cat: 'pour_over', vessel: 'cone_v60', img: 'v60-moody.jpg', author: 'Guía Estándar', desc: 'Extracción balanceada con dulzor pronunciado y cuerpo sedoso.', m: ['Ratio 1:16.7', '15 g', '3:30 min'] },
+      { id: 'chemex', name: 'Chemex', cat: 'pour_over', vessel: 'hourglass_chemex', img: 'immersion-moody.jpg', author: 'Guía Estándar', desc: 'Taza limpia y redonda con balance entre dulzor y notas frutales.', m: ['Ratio 1:16', '30 g', '4:00 min'] },
+      { id: 'melitta', name: 'Melitta', cat: 'pour_over', vessel: 'wedge_melitta', img: 'melitta-moody.jpg', author: 'German Tradition', desc: 'Extracción cotidiana constante con cuerpo medio y equilibrio reconfortante.', m: ['Ratio 1:16', '20 g', '3:30 min'] },
+      { id: 'aeropress', name: 'AeroPress', cat: 'hybrid', vessel: 'cylinder_aeropress', img: 'aeropress-moody.jpg', author: 'World AeroPress Championship', desc: 'Cuerpo medio-alto, dulzor acentuado y acidez redonda.', m: ['Ratio 1:15', '15 g', '2:00 min'] },
+      { id: 'french-press', name: 'Prensa Francesa', cat: 'immersion', vessel: 'beaker_french_press', img: 'french-press-moody.jpg', author: 'Guía Estándar', desc: 'Rompimiento de costra y decantación para un cuerpo sedoso sin sedimentos.', m: ['Ratio 1:15', '30 g', '4:30 min'] },
+      { id: 'espresso', name: 'Espresso', cat: 'pressure', vessel: 'portafilter_espresso', img: 'espresso-moody.jpg', author: 'SCA Standard', desc: 'Equilibrio clásico de referencia con crema densa y persistente.', m: ['Ratio 1:2', '18 g', '25–30 s'] },
+    ];
+    const SETS = {
+ "actual": {
+  "hero": "../../../../public/images/coffee/pro-machine-moody.jpg",
+  "v60": "../../../../public/images/coffee/v60-moody.jpg",
+  "chemex": "../../../../public/images/coffee/immersion-moody.jpg",
+  "melitta": "../../../../public/images/coffee/melitta-moody.jpg",
+  "aeropress": "../../../../public/images/coffee/aeropress-moody.jpg",
+  "french-press": "../../../../public/images/coffee/french-press-moody.jpg",
+  "espresso": "../../../../public/images/coffee/espresso-moody.jpg",
+  "moka": "../../../../public/images/coffee/moka-moody.jpg",
+  "siphon": "../../../../public/images/coffee/siphon-moody.jpg",
+  "cezve": "../../../../public/images/coffee/cezve-moody.jpg",
+  "drip": "../../../../public/images/coffee/electric-drip-moody.jpg",
+  "beans": "../../../../public/images/coffee/beans-moody.jpg"
+ },
+ "s1": {
+  "hero": "https://images.pexels.com/photos/29621590/pexels-photo-29621590.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "v60": "https://images.unsplash.com/photo-1599837700354-0e9d832bdb67?w=1200&h=670&fit=crop&q=75",
+  "chemex": "https://images.pexels.com/photos/11069896/pexels-photo-11069896.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "melitta": "https://images.unsplash.com/photo-1713533856687-663348b3ec8f?w=1200&h=670&fit=crop&q=75",
+  "aeropress": "https://images.pexels.com/photos/2074121/pexels-photo-2074121.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "french-press": "https://images.pexels.com/photos/22608915/pexels-photo-22608915.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "espresso": "https://images.pexels.com/photos/32488184/pexels-photo-32488184.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "moka": "https://images.pexels.com/photos/15444159/pexels-photo-15444159.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "siphon": "https://images.pexels.com/photos/22039679/pexels-photo-22039679.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "cezve": "https://images.unsplash.com/photo-1664398346444-f6feafaa88b6?w=1200&h=670&fit=crop&q=75",
+  "drip": "https://images.unsplash.com/photo-1565452344518-47faca79dc69?w=1200&h=670&fit=crop&q=75",
+  "beans": "https://images.pexels.com/photos/19162213/pexels-photo-19162213.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop"
+ },
+ "final": {
+  "hero": "https://images.pexels.com/photos/29621590/pexels-photo-29621590.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "v60": "https://images.unsplash.com/photo-1622088910062-91b0190513a5?w=1200&h=670&fit=crop&q=75",
+  "chemex": "https://images.pexels.com/photos/14747990/pexels-photo-14747990.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "melitta": "https://images.pexels.com/photos/26711778/pexels-photo-26711778.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "aeropress": "https://images.pexels.com/photos/20372609/pexels-photo-20372609.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "french-press": "https://images.pexels.com/photos/12247242/pexels-photo-12247242.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "espresso": "https://images.pexels.com/photos/32488184/pexels-photo-32488184.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "moka": "https://images.pexels.com/photos/714563/pexels-photo-714563.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "siphon": "https://images.unsplash.com/photo-1543594552-ecca2f9d9520?w=1200&h=670&fit=crop&q=75",
+  "cezve": "https://images.pexels.com/photos/11065388/pexels-photo-11065388.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "drip": "https://images.pexels.com/photos/8937257/pexels-photo-8937257.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "beans": "https://images.unsplash.com/photo-1607681034540-2c46cc71896d?w=1200&h=670&fit=crop&q=75"
+ },
+ "s2": {
+  "hero": "https://images.pexels.com/photos/2128018/pexels-photo-2128018.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "v60": "https://images.unsplash.com/photo-1622088910062-91b0190513a5?w=1200&h=670&fit=crop&q=75",
+  "chemex": "https://images.pexels.com/photos/14747990/pexels-photo-14747990.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "melitta": "https://images.pexels.com/photos/26711778/pexels-photo-26711778.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "aeropress": "https://images.pexels.com/photos/20372609/pexels-photo-20372609.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "french-press": "https://images.pexels.com/photos/12247242/pexels-photo-12247242.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "espresso": "https://images.unsplash.com/photo-1602094689189-a7cb72dc1ff9?w=1200&h=670&fit=crop&q=75",
+  "moka": "https://images.pexels.com/photos/714563/pexels-photo-714563.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "siphon": "https://images.unsplash.com/photo-1543594552-ecca2f9d9520?w=1200&h=670&fit=crop&q=75",
+  "cezve": "https://images.pexels.com/photos/11065388/pexels-photo-11065388.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "drip": "https://images.pexels.com/photos/8937257/pexels-photo-8937257.jpeg?auto=compress&cs=tinysrgb&w=1200&h=670&fit=crop",
+  "beans": "https://images.unsplash.com/photo-1607681034540-2c46cc71896d?w=1200&h=670&fit=crop&q=75"
+ }
+};
+    const WIKI = [['moka','Moka'],['siphon','Sifón'],['cezve','Cezve'],['drip','Goteo eléctrico']];
+    const FULL = new URLSearchParams(location.search).get('full') === '1';
+    const vesselSvg = (v) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VESSELS[v]}</svg>`;
+
+    function renderGrid(cat) {
+      document.getElementById('grid').innerHTML = METHODS.filter((m) => cat === 'all' || m.cat === cat).map((m) => `
+        <a class="card" href="#brew/${m.id}">
+          <div class="card-photo"><img src="${SETS[state.set][m.id]}" width="1200" height="670" alt="${m.name}" loading="${FULL ? 'eager' : 'lazy'}" decoding="async" /></div>
+          <div class="card-body">
+            <div class="card-top"><span class="tag"><span class="badge-short">${BADGE_SHORT[m.cat]}</span><span class="badge-long">${BADGE[m.cat]}</span></span><span class="vessel">${vesselSvg(m.vessel)}</span></div>
+            <div class="card-bottom">
+              <div class="title-row"><h3>${m.name}</h3><span class="author">${m.author}</span></div>
+              <p class="desc">${m.desc}</p>
+              <div class="metrics">${m.m.map((x) => `<span>${x}</span>`).join('')}</div>
+            </div>
+          </div>
+        </a>`).join('');
+    }
+
+    // D-07: mini SCA wheel from the 9 flavor tokens (pathLength 90 -> 10 units per family).
+    const FLAVORS = ['floral', 'fruity', 'sour-fermented', 'green-vegetative', 'other', 'roasted', 'spices', 'nutty-cocoa', 'sweet'];
+    const ring = (r) => FLAVORS.map((f, i) => `<circle cx="40" cy="40" r="${r}" pathLength="90" stroke="var(--flavor-${f})" stroke-dasharray="8.8 81.2" stroke-dashoffset="${-10 * i}"/>`).join('');
+    document.getElementById('wheel-outer').innerHTML = ring(32);
+    document.getElementById('wheel-inner').innerHTML = ring(21);
+
+    const params = new URLSearchParams(location.search);
+    const state = { set: params.get('set') || 'final', hero: 'a', history: params.get('history') || '0' };
+    if (params.get('capture') === '1') document.body.classList.add('capture');
+    if (params.get('full') === '1') { document.body.classList.add('capture-full'); document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }); }
+
+    const HERO = {
+      a: { src: 'pro-machine-moody.jpg', alt: 'Máquina profesional de espresso de doble grupo en barra' },
+      b: { src: 'siphon-moody.jpg', alt: 'Cafetera de sifón en una barra de madera con luz cálida' },
+    };
+    function apply() {
+      const h = HERO[state.hero];
+      const img = document.getElementById('hero-img');
+      img.src = SETS[state.set].hero; img.alt = h.alt;
+      document.getElementById('beans-img').src = SETS[state.set].beans;
+      renderGrid(document.querySelector('.chip[aria-pressed="true"]')?.dataset.cat || 'all');
+      document.getElementById('wiki-grid').innerHTML = WIKI.map(([id, name]) => `<div class="card"><div class="card-photo"><img src="${SETS[state.set][id]}" width="1200" height="670" alt="${name}" decoding="async" /></div><div class="card-body"><div class="card-bottom"><div class="title-row"><h3>${name}</h3></div></div></div></div>`).join('');
+      document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === state.set)));
+      const cta = document.getElementById('hero-cta');
+      cta.textContent = state.history === '1' ? 'Continuar con AeroPress' : 'Abrir Hario V60';
+      cta.href = state.history === '1' ? '#brew/aeropress' : '#brew/v60';
+      document.querySelectorAll('[data-hero]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hero === state.hero)));
+      document.querySelectorAll('[data-history]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.history === state.history)));
+    }
+    document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => { state.set = b.dataset.set; apply(); }));
+    document.querySelectorAll('[data-history]').forEach((b) => b.addEventListener('click', () => { state.history = b.dataset.history; apply(); }));
+
+    // D-05: chips filter + focused chip scrolls into view.
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        renderGrid(chip.dataset.cat);
+      });
+      chip.addEventListener('focus', () => chip.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }));
+    });
+
+    // D-09: shorter placeholder under 640px.
+    const narrow = matchMedia('(max-width: 639px)');
+    const search = document.querySelector('.search-input');
+    const setPh = () => { search.placeholder = narrow.matches ? 'Buscar en la guía' : 'Buscar cafetera, grano, cata...'; };
+    narrow.addEventListener('change', setPh); setPh();
+
+    apply();
+  </script>
+</body>
+</html>

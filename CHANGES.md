@@ -431,8 +431,8 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 
 > Correcciones visuales y de uso detectadas al probar la v1.0.0 con usuarios reales.
 
-### [ ] [C-16] `c-16-home-images-and-sections-polish`
-- **Estado**: `[ ]` en implementación (`openspec/changes/c-16-home-images-and-sections-polish/`)
+### [x] [C-16] `c-16-home-images-and-sections-polish`
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-08-c-16-home-images-and-sections-polish/`)
 - **Scope**: foto propia por cafetera en la home y la estación, hero con "Continuar con {método}", filtros en una fila y tarjeta compacta en mobile, tarjetas de Wiki y Rueda SCA balanceadas, Espresso con "Ratio", placeholder corto del buscador y limpieza de textos sin uso
 - **Dependencias**: C-03, C-10, C-11
 - **Governance**: BAJO
@@ -440,12 +440,21 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 
 ---
 
-### [ ] [C-17] `c-17-brew-station-kitchen-ux`
-- **Estado**: `[ ]` planificado, mockup aprobado (`openspec/changes/c-17-brew-station-kitchen-ux/`)
+### [x] [C-17] `c-17-brew-station-kitchen-ux`
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-08-c-17-brew-station-kitchen-ux/`)
 - **Scope**: botones −/+ en dosis, rendimiento en tazas, dial táctil, barra de inicio fija, modo cocina mobile, vista previa con swipe, pasos completados que se descartan, reinicio en dos toques, vibración y referencia de molienda con fotos (Alorin, CC BY 4.0)
 - **Dependencias**: C-05, C-08, C-14
 - **Governance**: MEDIO
 - **Leer antes**: `openspec/specs/brew-timer-live-execution-ui/spec.md`, `openspec/specs/brewing-scaling-and-espresso-engine/spec.md`, `openspec/specs/timer-engine-and-kitchen-adapters/spec.md`
+
+---
+
+### [x] [C-18] `c-18-stock-photography`
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-08-c-18-stock-photography/`)
+- **Scope**: las 12 fotos del inicio y de la Wiki pasan a ser fotos reales de Unsplash y Pexels (oscuras, con contraste y la cafetera visible), textos alternativos fieles a cada foto, créditos en `design-system/brand.md` y design system en la revisión 7
+- **Dependencias**: C-10, C-16
+- **Governance**: BAJO
+- **Leer antes**: `openspec/specs/editorial-photography/spec.md`, `design-system/brand.md`
 
 ---
 
