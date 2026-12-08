@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-17 Estación de preparación — Mockup</title>
+  <!-- Approved design system (Rev 5). Mockup layer uses tokens only: no loose hex. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ---------- Simplified shell ---------- */
+    .nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 16px;
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-dark-card); border: 1px solid var(--border-strong); color: var(--accent-gold); }
+    .nav-links { display: none; gap: 6px; margin-left: 12px; }
+    .nav-links a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .nav-links a.on { background: var(--accent-primary); color: var(--text-on-accent); }
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; height: 64px; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); }
+    .tabbar a { display: grid; place-items: center; align-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+    .tabbar a.on { color: var(--accent-gold); }
+    .tabbar span.dot { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid currentColor; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 16px 16px 150px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+
+    /* ---------- Header ---------- */
+    .back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent-gold); min-height: 36px; }
+    .head { display: flex; gap: 12px; align-items: flex-start; }
+    .head-icon { width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--bg-dark-card); border: 1px solid var(--border-strong); color: var(--svg-vessel-stroke); }
+    .head h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .head h1 span.chev { width: 28px; height: 28px; border-radius: 8px; background: var(--accent-primary-soft); display: grid; place-items: center; font-size: 12px; color: var(--accent-gold); }
+    .head p { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+    .recipe-pill { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 8px; border-radius: var(--radius-pill);
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); font-weight: 700; font-size: 14px; }
+    .recipe-pill i { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-primary-soft); display: grid; place-items: center; color: var(--accent-gold); font-style: normal; }
+
+    /* ---------- Panels ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .left { display: contents; } .summary, .controls { order: 1; } .timer { order: 2; } .grind-panel { order: 3; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cap { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+    .gold { color: var(--accent-gold); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 13px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+    .seg button { min-height: 46px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); display: grid; place-items: center; cursor: pointer; }
+    .seg button b { font-size: 12px; } .seg button small { font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .seg button[aria-pressed="true"] { background: var(--bg-surface); border-color: var(--accent-gold); color: var(--text-primary); }
+    .seg button[aria-pressed="true"] small { color: var(--accent-gold); }
+
+    /* Dose wells (D-02) */
+    .wells { display: grid; gap: 12px; }
+    .well { border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border-recessed); padding: 12px 12px 12px 14px; display: grid; gap: 8px; }
+    .well-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+    .step-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+      display: grid; place-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+      transition: transform var(--duration-press) var(--ease-out); }
+    .step-btn:active:not(:disabled) { transform: scale(var(--scale-press)); }
+    .step-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .field { position: relative; display: flex; align-items: baseline; gap: 6px; min-height: 48px; padding: 6px 12px; border-radius: 11px;
+      background: var(--bg-canvas); border: 1px solid var(--border-strong); cursor: text; }
+    .field:focus-within { border-color: var(--border-focus); box-shadow: var(--shadow-focus); }
+    .field input { width: 100%; min-width: 0; background: transparent; border: 0; padding: 0; font: 700 26px/1.1 var(--font-mono); color: var(--text-primary); outline: none; }
+    .field.water input { color: var(--svg-water-stream); }
+    .field .unit { font: 500 14px var(--font-mono); color: var(--text-muted); }
+    .well-foot { display: flex; justify-content: space-between; gap: 8px; font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .well-foot .temp { color: var(--svg-water-stream); font-weight: 600; }
+
+    /* Cups yield (D-03): inline next to "Agua total" */
+    .yield-items { display: inline-flex; align-items: flex-end; gap: 6px; color: var(--text-primary); }
+    .yield-item { display: inline-flex; align-items: flex-end; gap: 2px; }
+    .yield-item b { font: 700 12px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+    .yield-item svg { width: auto; height: 11px; }
+    .yield-item[data-cup="medium"] svg { height: 13px; } .yield-item[data-cup="large"] svg { height: 15px; }
+    .yield-sep { color: var(--text-muted); font-size: 11px; }
+    /* Kitchen summary (D-07) */
+    .summary { display: none; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 13px; }
+    .summary b { font-weight: 700; } .summary .mono { color: var(--accent-gold); font-size: 12.5px; }
+    .summary svg { flex: none; color: var(--text-muted); }
+    @media (max-width: 1023px) {
+      body[data-kitchen="1"] .controls { display: none; }
+      body[data-kitchen="1"] .summary { display: flex; flex-wrap: wrap; }
+    }
+
+    /* ---------- Timer panel ---------- */
+    .timer { scroll-margin-top: 76px; border-radius: 18px; border: 1px solid var(--border-subtle); padding: 14px; display: grid; gap: 10px; box-shadow: var(--shadow-card);
+      background: radial-gradient(circle at 50% 18%, var(--bg-timer-radial-top), transparent 58%), radial-gradient(circle at 82% 84%, var(--bg-timer-radial-bottom), transparent 52%),
+      linear-gradient(175deg, var(--bg-dark-card) 0%, var(--bg-timer-deep) 55%, var(--bg-canvas) 100%); }
+    .kbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pill { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+    .pill.status { color: var(--accent-gold); padding: 4px 10px; border-radius: var(--radius-pill); background: var(--accent-gold-soft); }
+    .pill.status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .mute { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); display: grid; place-items: center; cursor: pointer; }
+    .stage { display: flex; align-items: center; justify-content: space-around; gap: 8px; }
+    .dial-wrap { display: grid; justify-items: center; gap: 4px; }
+    .dial { position: relative; width: 148px; height: 148px; border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer;
+      transition: transform 120ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+    .dial:active:not(:disabled) { transform: scale(var(--scale-press)); }
+    .dial:disabled { cursor: default; }
+    .dial > svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .dial circle { fill: none; stroke-linecap: round; }
+    .dial .track { stroke: var(--bg-elevated); } .dial .phase { stroke: var(--accent-gold); } .dial .total { stroke: var(--accent-primary); }
+    body[data-status="paused"] .dial .phase { stroke: var(--status-warning); }
+    .clock { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .clock small { font: 500 8.5px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .clock b { font: 700 1.95rem var(--font-mono); font-variant-numeric: tabular-nums; }
+    .clock .glyph { display: grid; place-items: center; margin-top: 2px; color: var(--accent-gold); }
+    .dial-hint { font-size: 11.5px; color: var(--text-muted); }
+    .total-line { font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .total-line b { color: var(--text-primary); }
+    .scene { width: 140px; height: 150px; color: var(--svg-vessel-stroke); }
+    .phasehead { display: flex; justify-content: space-between; font: 600 11.5px var(--font-mono); letter-spacing: .04em; color: var(--text-secondary); text-transform: uppercase; }
+    .arrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .arrows button { min-height: 44px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); cursor: pointer; display: grid; place-items: center; }
+    .arrows button:disabled { opacity: .35; cursor: not-allowed; }
+    .dots { display: flex; justify-content: center; gap: 6px; }
+    .dots button { width: 28px; height: 28px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; padding: 0; }
+    .dots button::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+    .dots button.is-past::after { background: var(--accent-primary); }
+    .dots button.is-current::after { width: 22px; border-radius: 6px; background: var(--accent-gold); }
+
+    /* Swipeable card (D-08) */
+    .card-viewport { overflow: hidden; border-radius: 14px; touch-action: pan-y; }
+    .card { border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; cursor: grab; user-select: none; -webkit-user-select: none;
+      background: color-mix(in srgb, var(--text-primary) 7%, var(--bg-surface)); border: 1px solid color-mix(in srgb, var(--accent-gold) 35%, var(--border-subtle)); }
+    .card.is-peek { border-style: dashed; border-color: var(--svg-water-stream); }
+    .card h2 { margin: 0; font-size: 1.1rem; }
+    .card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
+    .peek-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; }
+    .card.is-peek .peek-bar { display: flex; }
+    .peek-tag { white-space: nowrap; font: 600 10.5px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--svg-water-stream); }
+    .peek-back { white-space: nowrap; min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-elevated); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .grams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grams div { border-radius: 10px; background: var(--bg-elevated); padding: 8px 10px; display: grid; gap: 2px; }
+    .grams small { font: 600 10px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .grams b { font: 700 1.5rem var(--font-mono); } .grams b em { font-style: normal; font-size: 12px; color: var(--text-muted); margin-left: 2px; }
+    .grams .water b { color: var(--svg-water-stream); }
+    .swipe-hint { text-align: center; font-size: 11px; color: var(--text-muted); }
+    .next { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-secondary); padding: 0 2px; }
+    .next small { font: 600 10.5px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-right: 6px; }
+    .next .mono { color: var(--text-muted); font-size: 12px; }
+    .actions { display: grid; gap: 8px; }
+    .btn { min-height: 52px; border-radius: 13px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-weight: 700; font-size: 15px; cursor: pointer; transition: transform var(--duration-press) var(--ease-out), background-color 160ms ease; }
+    .btn:active:not(:disabled) { transform: scale(var(--scale-press)); }
+    .btn[hidden] { display: none; }
+    .btn-primary { background: var(--accent-primary); color: var(--text-on-accent); }
+    .btn-secondary { background: var(--accent-primary-soft); border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent); color: var(--accent-gold); }
+    .btn-secondary.is-confirming { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning); }
+
+    /* ---------- Grind guide (D-05) ---------- */
+    .grind { display: grid; gap: 8px; }
+    /* Grind visual on the right half, fading into the card brown (home hero style) */
+    .grind-head { position: relative; isolation: isolate; min-height: 84px; }
+    .grind-visual { position: absolute; top: -18px; right: -18px; bottom: -6px; width: 52%; z-index: -1; overflow: hidden; border-top-right-radius: 18px; }
+    .grind-visual img, .grind-visual svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .grind-visual::after { content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to right, var(--bg-surface) 0%, color-mix(in srgb, var(--bg-surface) 55%, transparent) 22%, transparent 50%),
+                  linear-gradient(to top, var(--bg-surface) 0%, transparent 18%); }
+    .grind-visual .v-photo { display: none; }
+    body[data-gv="a"] .grind-visual .v-photo { display: block; }
+    .grind-head .adj { padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--bg-canvas) 78%, transparent); }
+    .grind-head .t > div > span:first-child, .grind-head p { max-width: 62%; }
+    @media (min-width: 1024px) { .grind-head .t > div > span:first-child, .grind-head p { max-width: 58%; } }
+    .grind-head { display: flex; gap: 12px; align-items: flex-start; }
+    .grind-icon { width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--accent-gold); }
+    .grind-head .t { flex: 1; min-width: 0; display: grid; gap: 4px; }
+    .grind-head .t > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 12.5px; font-weight: 600; }
+    .grind-head .t span.pre { color: var(--text-secondary); margin-right: 4px; font-weight: 500; }
+    .adj { font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--status-optimal); white-space: nowrap; }
+    .adj.finer { color: var(--accent-gold); }
+    .grind-head p { margin: 0; font-size: 12px; color: var(--text-secondary); }
+    .grind-range { display: flex; justify-content: space-between; gap: 8px; padding-left: 44px; font-size: 11.5px; color: var(--text-muted); }
+    .grind-range b { font: 600 11.5px var(--font-mono); color: var(--text-secondary); }
+    .grind-range a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
+    .grind-range { flex-wrap: wrap; row-gap: 2px; }
+    .grind-range > span:first-child { white-space: nowrap; }
+    .grind-range .credits { white-space: nowrap; font-size: 10.5px; margin-left: auto; }
+    .scale { border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 10px 12px 8px; display: grid; gap: 6px; }
+    .scale svg { width: 100%; height: auto; display: block; }
+    .scale-ends { display: flex; justify-content: space-between; font: 500 10px var(--font-mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .scale-read { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 12px; }
+    .scale-read b { font-family: var(--font-mono); color: var(--accent-gold); }
+    .scale-read a { font-size: 11px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ---------- Timeline (D-09) ---------- */
+    .tl-head { display: flex; justify-content: space-between; gap: 8px; }
+    .tl-head .cap { font-size: 10.5px; }
+    .tl-head .mono { font-size: 12px; font-weight: 700; }
+    .tl { list-style: none; margin: 0; padding: 0; display: grid; }
+    .tl li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; padding: 12px 8px; border-top: 1px solid var(--border-subtle);
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+    .tl li .time { font: 500 12px var(--font-mono); color: var(--accent-gold); }
+    .tl li b { font-size: 14.5px; } .tl li p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .tl li .g { text-align: right; font: 600 12px var(--font-mono); color: var(--svg-water-stream); display: grid; gap: 2px; }
+    .tl li .g span { color: var(--text-muted); font-weight: 500; }
+    .tl li.is-active { box-shadow: inset 3px 0 0 var(--accent-gold); background: color-mix(in srgb, var(--accent-gold) 6%, transparent); border-radius: 0 10px 10px 0; }
+    .tl li.is-leaving { transform: translateX(24px); opacity: 0; }
+    .tl li.is-done { opacity: .5; }
+    .tl li[hidden] { display: none; }
+    .done-toggle { display: none; width: 100%; min-height: 40px; align-items: center; justify-content: space-between; padding: 0 8px; border: 0; border-top: 1px solid var(--border-subtle);
+      background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .done-toggle.show { display: flex; }
+    .done-toggle svg { transition: transform 160ms var(--ease-out); }
+    .done-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+    /* ---------- Sticky start bar (D-07) ---------- */
+    .startbar { position: fixed; left: 12px; right: 12px; bottom: calc(64px + 10px); z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 56px; padding: 6px 6px 6px 16px; border-radius: 16px; background: var(--bg-tooltip); border: 1px solid var(--border-strong); box-shadow: var(--shadow-card);
+      transform: translateY(16px); opacity: 0; pointer-events: none; transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out); }
+    .startbar.show { transform: none; opacity: 1; pointer-events: auto; }
+    .startbar span { font-size: 13px; color: var(--text-secondary); } .startbar span b { color: var(--text-primary); }
+    .startbar .btn { min-height: 44px; padding: 0 18px; font-size: 14px; }
+    body[data-status="running"] .actions, body[data-status="paused"] .actions { position: sticky; bottom: calc(64px + 8px); z-index: 20; padding-top: 6px;
+      background: linear-gradient(to top, var(--bg-timer-deep) 70%, transparent); }
+
+    /* ---------- Desktop ---------- */
+    @media (min-width: 768px) { .nav { padding: 0 36px; } .nav-links { display: flex; } main { padding: 28px 36px 48px; } .wells { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) {
+      .tabbar, .startbar { display: none; }
+      .layout { grid-template-columns: 1.08fr 0.92fr; align-items: start; }
+      .left { display: grid; gap: 18px; grid-column: 1; grid-row: 1; }
+      .timer { position: sticky; top: 88px; grid-row: 1 / span 2; grid-column: 2; }
+      body[data-status] .actions { position: static; background: none; }
+      .ring-lg .dial { width: 176px; height: 176px; } .clock b { font-size: 2.3rem; } .scene { width: 170px; height: 180px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tl li { transition: opacity 200ms ease; } .tl li.is-leaving { transform: none; }
+      .startbar { transition: opacity 200ms ease; transform: none; }
+      .dial, .btn, .step-btn { transition: none; }
+    }
+
+    /* Review panel (mockup only) */
+    .review { position: fixed; right: 10px; top: 72px; z-index: 40; display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: var(--bg-tooltip);
+      border: 1px solid var(--border-strong); box-shadow: var(--shadow-card); font-size: 11px; max-width: 200px; }
+    .review b { font: 600 10px var(--font-mono); letter-spacing: .08em; color: var(--accent-gold); text-transform: uppercase; }
+    .review button { min-height: 28px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-secondary); font-size: 11px; cursor: pointer; }
+    .capture .review { display: none; }
+  </style>
+</head>
+<body data-status="idle" data-kitchen="0">
+  <header class="nav">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8h18l-6.5 14h-5L7 8Z"/></svg></span><span data-brand-name="short">Atelier Brew</span></a>
+    <nav class="nav-links" aria-label="Navegación principal"><a href="#">Métodos</a><a class="on" href="#">Estación de Preparación</a><a href="#">Wiki &amp; Orígenes</a><a href="#">Rueda SCA</a></nav>
+  </header>
+
+  <main>
+    <a class="back" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Volver al catálogo</a>
+    <div class="head">
+      <span class="head-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M7 8h18l-6.5 14h-5L7 8Z"/><path d="M9 22h14"/></svg></span>
+      <div><h1>Hario V60 <span class="chev" aria-hidden="true">&#9662;</span></h1><p>Ajustá intensidad o dosis; cada pulso se recalcula con exactitud de balanza.</p></div>
+    </div>
+    <button class="recipe-pill" type="button"><i aria-hidden="true">&#9776;</i>V60 Estándar (3 Vertidos)</button>
+
+    <div class="layout">
+      <div class="left">
+        <!-- Kitchen mode summary -->
+        <div class="summary" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <b>V60 Estándar</b><span class="mono" id="summary-line">15 g · 240 ml · 1:16 · 93 °C</span>
+        </div>
+
+        <!-- Controls -->
+        <section class="panel controls" aria-label="Dosis e intensidad">
+          <div class="label-row"><span class="cap">Perfil de intensidad</span><span class="mono gold" style="font-size:12px;font-weight:700">Ratio 1:16</span></div>
+          <div class="seg" role="group" aria-label="Perfil de intensidad">
+            <button type="button" aria-pressed="false"><b>Liviano</b><small>1:17</small></button>
+            <button type="button" aria-pressed="true"><b>Normal</b><small>1:16</small></button>
+            <button type="button" aria-pressed="false"><b>Fuerte</b><small>1:14.5</small></button>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="well-top"><label for="coffee">Café seco</label><span class="mono gold" id="tbsp">~2 cdas</span></div>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-step="coffee" data-dir="-1" aria-label="Restar 1 g de café"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                <label class="field" for="coffee"><input id="coffee" inputmode="decimal" value="15" aria-describedby="coffee-range" /><span class="unit">g</span></label>
+                <button class="step-btn" type="button" data-step="coffee" data-dir="1" aria-label="Sumar 1 g de café"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+              </div>
+              <div class="well-foot" id="coffee-range"><span>Rango sugerido: 10–36 g</span><span>±1 g</span></div>
+            </div>
+            <div class="well">
+              <div class="well-top"><label for="water">Agua total</label><span class="yield-items" id="yield"><span class="sr-only">Rinde aproximadamente</span>
+              <span class="yield-item" data-cup="small"><b>1½</b><svg width="16" height="14" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 12h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-6Z"/><path d="M20 14h2a2.5 2.5 0 0 1 0 5h-2"/></svg><span class="sr-only">tazas chicas</span></span>
+              <span class="yield-sep" aria-hidden="true">·</span>
+              <span class="yield-item" data-cup="medium"><b>1</b><svg width="20" height="18" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8h15v9a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6V8Z"/><path d="M21 10h2a3 3 0 0 1 0 6h-2"/></svg><span class="sr-only">taza mediana</span></span>
+              <span class="yield-sep" aria-hidden="true">·</span>
+              <span class="yield-item" data-cup="large"><b>½</b><svg width="25" height="22" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 3h18v14a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V3Z"/><path d="M22 6h2.5a3.5 3.5 0 0 1 0 7H22"/></svg><span class="sr-only">taza grande</span></span>
+            </span></div>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-step="water" data-dir="-1" aria-label="Restar 10 ml de agua"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                <label class="field water" for="water"><input id="water" inputmode="decimal" value="240" aria-describedby="water-range" /><span class="unit">ml</span></label>
+                <button class="step-btn" type="button" data-step="water" data-dir="1" aria-label="Sumar 10 ml de agua"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+              </div>
+              <div class="well-foot" id="water-range"><span>Rango sugerido: 150–600 ml</span><span class="temp">93 °C</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grind + timeline -->
+        <section class="panel grind-panel">
+          <div class="grind">
+            <div class="grind-head">
+              <span class="grind-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/></svg></span>
+              <span class="grind-visual" aria-hidden="true"><img class="v-photo grind-img" alt="" width="600" height="400" loading="lazy" decoding="async" /></span>
+              <div class="t">
+                <div><span><span class="pre">Molienda:</span>Media-fina (sal de mesa)</span><span class="adj" id="adj">Estándar</span></div>
+                <p id="adj-tip">Mantené la molienda estándar recomendada para este método.</p>
+              </div>
+            </div>
+            <div class="grind-range"><span>Partícula orientativa <b>400–700 µm</b></span><span class="credits"><a href="https://honestcoffeeguide.com/coffee-grind-size-chart/" target="_blank" rel="noopener">Fuente</a> · <a href="https://commons.wikimedia.org/wiki/File:Grounded_coffee_beans_in_white_bowl.png" target="_blank" rel="noopener">Foto: Alorin, CC BY 4.0</a></span></div>
+          </div>
+          <div class="tl-head"><span class="cap">Fases · Tocá una fila para previsualizar</span><span class="mono" id="tl-total">3:00 · 240 g agua</span></div>
+          <div>
+            <button class="done-toggle" type="button" aria-expanded="false" id="done-toggle"><span id="done-label">Completados (0)</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <ol class="tl" id="tl"></ol>
+          </div>
+        </section>
+      </div>
+
+      <!-- Timer -->
+      <aside class="timer ring-lg" id="timer" aria-label="Temporizador">
+        <div class="kbar"><span class="pill" id="status-pill">Tocá el reloj o Iniciar para empezar</span>
+          <button class="mute" type="button" aria-pressed="false" aria-label="Silenciar alertas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+        <div class="stage">
+          <div class="dial-wrap">
+            <button class="dial" id="dial" type="button" aria-label="Iniciar extracción">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="track" cx="100" cy="100" r="94" stroke-width="5"/><circle class="total" id="ring-total" cx="100" cy="100" r="94" stroke-width="5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+                <circle class="track" cx="100" cy="100" r="80" stroke-width="10"/><circle class="phase" id="ring-phase" cx="100" cy="100" r="80" stroke-width="10" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+              </svg>
+              <span class="clock"><small>Resta en esta fase</small><b id="clock">00:45</b><span class="glyph" id="glyph" aria-hidden="true"></span></span>
+            </button>
+            <span class="dial-hint" id="dial-hint">Tocá para empezar</span>
+            <span class="total-line">Total <b id="total">00:00</b> / 03:00</span>
+          </div>
+          <svg class="scene" viewBox="0 0 160 170" aria-hidden="true">
+            <path d="M40 30h80l-28 60h-24L40 30Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M52 40h56l-22 44h-12Z" fill="var(--svg-coffee-bed)" opacity=".85"/>
+            <rect x="52" y="100" width="56" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <rect id="scene-liquid" x="55" y="140" width="50" height="9" rx="6" fill="var(--svg-coffee-liquid)"/>
+            <path d="M108 112h8a8 8 0 0 1 0 16h-8" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="phasehead"><b id="phasehead">Fase 1 de 4 · Bloom</b><span class="mono" id="phaserange">0:00–0:45</span></div>
+        <div class="arrows"><button type="button" id="prev" aria-label="Fase anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" id="next" aria-label="Siguiente fase"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>
+        <div class="dots" id="dots" role="group" aria-label="Fases"></div>
+        <div class="card-viewport">
+          <div class="card" id="card">
+            <div class="peek-bar"><span class="peek-tag" id="peek-tag">Vista previa · Paso 2</span><button class="peek-back" type="button" id="peek-back">Volver al paso actual</button></div>
+            <h2 id="card-title">Bloom</h2>
+            <p id="card-text">Verté 48 g en espiral, agitá suavemente el cono y dejá desgasificar hasta 0:45.</p>
+            <div class="grams"><div class="water"><small>Este paso</small><b id="card-step">+48<em>g</em></b></div><div><small>En balanza</small><b id="card-scale">48<em>g</em></b></div></div>
+          </div>
+        </div>
+        <div class="swipe-hint" aria-hidden="true">Deslizá la tarjeta para ver otros pasos</div>
+        <div class="next" id="next-line"><span><small>Siguiente</small><b>Vertido 1</b></span><span class="mono">0:45 · → 156 g</span></div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg><span>Iniciar extracción</span></button>
+          <button class="btn btn-secondary" type="button" id="reset" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="reset-label">Reiniciar a 00:00</span></button>
+        </div>
+        <div class="sr-only" aria-live="polite" id="live"></div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="startbar" id="startbar"><span>Listo para empezar · <b class="mono">3:00</b></span><button class="btn btn-primary" type="button" id="startbar-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg>Iniciar</button></div>
+
+  <nav class="tabbar" aria-label="Navegación móvil"><a href="#"><span class="dot"></span>Métodos</a><a class="on" href="#"><span class="dot"></span>Preparar</a><a href="#"><span class="dot"></span>Wiki</a><a href="#"><span class="dot"></span>Rueda SCA</a></nav>
+
+  <aside class="review" aria-label="Opciones del mockup">
+    <b>Estados</b>
+    <button type="button" data-go="">Reposo</button>
+    <button type="button" data-go="state=running&t=58">En ejecución (fase 2)</button>
+    <button type="button" data-go="state=running&t=58&peek=1">Vista previa con swipe</button>
+    <button type="button" data-go="state=paused&t=118&confirm=1">Confirmar reinicio</button>
+    <button type="button" data-go="state=idle&dose=11">Dosis chica (más fina)</button>
+    <b>Molienda (fotos Alorin, CC BY 4.0)</b>
+    <button type="button" data-go="level=fine">Fina (Espresso)</button>
+    <button type="button" data-go="level=medium">Media (V60, AeroPress, Melitta)</button>
+    <button type="button" data-go="level=medium-coarse">Media-gruesa (Chemex)</button>
+    <button type="button" data-go="level=coarse">Gruesa (Prensa francesa)</button>
+  </aside>
+
+  <script>
+    const PHASES = [
+      { title: 'Bloom', start: 0, end: 45, step: 48, cum: 48, text: 'Verté {s} g en espiral, agitá suavemente el cono y dejá desgasificar hasta 0:45.', fill: [0, .15] },
+      { title: 'Vertido 1', start: 45, end: 105, step: 108, cum: 156, text: 'Verté {s} g en círculos constantes hasta alcanzar {c} g.', fill: [.15, .55] },
+      { title: 'Vertido 2', start: 105, end: 145, step: 84, cum: 240, text: 'Agregá los últimos {s} g suave hasta {c} g y hacé un swirl leve.', fill: [.55, .8] },
+      { title: 'Drawdown', start: 145, end: 180, step: 0, cum: 240, text: 'Dejá drenar completamente hasta obtener una cama plana en 3:00.', fill: [.8, 1] },
+    ];
+    const TOTAL = 180, RATIO = 16;
+    const CUPS = { small: { ml: 150 }, medium: { ml: 240 }, large: { ml: 350 } };
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    if (params.get('capture') === '1') document.body.classList.add('capture');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const S = { status: 'idle', elapsed: 0, coffee: 15, water: 240, preview: 0, peek: null, showDone: false, confirming: false, lastTs: null, frozen: params.get('freeze') === '1' };
+    const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const fmtShort = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const num = (v) => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+    const scale = () => S.water / 240;
+    const activeIndex = () => { const t = S.elapsed; const i = PHASES.findIndex((p) => t < p.end); return i === -1 ? PHASES.length - 1 : i; };
+    const live = (msg) => { $('live').textContent = msg; };
+
+    // ---- Dose + cups (D-01..D-03) ----
+    function estimateCups(water, coffee, cupMl) { const net = water - coffee * 2; return Math.max(0.5, Math.round((net / cupMl) * 2) / 2); }
+    function renderDose() {
+      $('coffee').value = num(S.coffee); $('water').value = num(S.water);
+      $('tbsp').textContent = `~${num(S.coffee / 7.5)} cdas`;
+      const frac = (c) => (c % 1 ? `${Math.floor(c) || ''}½` : String(c));
+      document.querySelectorAll('.yield-item').forEach((el) => { el.querySelector('b').textContent = frac(estimateCups(S.water, S.coffee, CUPS[el.dataset.cup].ml)); });
+      document.querySelector('[data-step="coffee"][data-dir="-1"]').disabled = S.coffee <= 1 || S.status !== 'idle';
+      document.querySelectorAll('.step-btn').forEach((b) => { if (S.status !== 'idle') b.disabled = true; else if (!(b.dataset.step === 'coffee' && b.dataset.dir === '-1')) b.disabled = false; });
+      $('summary-line').textContent = `${num(S.coffee)} g · ${num(S.water)} ml · 1:${RATIO} · 93 °C`;
+      const fine = S.coffee < 12;
+      $('adj').textContent = fine ? 'Más fina' : 'Estándar'; $('adj').classList.toggle('finer', fine);
+      $('adj-tip').textContent = fine ? 'Dosis pequeña: ajustá la molienda 1–2 puntos más fina para evitar sub-extracción.' : 'Mantené la molienda estándar recomendada para este método.';
+      renderTimeline(); renderCard();
+    }
+    function step(kind, dir) {
+      if (kind === 'coffee') { S.coffee = Math.min(2000, Math.max(1, Math.round(S.coffee) + dir)); S.water = S.coffee * RATIO; }
+      else { S.water = Math.min(2000, Math.max(1, Math.round(S.water / 10) * 10 + dir * 10)); S.coffee = S.water / RATIO; }
+      renderDose();
+    }
+    document.querySelectorAll('.step-btn').forEach((b) => {
+      let hold, rep;
+      const stop = () => { clearTimeout(hold); clearInterval(rep); };
+      b.addEventListener('pointerdown', (e) => { if (b.disabled) return; e.preventDefault(); step(b.dataset.step, +b.dataset.dir);
+        hold = setTimeout(() => { rep = setInterval(() => step(b.dataset.step, +b.dataset.dir), 90); }, 400); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(b.dataset.step, +b.dataset.dir); } });
+    });
+    $('coffee').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (v > 0) { S.coffee = v; S.water = v * RATIO; $('water').value = num(S.water); } });
+    $('water').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (v > 0) { S.water = v; S.coffee = v / RATIO; $('coffee').value = num(S.coffee); } });
+
+    // ---- Grind scale (D-05) ----
+    // ---- Timeline (D-09) ----
+    function renderTimeline() {
+      const ai = activeIndex(); const live = S.status === 'running' || S.status === 'paused';
+      const k = scale();
+      $('tl').innerHTML = PHASES.map((p, i) => {
+        const done = live && i < ai;
+        const cls = [live && i === ai ? 'is-active' : '', !live && i === S.preview ? 'is-active' : '', done ? 'is-done' : ''].join(' ');
+        return `<li class="${cls}" data-i="${i}" ${done && !S.showDone ? 'hidden' : ''}><span class="time">${fmtShort(p.start)}</span>
+          <span><b>${p.title}</b><p>${p.text.replace('{s}', num(p.step * k)).replace('{c}', num(p.cum * k))}</p></span>
+          <span class="g">${p.step ? '+' + num(p.step * k) + ' g' : '0 g'}<span>→ ${num(p.cum * k)} g</span></span></li>`;
+      }).join('');
+      $('tl-total').textContent = `3:00 · ${num(240 * k)} g agua`;
+      const doneCount = live ? ai : 0;
+      $('done-toggle').classList.toggle('show', doneCount > 0);
+      $('done-label').textContent = `Completados (${doneCount})`;
+      $('done-toggle').setAttribute('aria-expanded', String(S.showDone));
+    }
+    $('done-toggle').addEventListener('click', () => { S.showDone = !S.showDone; renderTimeline(); });
+    function dismissRow(i) {
+      const row = document.querySelector(`#tl li[data-i="${i}"]`); if (!row || S.showDone) { renderTimeline(); return; }
+      const rest = [...document.querySelectorAll('#tl li:not([hidden])')].filter((r) => +r.dataset.i > i);
+      const before = rest.map((r) => r.getBoundingClientRect().top);
+      row.classList.add('is-leaving');
+      setTimeout(() => {
+        row.hidden = true; $('done-toggle').classList.add('show'); $('done-label').textContent = `Completados (${i + 1})`;
+        if (!reduce) rest.forEach((r, n) => { const dy = before[n] - r.getBoundingClientRect().top; r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }); });
+        setTimeout(renderTimeline, 220);
+      }, 220);
+    }
+
+    // ---- Card + swipe preview (D-08) ----
+    function shownIndex() { return S.peek ?? (S.status === 'idle' ? S.preview : activeIndex()); }
+    function renderCard() {
+      const i = shownIndex(), p = PHASES[i], k = scale();
+      $('card-title').textContent = p.title;
+      $('card-text').textContent = p.text.replace('{s}', num(p.step * k)).replace('{c}', num(p.cum * k));
+      $('card-step').innerHTML = p.step ? `+${num(p.step * k)}<em>g</em>` : '—';
+      $('card-scale').innerHTML = `${num(p.cum * k)}<em>g</em>`;
+      $('card').classList.toggle('is-peek', S.peek !== null);
+      $('peek-tag').textContent = `Vista previa · Paso ${i + 1}`;
+      const n = PHASES[i + 1];
+      $('next-line').innerHTML = n ? `<span><small>Siguiente</small><b>${n.title}</b></span><span class="mono">${fmtShort(n.start)} · → ${num(n.cum * k)} g</span>` : '<span><small>Siguiente</small><b>Último paso</b></span>';
+    }
+    let peekTimer;
+    function setPeek(i) {
+      clearTimeout(peekTimer);
+      const ai = activeIndex();
+      S.peek = i === null || i === ai ? null : i;
+      if (S.peek !== null) peekTimer = setTimeout(() => setPeek(null), 5000);
+      renderCard();
+    }
+    $('peek-back').addEventListener('click', () => setPeek(null));
+    (function swipe() {
+      const card = $('card'); let x0 = 0, y0 = 0, t0 = 0, dx = 0, mode = null, id = null;
+      card.addEventListener('pointerdown', (e) => { if (id !== null || e.target.closest('button')) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); dx = 0; mode = null; card.style.transition = 'none'; });
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        const mx = e.clientX - x0, my = e.clientY - y0;
+        if (!mode && Math.hypot(mx, my) > 8) { mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; if (mode === 'x') card.setPointerCapture(id); else { id = null; return; } }
+        if (mode !== 'x') return;
+        const target = shownIndex() + (mx < 0 ? 1 : -1);
+        dx = target < 0 || target >= PHASES.length ? mx * 0.3 : mx;
+        if (!reduce) card.style.transform = `translateX(${dx}px)`;
+      });
+      const end = (e) => {
+        if (e.pointerId !== id) return; id = null;
+        if (mode !== 'x') return;
+        const v = Math.abs(dx) / (performance.now() - t0), w = card.offsetWidth;
+        const target = shownIndex() + (dx < 0 ? 1 : -1);
+        const go = (Math.abs(dx) > w * 0.25 || v > 0.11) && target >= 0 && target < PHASES.length;
+        const ease = 'cubic-bezier(0.23, 1, 0.32, 1)';
+        if (!go) { card.style.transition = `transform 200ms ${ease}`; card.style.transform = ''; return; }
+        const out = dx < 0 ? -w : w;
+        if (reduce) { card.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 150 }); apply(target); return; }
+        card.style.transition = `transform 200ms ${ease}, opacity 200ms ${ease}`; card.style.transform = `translateX(${out}px)`; card.style.opacity = '0';
+        setTimeout(() => { apply(target); card.style.transition = 'none'; card.style.transform = `translateX(${-out * 0.4}px)`;
+          requestAnimationFrame(() => { card.style.transition = `transform 200ms ${ease}, opacity 200ms ${ease}`; card.style.transform = ''; card.style.opacity = '1'; }); }, 200);
+      };
+      const apply = (target) => { if (S.status === 'idle') { S.preview = target; renderAll(); } else setPeek(target); };
+      card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+    })();
+
+    // ---- Timer + controls (D-06, D-07, D-10) ----
+    function setStatus(st) {
+      const was = S.status; S.status = st; document.body.dataset.status = st;
+      document.body.dataset.kitchen = st === 'running' || st === 'paused' ? '1' : '0';
+      if (was === 'idle' && st === 'running') $('timer').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      if (st === 'idle') { S.elapsed = 0; S.peek = null; S.showDone = false; }
+      renderAll();
+    }
+    function primary() { if (S.status === 'idle') setStatus('running'); else if (S.status === 'running') setStatus('paused'); else if (S.status === 'paused') setStatus('running'); }
+    $('dial').addEventListener('click', primary); $('primary').addEventListener('click', primary);
+    $('startbar-btn').addEventListener('click', () => setStatus('running'));
+    let confirmTimer;
+    function setConfirm(on) {
+      S.confirming = on; clearTimeout(confirmTimer);
+      $('reset').classList.toggle('is-confirming', on);
+      $('reset-label').textContent = on ? 'Tocá de nuevo para reiniciar' : 'Reiniciar a 00:00';
+      if (on) { live('Tocá de nuevo para reiniciar'); confirmTimer = setTimeout(() => setConfirm(false), 3000); }
+    }
+    $('reset').addEventListener('click', () => { if (S.confirming) { setConfirm(false); setStatus('idle'); } else setConfirm(true); });
+    $('prev').addEventListener('click', () => jump(-1)); $('next').addEventListener('click', () => jump(1));
+    function jump(d) { if (S.status === 'idle') { S.preview = Math.max(0, Math.min(3, S.preview + d)); renderAll(); return; } const t = PHASES[Math.max(0, Math.min(3, activeIndex() + d))]; S.elapsed = t.start; S.peek = null; renderAll(); }
+
+    const ICON = { play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7Z"/></svg>', pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' };
+    function renderTimer() {
+      const ai = S.status === 'idle' ? S.preview : activeIndex(); const p = PHASES[ai];
+      const remaining = S.status === 'idle' ? p.end - p.start : Math.max(0, p.end - S.elapsed);
+      $('clock').textContent = fmt(Math.ceil(remaining)); $('total').textContent = fmt(S.elapsed);
+      $('ring-phase').style.strokeDashoffset = String(100 - (S.status === 'idle' ? 0 : ((S.elapsed - p.start) / (p.end - p.start)) * 100));
+      $('ring-total').style.strokeDashoffset = String(100 - (S.elapsed / TOTAL) * 100);
+      $('phasehead').textContent = `Fase ${ai + 1} de 4 · ${p.title}`; $('phaserange').textContent = `${fmtShort(p.start)}–${fmtShort(p.end)}`;
+      $('prev').disabled = ai === 0; $('next').disabled = ai === 3;
+      $('dots').innerHTML = PHASES.map((q, i) => `<button type="button" aria-label="Ir a la fase ${i + 1}: ${q.title}" class="${i === ai ? 'is-current' : S.status !== 'idle' && i < ai ? 'is-past' : ''}"></button>`).join('');
+      const label = { idle: 'Iniciar extracción', running: 'Pausar', paused: 'Reanudar' }[S.status];
+      $('primary').innerHTML = (S.status === 'running' ? ICON.pause : ICON.play) + `<span>${label}</span>`;
+      $('dial').setAttribute('aria-label', label);
+      $('dial-hint').textContent = { idle: 'Tocá para empezar', running: 'Tocá para pausar', paused: 'Tocá para seguir' }[S.status];
+      $('glyph').innerHTML = S.status === 'running' ? ICON.pause.replace('16', '12').replace('16', '12') : ICON.play.replace('16', '12').replace('16', '12');
+      $('reset').hidden = S.status === 'idle';
+      const pill = $('status-pill');
+      if (S.status === 'idle') { pill.className = 'pill'; pill.textContent = 'Tocá el reloj o Iniciar para empezar'; }
+      else { pill.className = 'pill status'; pill.innerHTML = `<i></i>${S.status === 'running' ? 'En curso · Pantalla activa' : 'En pausa'}`; }
+      const fill = S.status === 'idle' ? p.fill[1] : p.fill[0] + (p.fill[1] - p.fill[0]) * ((S.elapsed - p.start) / (p.end - p.start));
+      const h = 6 + fill * 40; $('scene-liquid').setAttribute('y', String(149 - h)); $('scene-liquid').setAttribute('height', String(h));
+    }
+    function renderAll() { renderDose(); renderTimer(); }
+
+    let lastAi = 0;
+    function loop(ts) {
+      if (S.status === 'running' && !S.frozen) {
+        if (S.lastTs !== null) S.elapsed = Math.min(TOTAL, S.elapsed + (ts - S.lastTs) / 1000 * (+params.get('speed') || 1));
+        const ai = activeIndex();
+        if (ai !== lastAi) { live(`Fase ${ai + 1}: ${PHASES[ai].title}`); if (S.peek !== null) setPeek(null); dismissRow(lastAi); lastAi = ai; }
+        renderTimer(); renderCard();
+      }
+      S.lastTs = ts; requestAnimationFrame(loop);
+    }
+
+    // Sticky start bar (D-07)
+    new IntersectionObserver(([e]) => { $('startbar').classList.toggle('show', S.status === 'idle' && !e.isIntersecting); }, { threshold: 0.35 }).observe($('timer'));
+
+    // Review states
+    document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { location.search = b.dataset.go + (params.get('capture') ? '&capture=1' : ''); }));
+    const st = params.get('state');
+    if (params.get('dose')) { S.coffee = +params.get('dose'); S.water = S.coffee * RATIO; }
+    if (st && st !== 'idle') { S.status = st; document.body.dataset.status = st; document.body.dataset.kitchen = '1'; S.elapsed = +params.get('t') || 0; lastAi = activeIndex(); }
+    document.body.dataset.gv = params.get('gv') || 'a';
+    // Wikimedia Commons, Alorin, CC BY 4.0: same bowl, same light, ~14 g at four grind settings (center crop = full-frame close-up).
+    const C = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+    const GRIND = {
+      fine: [C + 'b/be/Finely_grounded_coffee_beans_in_white_bowl.png/1280px-Finely_grounded_coffee_beans_in_white_bowl.png', 'Molienda fina en primer plano', 'Molienda fina'],
+      medium: [C + 'c/c3/Grounded_coffee_beans_in_white_bowl.png/1280px-Grounded_coffee_beans_in_white_bowl.png', 'Molienda media en primer plano', 'Molienda media'],
+      'medium-coarse': [C + 'd/dc/Less_coarsely_grounded_coffee_beans_in_white_bowl.png/1280px-Less_coarsely_grounded_coffee_beans_in_white_bowl.png', 'Molienda media-gruesa en primer plano', 'Molienda media-gruesa'],
+      coarse: [C + '1/1a/Coarsely_grounded_coffee_beans_in_white_bowl.png/1280px-Coarsely_grounded_coffee_beans_in_white_bowl.png', 'Molienda gruesa en primer plano', 'Molienda gruesa'],
+    };
+    const lvl = GRIND[params.get('level')] ? params.get('level') : 'medium';
+    document.querySelectorAll('.grind-img').forEach((img) => { img.src = GRIND[lvl][0]; img.style.objectPosition = 'center'; img.style.transform = 'scale(2.6)'; img.style.transformOrigin = 'center'; });
+    renderAll();
+    if (params.get('peek') === '1') setPeek(activeIndex() + 1);
+    if (params.get('confirm') === '1') setConfirm(true), clearTimeout(confirmTimer);
+    if (params.get('scrollTimer') === '1') $('timer').scrollIntoView({ block: 'start' });
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

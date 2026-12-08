@@ -3,6 +3,8 @@ import type { BrewMethod, RecipeProfile } from '../../../domain/schemas';
 import type { ScaledRecipeResult } from '../../../domain/brewing';
 import { t } from '../../../i18n';
 import { formatBrewNumber } from '../utils/brew-station.helpers';
+import { CupYield } from './CupYield';
+import { DoseStepper } from './DoseStepper';
 
 export interface BrewControlsProps {
   readonly method: BrewMethod;
@@ -18,6 +20,16 @@ export interface BrewControlsProps {
   readonly disabled?: boolean;
   /** Intensity ratios of the active recipe (C-14); falls back to the method profile ratios. */
   readonly intensityRatios?: Readonly<Partial<Record<RecipeProfile['id'], number>>>;
+}
+
+/** The number sits in its own bordered box inside the well, which reads as an editable field (C-17 D-02). */
+const FIELD_BOX_CLASS =
+  'flex items-baseline gap-1.5 min-h-[48px] px-3 py-1.5 rounded-[11px] bg-canvas border border-border-strong cursor-text transition-colors focus-within:border-border-focus focus-within:ring-2 focus-within:ring-border-focus/40';
+
+/** Parses a dose field for the steppers; falls back when the field is empty or invalid. */
+function toStepperValue(raw: string, fallback: number): number {
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 const TIER_LABEL_KEY_BY_ID: Readonly<Record<'light' | 'normal' | 'strong', string>> = {
@@ -44,6 +56,8 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
   const errorId = useId();
 
   const hasInvalidInput = !isCoffeeValid || !isWaterValid;
+  const coffeeValue = toStepperValue(coffeeInput, method.defaultDoseGrams);
+  const waterValue = toStepperValue(waterInput, recipe.totalWaterMl);
   const activeRatioText = formatBrewNumber(recipe.ratio);
 
   return (
@@ -100,19 +114,16 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
         </div>
       </div>
 
-      {/* Bidirectional Coffee & Water Recessed Wells */}
+      {/* Bidirectional Coffee & Water Recessed Wells (C-17: −/+ steppers, editable box, cup yield) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Dry Coffee Input Well */}
         <div
-          className={`rounded-[14px] bg-elevated border px-3.5 py-3 transition-colors focus-within:border-border-focus ${
+          className={`rounded-[14px] bg-elevated border px-3 py-3 grid gap-2 ${
             isCoffeeValid ? 'border-border-recessed' : 'border-status-danger'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <label
-              htmlFor={coffeeInputId}
-              className="text-xs font-medium text-text-secondary cursor-pointer"
-            >
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={coffeeInputId} className="text-xs font-medium text-text-secondary cursor-pointer">
               {t('brew.dryCoffeeLabel')}
             </label>
             <span className="font-mono font-mono-tabular text-[11px] font-semibold text-gold whitespace-nowrap">
@@ -120,85 +131,102 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
             </span>
           </div>
 
-          <div className="flex items-baseline gap-1.5">
-            <input
-              disabled={disabled}
-              id={coffeeInputId}
-              type="number"
-              inputMode="decimal"
-              min="1"
-              max="2000"
-              step="0.1"
-              value={coffeeInput}
-              aria-invalid={!isCoffeeValid}
-              aria-describedby={!isCoffeeValid ? errorId : undefined}
-              onChange={(e) => onCoffeeChange(e.target.value)}
-              className="no-spinner w-full bg-transparent border-0 p-0 font-mono font-mono-tabular text-[26px] font-bold leading-none text-text-primary focus:outline-none"
-            />
-            <span className="font-mono text-sm font-medium text-text-muted shrink-0">
-              {t('brew.unitGrams')}
-            </span>
-          </div>
+          <DoseStepper
+            value={coffeeValue}
+            step={1}
+            minusLabel={t('brew.stepper.coffeeMinus')}
+            plusLabel={t('brew.stepper.coffeePlus')}
+            disabled={disabled}
+            onChange={onCoffeeChange}
+          >
+            <label htmlFor={coffeeInputId} className={FIELD_BOX_CLASS}>
+              <input
+                disabled={disabled}
+                id={coffeeInputId}
+                type="number"
+                inputMode="decimal"
+                min="1"
+                max="2000"
+                step="0.1"
+                value={coffeeInput}
+                aria-invalid={!isCoffeeValid}
+                aria-describedby={!isCoffeeValid ? errorId : undefined}
+                onChange={(e) => onCoffeeChange(e.target.value)}
+                className="no-spinner w-full min-w-0 bg-transparent border-0 p-0 font-mono font-mono-tabular text-[26px] font-bold leading-none text-text-primary focus:outline-none cursor-text"
+              />
+              <span className="font-mono text-sm font-medium text-text-muted shrink-0">{t('brew.unitGrams')}</span>
+            </label>
+          </DoseStepper>
 
-          <div className="text-[11px] text-text-muted mt-1.5 font-mono font-mono-tabular">
-            {t('brew.suggestedRange', {
-              min: method.thresholds.minCoffeeGrams,
-              max: method.thresholds.maxCoffeeGrams,
-              unit: t('brew.unitGrams'),
-            })}
+          <div className="flex justify-between gap-2 text-[11px] text-text-muted font-mono font-mono-tabular">
+            <span>
+              {t('brew.suggestedRange', {
+                min: method.thresholds.minCoffeeGrams,
+                max: method.thresholds.maxCoffeeGrams,
+                unit: t('brew.unitGrams'),
+              })}
+            </span>
+            <span>{t('brew.stepper.coffeeStepHint')}</span>
           </div>
         </div>
 
         {/* Water Total Input Well */}
         <div
-          className={`rounded-[14px] bg-elevated border px-3.5 py-3 transition-colors focus-within:border-border-focus ${
+          className={`rounded-[14px] bg-elevated border px-3 py-3 grid gap-2 ${
             isWaterValid ? 'border-border-recessed' : 'border-status-danger'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <label
-              htmlFor={waterInputId}
-              className="text-xs font-medium text-text-secondary cursor-pointer"
-            >
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={waterInputId} className="text-xs font-medium text-text-secondary cursor-pointer">
               {t('brew.waterTotalLabel')}
             </label>
-            <span className="font-mono font-mono-tabular text-[11px] font-semibold text-[var(--svg-water-stream)] whitespace-nowrap">
+            <CupYield totalWaterMl={recipe.totalWaterMl} coffeeGrams={recipe.coffeeGrams} />
+          </div>
+
+          <DoseStepper
+            value={waterValue}
+            step={10}
+            minusLabel={t('brew.stepper.waterMinus')}
+            plusLabel={t('brew.stepper.waterPlus')}
+            disabled={disabled}
+            onChange={onWaterChange}
+          >
+            <label htmlFor={waterInputId} className={FIELD_BOX_CLASS}>
+              <input
+                disabled={disabled}
+                id={waterInputId}
+                type="number"
+                inputMode="decimal"
+                min="1"
+                max="2000"
+                step="0.1"
+                value={waterInput}
+                aria-invalid={!isWaterValid}
+                aria-describedby={!isWaterValid ? errorId : undefined}
+                onChange={(e) => onWaterChange(e.target.value)}
+                className="no-spinner w-full min-w-0 bg-transparent border-0 p-0 font-mono font-mono-tabular text-[26px] font-bold leading-none text-[var(--svg-water-stream)] focus:outline-none cursor-text"
+              />
+              <span className="font-mono text-sm font-medium text-text-muted shrink-0">{t('brew.unitMl')}</span>
+            </label>
+          </DoseStepper>
+
+          <div className="flex justify-between gap-2 text-[11px] text-text-muted font-mono font-mono-tabular">
+            <span>
+              {method.thresholds.minWaterMl !== undefined && method.thresholds.maxWaterMl !== undefined
+                ? t('brew.suggestedRange', {
+                    min: method.thresholds.minWaterMl,
+                    max: method.thresholds.maxWaterMl,
+                    unit: t('brew.unitMl'),
+                  })
+                : t('brew.waterTempBadge', {
+                    recommended: recipe.waterTempCelsius.recommended,
+                    min: recipe.waterTempCelsius.min,
+                    max: recipe.waterTempCelsius.max,
+                  })}
+            </span>
+            <span className="font-semibold text-[var(--svg-water-stream)] whitespace-nowrap">
               {t('brew.recipes.tempSingle', { recommended: recipe.waterTempCelsius.recommended })}
             </span>
-          </div>
-
-          <div className="flex items-baseline gap-1.5">
-            <input
-              disabled={disabled}
-              id={waterInputId}
-              type="number"
-              inputMode="decimal"
-              min="1"
-              max="2000"
-              step="0.1"
-              value={waterInput}
-              aria-invalid={!isWaterValid}
-              aria-describedby={!isWaterValid ? errorId : undefined}
-              onChange={(e) => onWaterChange(e.target.value)}
-              className="no-spinner w-full bg-transparent border-0 p-0 font-mono font-mono-tabular text-[26px] font-bold leading-none text-[var(--svg-water-stream)] focus:outline-none"
-            />
-            <span className="font-mono text-sm font-medium text-text-muted shrink-0">
-              {t('brew.unitMl')}
-            </span>
-          </div>
-
-          <div className="text-[11px] text-text-muted mt-1.5 font-mono font-mono-tabular">
-            {method.thresholds.minWaterMl !== undefined && method.thresholds.maxWaterMl !== undefined
-              ? t('brew.suggestedRange', {
-                  min: method.thresholds.minWaterMl,
-                  max: method.thresholds.maxWaterMl,
-                  unit: t('brew.unitMl'),
-                })
-              : t('brew.waterTempBadge', {
-                  recommended: recipe.waterTempCelsius.recommended,
-                  min: recipe.waterTempCelsius.min,
-                  max: recipe.waterTempCelsius.max,
-                })}
           </div>
         </div>
       </div>

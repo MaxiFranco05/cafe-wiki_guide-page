@@ -143,4 +143,52 @@ describe('useKitchenAdapters', () => {
     expect(wake.calls).toContain('dispose');
     expect(audio.calls).toContain('dispose');
   });
+
+  describe('vibration (C-17 D-11)', () => {
+    const fakeVibration = () => {
+      const pulses: string[] = [];
+      let muted = false;
+      return {
+        pulses,
+        isSupported: () => true,
+        setMuted: (next: boolean) => {
+          muted = next;
+        },
+        pulse: (event: string) => {
+          if (!muted) pulses.push(event);
+        },
+      };
+    };
+
+    it('vibrates on phase changes and completion, never on the 3-2-1 countdown', () => {
+      const vibration = fakeVibration();
+      const { result } = renderHook(() =>
+        useKitchenAdapters({
+          createWakeLock: () => fakeWakeLock(),
+          createAudio: () => fakeAudio(),
+          createVibration: () => vibration,
+          createStorage: () => createStorageAdapter({ storage }),
+        }),
+      );
+      result.current.playEvent('countdown_3');
+      result.current.playEvent('phase_transition');
+      result.current.playEvent('brew_completed');
+      expect(vibration.pulses).toEqual(['phase_transition', 'brew_completed']);
+    });
+
+    it('stays silent when alerts are muted', () => {
+      const vibration = fakeVibration();
+      const { result } = renderHook(() =>
+        useKitchenAdapters({
+          createWakeLock: () => fakeWakeLock(),
+          createAudio: () => fakeAudio(),
+          createVibration: () => vibration,
+          createStorage: () => createStorageAdapter({ storage }),
+        }),
+      );
+      act(() => result.current.toggleMute());
+      result.current.playEvent('phase_transition');
+      expect(vibration.pulses).toEqual([]);
+    });
+  });
 });

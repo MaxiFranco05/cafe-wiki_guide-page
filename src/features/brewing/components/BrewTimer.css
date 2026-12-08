@@ -58,6 +58,19 @@
 .brew-timer-stage-row { display: flex; align-items: center; justify-content: space-evenly; gap: 4px; }
 .brew-timer-dial { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
 .brew-timer-ring { position: relative; width: 176px; height: 176px; }
+/* C-17 D-06: the dial is the Start / Pause / Resume button. */
+.brew-timer-dial-button {
+  display: block; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--ease-out);
+}
+.brew-timer-dial-button:active:not(:disabled) { transform: scale(var(--scale-press)); }
+.brew-timer-dial-button:disabled { cursor: default; }
+.brew-timer-dial-button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.brew-timer-dial-hint { display: block; text-align: center; font-size: 11.5px; color: var(--text-muted); }
+.brew-timer-btn--secondary.is-confirming {
+  background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning);
+}
 .brew-timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .brew-timer-ring circle { fill: none; stroke-linecap: round; }
 .brew-timer-ring .is-track { stroke: var(--bg-elevated); }
@@ -201,6 +214,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .brew-timer-dial-button { transition: none; }
   .brew-timer::before,
   .brew-timer-card,
   .brew-timer-dots button,
@@ -208,4 +222,59 @@
   .brew-timer-btn { transition: none; }
   .brew-timer-btn:active:not(:disabled) { transform: none; }
   .brew-timer[data-status='running'] .brew-timer-pill--status i { animation: none; }
+}
+
+/* C-17 D-07: sticky start bar above the bottom tab bar while the idle timer is off screen. */
+.brew-start-bar {
+  position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 56px; padding: 6px 6px 6px 16px; border-radius: 16px;
+  background: var(--bg-tooltip); border: 1px solid var(--border-strong); box-shadow: var(--shadow-card);
+  font-size: 13px; color: var(--text-secondary);
+  animation: brew-start-bar-in 200ms var(--ease-out);
+}
+.brew-start-bar b { color: var(--text-primary); font-family: var(--font-mono); }
+.brew-start-bar .brew-timer-btn { min-height: 44px; padding: 0 18px; width: auto; flex: none; }
+@keyframes brew-start-bar-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .brew-start-bar { animation: none; }
+}
+.brew-timer { scroll-margin-top: 76px; }
+
+/* C-17 D-09: finished phases slide right and fade, then collapse (FLIP moves the rest). */
+.brew-timeline-row { transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+.brew-timeline-row.is-leaving { transform: translateX(24px); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .brew-timeline-row { transition: opacity 200ms ease; }
+  .brew-timeline-row.is-leaving { transform: none; }
+}
+
+/* C-17 D-08: swipeable step card; vertical drags stay with the page scroll. */
+.brew-timer-card-viewport { overflow: hidden; border-radius: 14px; }
+.brew-timer-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.brew-timer-card.is-peek { border-style: dashed; border-color: var(--svg-water-stream); }
+.brew-timer-peek { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.brew-timer-peek span {
+  white-space: nowrap; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--svg-water-stream);
+}
+.brew-timer-peek button {
+  white-space: nowrap; min-height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-primary);
+  font-size: 12px; font-weight: 600;
+}
+.brew-timer-swipe-hint { margin: 0; text-align: center; font-size: 11px; color: var(--text-muted); }
+
+/* C-17 D-05: the grind photo keeps its rectangle and melts into the card only at its edges:
+   left toward the text, right into the card border, and softly at the top and bottom.
+   Two linear masks intersect; the mask colour only provides alpha, any opaque token works. */
+.brew-grind-visual {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, var(--bg-canvas) 28%, var(--bg-canvas) 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, var(--bg-canvas) 22%, var(--bg-canvas) 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, var(--bg-canvas) 28%, var(--bg-canvas) 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, var(--bg-canvas) 22%, var(--bg-canvas) 78%, transparent 100%);
+  mask-composite: intersect;
 }

@@ -3,7 +3,9 @@ import {
   createWakeLockAdapter,
   getSharedStorageAdapter,
   createWebAudioAdapter,
+  createVibrationAdapter,
   type StorageAdapter,
+  type VibrationAdapter,
   type WakeLockAdapter,
   type WebAudioAdapter,
 } from '../../../adapters';
@@ -13,6 +15,7 @@ export interface KitchenAdapterFactories {
   readonly createWakeLock?: () => WakeLockAdapter;
   readonly createAudio?: () => WebAudioAdapter;
   readonly createStorage?: () => StorageAdapter;
+  readonly createVibration?: () => VibrationAdapter;
 }
 
 export interface KitchenControls {
@@ -29,6 +32,7 @@ export interface KitchenControls {
 interface AdapterSet {
   readonly wakeLock: WakeLockAdapter;
   readonly audio: WebAudioAdapter;
+  readonly vibration: VibrationAdapter;
 }
 
 /**
@@ -48,11 +52,13 @@ export function useKitchenAdapters(factories: KitchenAdapterFactories = {}): Kit
   const mountedRef = useRef(false);
 
   useEffect(() => {
-    const { createWakeLock, createAudio } = factoriesRef.current;
+    const { createWakeLock, createAudio, createVibration } = factoriesRef.current;
     const wakeLock = (createWakeLock ?? (() => createWakeLockAdapter()))();
     const audio = (createAudio ?? (() => createWebAudioAdapter({ initialMuted: mutedRef.current })))();
     audio.setMuted(mutedRef.current);
-    adaptersRef.current = { wakeLock, audio };
+    const vibration = (createVibration ?? (() => createVibrationAdapter({ initialMuted: mutedRef.current })))();
+    vibration.setMuted(mutedRef.current);
+    adaptersRef.current = { wakeLock, audio, vibration };
     mountedRef.current = true;
     setWakeLockSupported(wakeLock.getStatus().isSupported);
 
@@ -85,11 +91,18 @@ export function useKitchenAdapters(factories: KitchenAdapterFactories = {}): Kit
     mutedRef.current = next;
     setMuted(next);
     adaptersRef.current?.audio.setMuted(next);
+    adaptersRef.current?.vibration.setMuted(next);
     storage.updatePreferences({ muted: next });
   }, [storage]);
 
   const playEvent = useCallback((event: BrewTimerEvent) => {
-    adaptersRef.current?.audio.playEvent(event);
+    const adapters = adaptersRef.current;
+    if (!adapters) return;
+    adapters.audio.playEvent(event);
+    // Haptics only for phase changes and completion, never for the 3-2-1 pulses (C-17 D-11).
+    if (event === 'phase_transition' || event === 'brew_completed') {
+      adapters.vibration.pulse(event);
+    }
   }, []);
 
   return { muted, wakeLockSupported, wakeLockActive, engage, disengage, toggleMute, playEvent };

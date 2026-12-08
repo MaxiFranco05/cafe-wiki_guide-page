@@ -83,6 +83,43 @@ export function estimateTablespoons(coffeeGrams: number): number {
   return roundToOneDecimal(coffeeGrams / GRAMS_PER_TABLESPOON);
 }
 
+/** Orientative cup sizes in ml (C-17 D-01). */
+export const CUP_SIZES_ML = { small: 150, medium: 240, large: 350 } as const;
+
+export type CupSizeId = keyof typeof CUP_SIZES_ML;
+
+/** Water retained by spent grounds, in ml per gram of dry coffee (filter and immersion average). */
+export const GROUNDS_RETENTION_ML_PER_GRAM = 2;
+
+export interface CupEstimateInput {
+  readonly totalWaterMl: number;
+  readonly coffeeGrams: number;
+  readonly cupSizeMl: number;
+}
+
+export class InvalidCupEstimateInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidCupEstimateInputError';
+  }
+}
+
+/**
+ * Orientative number of cups a filter, immersion or hybrid brew yields:
+ * (water - retained water) / cup size, rounded to the nearest half, never below 0.5.
+ */
+export function estimateCups({ totalWaterMl, coffeeGrams, cupSizeMl }: CupEstimateInput): number {
+  if (!Number.isFinite(totalWaterMl) || !Number.isFinite(coffeeGrams) || !Number.isFinite(cupSizeMl)) {
+    throw new InvalidCupEstimateInputError('estimateCups requires finite numbers.');
+  }
+  if (cupSizeMl <= 0) {
+    throw new InvalidCupEstimateInputError('estimateCups requires a positive cup size.');
+  }
+  const beverageMl = totalWaterMl - coffeeGrams * GROUNDS_RETENTION_ML_PER_GRAM;
+  const halves = Math.round((beverageMl / cupSizeMl) * 2);
+  return Math.max(0.5, halves / 2);
+}
+
 function resolveActiveProfile(
   method: BrewMethod,
   requestedProfileId: RecipeProfile['id']

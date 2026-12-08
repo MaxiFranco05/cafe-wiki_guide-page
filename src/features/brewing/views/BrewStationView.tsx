@@ -17,6 +17,8 @@ import { PhaseTimelinePreview } from '../components/PhaseTimelinePreview';
 import { RecipeLibraryControls } from '../components/RecipeLibraryControls';
 import { useRecipeLibrary, type RecipeSessionConfig } from '../hooks/useRecipeLibrary';
 import { RangeWarningBanner } from '../components/RangeWarningBanner';
+import { BrewSessionSummary } from '../components/BrewSessionSummary';
+import { resolveRecipeTitle } from '../utils/recipe-display.helpers';
 import {
   formatBrewNumber,
   getMethodVesselType,
@@ -284,8 +286,25 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
       {/* Mobile order: Controls (1) -> Live timer (2) -> Grind & text timeline (3); unified sheet + sticky timer on lg+ */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] lg:items-start gap-5 lg:gap-6">
         <div className="contents lg:col-start-1 lg:row-start-1 lg:block lg:bg-surface lg:border lg:border-border-subtle lg:rounded-[18px] lg:p-6 lg:space-y-5 lg:shadow-lg">
+          {/* Kitchen mode (C-17 D-07): below lg the locked controls collapse into a one-line summary */}
+          {isRecipeLocked && (
+            <BrewSessionSummary
+              recipeTitle={resolveRecipeTitle(recipe)}
+              coffeeGrams={activeRecipe.coffeeGrams}
+              totalWater={activeRecipe.totalWaterMl}
+              unit={isEspresso ? t('brew.unitGrams') : t('brew.unitMl')}
+              ratio={activeRecipe.ratio}
+              temperature={activeRecipe.waterTempCelsius.recommended}
+            />
+          )}
+
           {/* Controls + Non-Blocking Threshold Warnings */}
-          <section className="order-1 bg-surface border border-border-subtle rounded-[18px] p-5 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0 space-y-4">
+          <section
+            data-brew-controls
+            className={`order-1 bg-surface border border-border-subtle rounded-[18px] p-5 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0 space-y-4 ${
+              isRecipeLocked ? 'hidden lg:block' : ''
+            }`}
+          >
             {isRecipeLocked && (
               <div className="brew-recipe-lock" role="status" id={lockHintId}>
                 <LockIcon />
@@ -331,7 +350,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
 
           {/* Grind Tip & Extended Timeline */}
           <section className="order-3 bg-surface border border-border-subtle rounded-[18px] p-5 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0 space-y-4">
-            <GrindRecommendationBadge grindTip={activeRecipe.grindTip} />
+            <GrindRecommendationBadge methodId={method.id} grindTip={activeRecipe.grindTip} />
             <PhaseTimelinePreview
               phases={activeRecipe.phases}
               totalDurationSeconds={activeRecipe.totalDurationSeconds}

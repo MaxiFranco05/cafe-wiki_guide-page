@@ -207,4 +207,28 @@ describe('BrewStationView Integration (C-05 Strict TDD)', () => {
       unmount();
     }
   });
+
+  describe('C-17 dose steppers and cup yield in the station', () => {
+    it('scales water when coffee is stepped and coffee when water is stepped', () => {
+      renderBrewRoute('/brew/v60');
+      const plus = screen.getByRole('button', { name: 'Sumar 1 g de café' });
+      fireEvent.pointerDown(plus);
+      fireEvent.pointerUp(plus);
+      expect(screen.getByLabelText(/café seco \(g\)/i)).toHaveValue(16);
+      expect(screen.getByLabelText(/agua total \(ml\)/i)).toHaveValue(256);
+
+      const minusWater = screen.getByRole('button', { name: 'Restar 10 ml de agua' });
+      fireEvent.pointerDown(minusWater);
+      fireEvent.pointerUp(minusWater);
+      expect(screen.getByLabelText(/agua total \(ml\)/i)).toHaveValue(250);
+    });
+
+    it('shows the cup yield for filter methods and hides it for Espresso', () => {
+      const { unmount } = renderBrewRoute('/brew/v60');
+      expect(screen.getByTestId('cup-yield')).toBeInTheDocument();
+      unmount();
+      renderBrewRoute('/brew/espresso');
+      expect(screen.queryByTestId('cup-yield')).toBeNull();
+    });
+  });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { ScaledRecipeResult } from '../../../domain/brewing';
 import type { BrewTimerStatus } from '../../../domain/timer';
 import { t } from '../../../i18n';
@@ -11,6 +11,9 @@ import {
 } from '../utils/brew-station.helpers';
 import { resolvePhaseInstruction, resolvePhaseTitle } from '../utils/recipe-display.helpers';
 import { ProceduralBrewScene, usePrefersReducedMotion } from './ProceduralBrewScene';
+import { BELOW_LG_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
+import { useIsInView } from '../hooks/useIsInView';
+import { useSwipeCard } from '../hooks/useSwipeCard';
 import { clamp01 } from './svg-primitives';
 import './BrewTimer.css';
 
@@ -34,6 +37,10 @@ export interface BrewTimerProps {
 }
 
 const FLASH_MS = 700;
+/** A swiped preview returns to the live step after this long (C-17 D-08). */
+export const PEEK_TIMEOUT_MS = 5000;
+/** Two-tap reset window (C-17 D-10). */
+export const RESET_CONFIRM_MS = 3000;
 const RING_PHASE_R = 78;
 const RING_TOTAL_R = 92;
 
@@ -112,6 +119,10 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
     clock,
   });
   const reducedMotion = usePrefersReducedMotion();
+  const dialRingId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+  const isBelowLg = useMediaQuery(BELOW_LG_QUERY);
+  const isPanelInView = useIsInView(panelRef);
   const { status, snapshot, flashKey } = timer;
   const isIdle = status === 'idle';
   const isCompleted = status === 'completed';
@@ -191,17 +202,78 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
     return () => window.clearTimeout(id);
   }, [flashKey]);
 
+  // Swipe preview (C-17 D-08): idle swipes move the preview like the arrows; while brewing they
+  // only peek at another step and never move the clock.
+  const [peekIndex, setPeekIndex] = useState<number | null>(null);
+  const [peekedFrom, setPeekedFrom] = useState(activeIndex);
+  if (peekedFrom !== activeIndex) {
+    setPeekedFrom(activeIndex);
+    if (peekIndex !== null) setPeekIndex(null);
+  }
+  if (isIdle && peekIndex !== null) setPeekIndex(null);
+  useEffect(() => {
+    if (peekIndex === null) return undefined;
+    const id = window.setTimeout(() => setPeekIndex(null), PEEK_TIMEOUT_MS);
+    return () => window.clearTimeout(id);
+  }, [peekIndex]);
+  const cardIndex = peekIndex ?? activeIndex;
+  const cardPhase = phases[cardIndex] ?? phase;
+  const cardNextPhase = phases[cardIndex + 1] ?? null;
+  const swipe = useSwipeCard({
+    reducedMotion,
+    canGo: (direction) => {
+      const target = cardIndex + direction;
+      return !isCompleted && target >= 0 && target < phases.length;
+    },
+    onSwipe: (direction) => {
+      const target = cardIndex + direction;
+      if (isIdle) onPreviewPhaseChange(target);
+      else setPeekIndex(target === activeIndex ? null : target);
+    },
+  });
+
   const goTo = (index: number) => {
     const bounded = Math.max(0, Math.min(index, phases.length - 1));
     if (isIdle) onPreviewPhaseChange(bounded);
     else timer.jumpTo(bounded);
   };
 
+  // Two-tap reset: the first tap only arms the confirmation for RESET_CONFIRM_MS (C-17 D-10).
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  useEffect(() => {
+    if (!confirmingReset) return undefined;
+    const id = window.setTimeout(() => setConfirmingReset(false), RESET_CONFIRM_MS);
+    return () => window.clearTimeout(id);
+  }, [confirmingReset]);
+  useEffect(() => {
+    if (status !== 'running' && status !== 'paused') setConfirmingReset(false);
+  }, [status]);
+  const handleReset = () => {
+    if (confirmingReset) {
+      setConfirmingReset(false);
+      timer.reset();
+    } else {
+      setConfirmingReset(true);
+    }
+  };
+
+  // Kitchen mode (C-17 D-07): starting a brew on a phone or tablet brings the timer to the top,
+  // only on that gesture, never while it runs.
+  const startBrew = () => {
+    timer.start();
+    if (isBelowLg) {
+      panelRef.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  };
+
   const handlePrimary = () => {
     if (status === 'running') timer.pause();
     else if (isCompleted) timer.reset(); // back to 00:00 with the recipe editable again
+    else if (isIdle) startBrew();
     else timer.start();
   };
+
+  const showStartBar = isIdle && isStartEnabled && isPanelInView === false;
 
   const primary =
     status === 'running'
@@ -218,6 +290,13 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
       ? t('brew.timer.pausedRemainingLabel')
       : t('brew.timer.remainingLabel');
 
+  // The dial doubles as Start / Pause / Resume (C-17 D-06); disabled once done or with an invalid dose.
+  const isDialDisabled = isCompleted || (isIdle && !isStartEnabled);
+  const handleDial = () => {
+    if (isDialDisabled) return;
+    handlePrimary();
+  };
+
   const unit = isEspresso ? t('brew.unitGrams') : t('brew.unitMl');
   const announcement = isIdle
     ? ''
@@ -225,6 +304,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
 
   return (
     <aside
+      ref={panelRef}
       aria-label={t('brew.timer.panelAria')}
       data-status={status}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
@@ -266,11 +346,17 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
       <div className="brew-timer-stage">
         <div className="brew-timer-stage-row">
           <div className="brew-timer-dial">
-            <div
-              className={`brew-timer-ring ${isFlashing ? 'is-flash' : ''}`}
-              role="img"
-              aria-label={t('brew.timer.ringAria', { percent: Math.round(ringProgress * 100) })}
+            <button
+              type="button"
+              className={`brew-timer-ring brew-timer-dial-button ${isFlashing ? 'is-flash' : ''}`}
+              aria-label={t(`brew.timer.dialAria.${status}`)}
+              aria-describedby={dialRingId}
+              disabled={isDialDisabled}
+              onClick={handleDial}
             >
+              <span id={dialRingId} className="sr-only">
+                {t('brew.timer.ringAria', { percent: Math.round(ringProgress * 100) })}
+              </span>
               <svg viewBox="0 0 200 200" aria-hidden="true">
                 <circle className="is-track" cx="100" cy="100" r={RING_TOTAL_R} strokeWidth="5" />
                 <circle
@@ -295,13 +381,16 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
                   ref={phaseRingRef}
                 />
               </svg>
-              <div className={`brew-timer-clock ${isFinalSeconds ? 'is-final' : ''}`}>
+              <span className={`brew-timer-clock ${isFinalSeconds ? 'is-final' : ''}`}>
                 <small>{clockLabel}</small>
                 <b data-testid="brew-timer-countdown">
                   {isCompleted ? formatPaddedClock(recipe.totalDurationSeconds) : formatPaddedClock(remaining)}
                 </b>
-              </div>
-            </div>
+              </span>
+            </button>
+            {!isCompleted && (
+              <span className="brew-timer-dial-hint">{t(`brew.timer.dialHint.${status}`)}</span>
+            )}
             {!isCompleted && (
               <div className="brew-timer-total">
                 <span>{t('brew.timer.totalLabel')}</span>
@@ -381,12 +470,28 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
         </div>
       ) : (
         <>
-          <div className={`brew-timer-card ${isFlashing ? 'is-flash' : ''}`} data-testid="brew-timer-card">
-            <h2>{resolvePhaseTitle(phase)}</h2>
+          <div className="brew-timer-card-viewport">
+          <div
+            className={`brew-timer-card ${isFlashing ? 'is-flash' : ''} ${peekIndex !== null ? 'is-peek' : ''}`}
+            data-testid="brew-timer-card"
+            onPointerDown={swipe.onPointerDown}
+            onPointerMove={swipe.onPointerMove}
+            onPointerUp={swipe.onPointerUp}
+            onPointerCancel={swipe.onPointerCancel}
+          >
+            {peekIndex !== null && (
+              <div className="brew-timer-peek">
+                <span>{t('brew.timer.peekLabel', { index: peekIndex + 1 })}</span>
+                <button type="button" onClick={() => setPeekIndex(null)}>
+                  {t('brew.timer.peekBack')}
+                </button>
+              </div>
+            )}
+            <h2>{resolvePhaseTitle(cardPhase)}</h2>
             <p>
-              {resolvePhaseInstruction(phase, {
-                waterGrams: formatBrewNumber(phase.phaseWaterGrams),
-                cumulativeWaterGrams: formatBrewNumber(phase.targetCumulativeGrams),
+              {resolvePhaseInstruction(cardPhase, {
+                waterGrams: formatBrewNumber(cardPhase.phaseWaterGrams),
+                cumulativeWaterGrams: formatBrewNumber(cardPhase.targetCumulativeGrams),
               })}
             </p>
             <div className="brew-timer-grams">
@@ -395,7 +500,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
                   <div className="is-water">
                     <small>{t('brew.timer.cupTargetLabel')}</small>
                     <b>
-                      {formatBrewNumber(phase.targetCumulativeGrams)}
+                      {formatBrewNumber(cardPhase.targetCumulativeGrams)}
                       <em>{t('brew.unitGrams')}</em>
                     </b>
                   </div>
@@ -412,9 +517,9 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
                   <div className="is-water">
                     <small>{t('brew.timer.stepGramsLabel')}</small>
                     <b data-testid="brew-timer-step-grams">
-                      {phase.phaseWaterGrams > 0 ? (
+                      {cardPhase.phaseWaterGrams > 0 ? (
                         <>
-                          +{formatBrewNumber(phase.phaseWaterGrams)}
+                          +{formatBrewNumber(cardPhase.phaseWaterGrams)}
                           <em>{t('brew.unitGrams')}</em>
                         </>
                       ) : (
@@ -425,7 +530,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
                   <div>
                     <small>{t('brew.timer.scaleGramsLabel')}</small>
                     <b data-testid="brew-timer-scale-grams">
-                      {formatBrewNumber(phase.targetCumulativeGrams)}
+                      {formatBrewNumber(cardPhase.targetCumulativeGrams)}
                       <em>{t('brew.unitGrams')}</em>
                     </b>
                   </div>
@@ -433,17 +538,19 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
               )}
             </div>
           </div>
+          </div>
+          <p className="brew-timer-swipe-hint" aria-hidden="true">{t('brew.timer.swipeHint')}</p>
 
           <div className="brew-timer-next">
             <div>
               <small>{t('brew.timer.nextLabel')}</small>
-              <b>{nextPhase ? resolvePhaseTitle(nextPhase) : t('brew.timer.lastStep')}</b>
+              <b>{cardNextPhase ? resolvePhaseTitle(cardNextPhase) : t('brew.timer.lastStep')}</b>
             </div>
-            {nextPhase && (
+            {cardNextPhase && (
               <span>
                 {t('brew.timer.nextReadout', {
-                  start: formatMinutesSeconds(nextPhase.startTimeSeconds),
-                  cumulative: formatBrewNumber(nextPhase.targetCumulativeGrams),
+                  start: formatMinutesSeconds(cardNextPhase.startTimeSeconds),
+                  cumulative: formatBrewNumber(cardNextPhase.targetCumulativeGrams),
                 })}
               </span>
             )}
@@ -464,18 +571,31 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
         {(status === 'running' || status === 'paused') && (
           <button
             type="button"
-            className="brew-timer-btn brew-timer-btn--secondary"
-            onClick={timer.reset}
+            className={`brew-timer-btn brew-timer-btn--secondary ${confirmingReset ? 'is-confirming' : ''}`}
+            onClick={handleReset}
           >
             {Icon.reset}
-            <span>{t('brew.timer.actionResetZero')}</span>
+            <span>{t(confirmingReset ? 'brew.timer.actionResetConfirm' : 'brew.timer.actionResetZero')}</span>
           </button>
         )}
       </div>
 
       <div className="sr-only" aria-live="polite">
-        {announcement}
+        {confirmingReset ? t('brew.timer.actionResetConfirm') : announcement}
       </div>
+
+      {showStartBar && (
+        <div className="brew-start-bar lg:hidden" data-testid="brew-start-bar">
+          <span>
+            {t('brew.kitchen.startBar')} · <b>{formatMinutesSeconds(recipe.totalDurationSeconds)}</b>
+          </span>
+          <button type="button" className="brew-timer-btn brew-timer-btn--primary" onClick={startBrew}>
+            {Icon.play}
+            <span>{t('brew.kitchen.startBarAction')}</span>
+            <span className="sr-only"> {formatMinutesSeconds(recipe.totalDurationSeconds)}</span>
+          </button>
+        </div>
+      )}
     </aside>
   );
 };

@@ -1,5 +1,6 @@
+import type React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { v60Method, espressoMethod } from '../../../data/methods';
 import { calculateScaledRecipe, calculateEspressoStyles } from '../../../domain/brewing';
@@ -204,6 +205,96 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
       expect(doseInput).toHaveAttribute('aria-invalid', 'true');
       expect(
         screen.getByText(/ingresá una cantidad válida mayor a 0 para calcular la receta/i)
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('Dose steppers, editable fields and cup yield (C-17)', () => {
+    const renderControls = (overrides: Partial<React.ComponentProps<typeof BrewControls>> = {}) => {
+      const recipe = calculateScaledRecipe(v60Method, 'normal', { coffeeGrams: 15 });
+      const onCoffeeChange = vi.fn<(rawValue: string) => void>();
+      const onWaterChange = vi.fn<(rawValue: string) => void>();
+      render(
+        <BrewControls
+          method={v60Method}
+          recipe={recipe}
+          coffeeInput="15"
+          waterInput="240"
+          isCoffeeValid={true}
+          isWaterValid={true}
+          onProfileChange={vi.fn()}
+          onCoffeeChange={onCoffeeChange}
+          onWaterChange={onWaterChange}
+          {...overrides}
+        />
+      );
+      return { onCoffeeChange, onWaterChange };
+    };
+
+    it('adds 1 g of coffee and removes 10 ml of water per tap', () => {
+      const props = renderControls();
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Sumar 1 g de café' }));
+      fireEvent.pointerUp(screen.getByRole('button', { name: 'Sumar 1 g de café' }));
+      expect(props.onCoffeeChange).toHaveBeenLastCalledWith('16');
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Restar 10 ml de agua' }));
+      fireEvent.pointerUp(screen.getByRole('button', { name: 'Restar 10 ml de agua' }));
+      expect(props.onWaterChange).toHaveBeenLastCalledWith('230');
+    });
+
+    it('repeats the step while held and stops on release', () => {
+      vi.useFakeTimers();
+      try {
+        const props = renderControls();
+        const plus = screen.getByRole('button', { name: 'Sumar 1 g de café' });
+        fireEvent.pointerDown(plus);
+        act(() => {
+          vi.advanceTimersByTime(400 + 90 * 3);
+        });
+        fireEvent.pointerUp(plus);
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+        expect(props.onCoffeeChange.mock.calls.map((call) => call[0])).toEqual(['16', '17', '18', '19']);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('applies a single step from the keyboard without repeating', () => {
+      const props = renderControls();
+      const plus = screen.getByRole('button', { name: 'Sumar 1 g de café' });
+      fireEvent.keyDown(plus, { key: 'Enter' });
+      fireEvent.keyDown(plus, { key: ' ' });
+      expect(props.onCoffeeChange.mock.calls.map((call) => call[0])).toEqual(['16', '17']);
+    });
+
+    it('never goes below 1 and disables minus at the limit', () => {
+      const props = renderControls({ coffeeInput: '1' });
+      const minus = screen.getByRole('button', { name: 'Restar 1 g de café' });
+      expect(minus).toBeDisabled();
+      fireEvent.pointerDown(minus);
+      expect(props.onCoffeeChange).not.toHaveBeenCalled();
+    });
+
+    it('disables steppers while the recipe is locked', () => {
+      renderControls({ disabled: true });
+      expect(screen.getByRole('button', { name: 'Sumar 1 g de café' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Restar 10 ml de agua' })).toBeDisabled();
+    });
+
+    it('shows the cup yield for three sizes beside the water title and the temperature in the footer', () => {
+      renderControls();
+      const yieldGroup = screen.getByLabelText('Rinde aproximadamente 1½ tazas chicas, 1 taza mediana, ½ taza grande');
+      expect(yieldGroup).toBeInTheDocument();
+      expect(screen.getByText('93 °C')).toBeInTheDocument();
+    });
+
+    it('updates the cup yield with the dose', () => {
+      const recipe = calculateScaledRecipe(v60Method, 'normal', { coffeeGrams: 30 });
+      // V60 normal is 1:16.67 -> 30 g / 500 ml; (500 - 60) / 150, 240, 350 = 2.9, 1.8, 1.3
+      renderControls({ recipe, coffeeInput: '30', waterInput: '500' });
+      expect(
+        screen.getByLabelText('Rinde aproximadamente 3 tazas chicas, 2 tazas medianas, 1½ tazas grandes')
       ).toBeInTheDocument();
     });
   });
