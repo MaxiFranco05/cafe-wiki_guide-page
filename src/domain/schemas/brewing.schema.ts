@@ -51,6 +51,8 @@ export const SvgStageDirectiveSchema = z.object({
   liquidFillStartRatio: z.number().min(0).max(1),
   liquidFillEndRatio: z.number().min(0).max(1),
   coffeeBedTurbulence: z.enum(['calm', 'bubbling_bloom', 'active_slurry', 'settled']),
+  /** Optional (C-19): omitted means `upright`, so existing recipes stay valid unchanged. */
+  vesselOrientation: z.enum(['upright', 'inverted', 'flipping']).optional(),
 });
 
 export type SvgStageDirective = z.infer<typeof SvgStageDirectiveSchema>;
