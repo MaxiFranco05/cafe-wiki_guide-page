@@ -458,6 +458,15 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 
 ---
 
+### [x] [C-19] `c-19-brew-scene-camera-tilt`
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-08-c-19-brew-scene-camera-tilt/`)
+- **Scope**: escena de preparación sobre modelos de anillos con cámara por gesto (espiral, cuchara y swirl desde arriba; vertidos, reposo y prensado de costado) e inclinación continua solo con transforms. Además: agua del filtro según la secuencia de fases, goteo, filtro de papel, molienda/slurry/café con partículas, volteo de la AeroPress invertida, avance continuo, pausa que congela la escena, tazas legibles, foto de molienda gruesa nueva y aviso de rango que nombra el agua
+- **Dependencias**: C-06, C-08, C-17
+- **Governance**: MEDIO
+- **Leer antes**: `openspec/specs/procedural-svg-brew-scene/spec.md`, guía "Guía para nuevas cafeteras y recetas" en el `design.md` archivado
+
+---
+
 ## Resumen de Changes
 
 | ID | Change | Fase | Dependencias | Governance | UI Mockup (`system-and-mockups`) |
