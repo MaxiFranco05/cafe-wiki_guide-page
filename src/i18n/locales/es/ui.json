@@ -204,6 +204,8 @@
     },
     "warnings": {
       "invalidInput": "Ingresá una cantidad válida mayor a 0 para calcular la receta.",
+      "waterAboveMax": "Agua superior a {max} ml: supera la capacidad de esta cafetera. Usá menos café o una proporción más concentrada.",
+      "waterBelowMin": "Agua inferior a {min} ml: es poca agua para esta cafetera y la extracción queda despareja. Usá más café o una proporción más larga.",
       "bannerLabel": "Advertencia de rango físico"
     },
     "grind": {

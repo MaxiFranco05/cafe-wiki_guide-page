@@ -239,6 +239,11 @@ Esta sección es la referencia para animar una cafetera o una receta nueva con e
 - Constantes que se pueden ajustar sin tocar specs: `POUR_WINDOW`, `FLIP_PORTION`, `PLUNGER_INSERT_PORTION`, `CAP_WINDOW` e `IDLE_PREVIEW_PROGRESS` (en `scene-state.ts`), `MAX_FILTER_WATER` (en `brewer-models.ts`), `MAX_GRAINS` y la densidad de granos (en `grains.ts`) y `CAMERA_TILT_MS` (en `useCameraTilt.ts`).
 
 ### Ajustes posteriores (2026-12-08, pedidos por el usuario)
+- **Análisis de recetas contra animaciones (2026-12-08)**: la escena solo usa la directiva y las fases vecinas, con un reparto fijo de 60 % / 40 %. Ignora el `type` del paso, los gramos y la duración. Los arreglos mínimos de esa revisión:
+  - Pasos de solo revolver o girar después del último vertido (Chemex de Hoffmann, Rao) conservan el agua del filtro (bajan 2 unidades), así el drenado empieza lleno. Antes cualquier paso sin vertido drenaba hasta 0.
+  - El creador de recetas anima la preinfusión de espresso como primeras gotas (`gentle`).
+  - Fuera de la escena: si solo el agua está fuera de rango, el aviso nombra el límite de agua. Antes mostraba el texto de la dosis ("Dosis superior a 30 g" con 15 g en la AeroPress de Hoffmann).
+  - La línea de tiempo de gestos por paso queda para otro change.
 - **Avance a saltos y desenfoque**: el timer publica el progreso como mucho una vez por segundo o cada 1 % de la fase. En fases largas (infusión de 3:30 en la prensa), eso eran saltos de ~2 s, y cada salto disparaba una transición de `transform` de 120 ms que Chrome dibuja como imagen, borrosa un instante.
   - `useLiveSceneProgress` muestrea el motor monotónico (`timer.sample()`) en su propio loop de `requestAnimationFrame`, limitado a 125 ms y con pasos mínimos de 0,002.
   - Solo re-renderiza `LiveBrewScene`, nunca el árbol del timer (`RN-UX-04`). Ignora lecturas de la fase siguiente hasta que el padre cambia de fase.

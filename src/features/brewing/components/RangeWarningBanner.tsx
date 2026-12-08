@@ -46,7 +46,7 @@ export const RangeWarningBanner: React.FC<RangeWarningBannerProps> = ({ evaluati
         <div className="font-semibold text-status-warning uppercase tracking-wider text-[10px]">
           {t('brew.warnings.bannerLabel')}
         </div>
-        <p className="m-0 text-text-primary leading-snug">{t(evaluation.warningKey)}</p>
+        <p className="m-0 text-text-primary leading-snug">{t(evaluation.warningKey, evaluation.warningParams)}</p>
       </div>
     </div>
   );

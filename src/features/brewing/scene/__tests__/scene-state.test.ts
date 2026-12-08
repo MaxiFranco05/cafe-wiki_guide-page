@@ -106,6 +106,23 @@ describe('deriveSceneState: filter water follows the phase sequence', () => {
     expect(start.drip).toBe(true);
   });
 
+  it('keeps the water while stirring or swirling after the last pour, so the drawdown starts full', () => {
+    for (const recipeId of ['chemex-hoffmann', 'v60-scott-rao']) {
+      const phases = phasesOf(recipeId);
+      const drawdown = phases.length - 1;
+      for (let index = 1; index < drawdown; index += 1) {
+        const directiveAt = phases[index]!.svgDirective;
+        if (directiveAt.pourStream !== 'none') continue;
+        const end = deriveSceneState({ directive: directiveAt, progress: 1, phases, phaseIndex: index });
+        expect(end.filterLevel, `${recipeId} ${index}`).toBeGreaterThan(MAX_FILTER_WATER * 0.6);
+      }
+      const start = deriveSceneState({ directive: phases[drawdown]!.svgDirective, progress: 0, phases, phaseIndex: drawdown });
+      const end = deriveSceneState({ directive: phases[drawdown]!.svgDirective, progress: 1, phases, phaseIndex: drawdown });
+      expect(start.filterLevel, recipeId).toBeGreaterThan(MAX_FILTER_WATER * 0.6);
+      expect(end.filterLevel, recipeId).toBe(0);
+    }
+  });
+
   it('keeps a shallow layer during the bloom', () => {
     expect(at(0, 0.5).filterLevel).toBeLessThan(6);
     expect(at(0, 0.5).bloom).toBe(true);

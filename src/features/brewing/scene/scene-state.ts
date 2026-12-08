@@ -102,8 +102,18 @@ export function resolveSceneCamera(directive: Directive, progress: number): Scen
   return clamp01(progress) >= POUR_THEN_STIR_SPLIT ? 'top' : 'side';
 }
 
+/** Water lost while stirring or swirling a full filter (it keeps draining slowly). */
+const AGITATION_FILTER_DROP = 2;
+
 function filterEnd(phases: readonly ScenePhase[] | undefined, index: number, directive: Directive): number {
-  if (!hasPour(directive)) return 0;
+  if (!hasPour(directive)) {
+    // Stirring or swirling (Rao spin, Hoffmann's stir) keeps the water above the bed;
+    // only a phase without any gesture (drawdown, wait) drains it.
+    if (directive.agitator === 'none') return 0;
+    const previous = index > 0 ? phases?.[index - 1]?.svgDirective : undefined;
+    const start = previous ? filterEnd(phases, index - 1, previous) : LAST_POUR_FILTER_END;
+    return Math.max(0, start - AGITATION_FILTER_DROP);
+  }
   if (directive.coffeeBedTurbulence === 'bubbling_bloom') return BLOOM_FILTER_END;
   const next = phases?.[index + 1]?.svgDirective;
   return next && hasPour(next) ? BETWEEN_POURS_FILTER_END : LAST_POUR_FILTER_END;

@@ -41,6 +41,9 @@ Criterios de aceptación visuales: mockup aprobado `mockups/scene.html` (revisi�
 - [x] 6.2 Tazas del rendimiento: misma silueta recortada en 12/14/17 px y cifras en peso normal, con `cup-yield.test.tsx` y captura `mockups/verify/c19-fix-cups-mobile.png`
 - [x] 6.3 Reemplazar la foto de molienda gruesa (parece yerba por la cascarilla) por la de Michael Burrows (Pexels, aprobada por el usuario), con test de crédito en `grind-reference.catalog.test.ts` y capturas `mockups/verify/c19-fix-grind-coarse-*.png`
 - [x] 6.4 Avance continuo sin desenfoque: `useLiveSceneProgress` + `LiveBrewScene` muestrean el motor a ~8 Hz solo para la escena, y se quitan las transiciones de `transform` de granos y chorro (causaban el desenfoque), con `use-live-scene-progress.test.tsx` y medición en vivo (~7 actualizaciones/s)
+- [x] 6.5 Aviso de rango: si solo el agua está fuera de rango, el aviso nombra el límite de agua en ml (`brew.warnings.waterAboveMax` / `waterBelowMin` con `warningParams`) en vez del texto de la dosis, con tests en `threshold.validator.test.ts` y captura `mockups/verify/c19-fix-water-warning-aeropress-hoffmann.png`
+- [x] 6.6 El filtro conserva el agua al revolver o girar después del último vertido (Chemex de Hoffmann, Rao), así el drenado empieza lleno, con test en `scene-state.test.ts` y captura `mockups/verify/c19-fix-chemex-hoffmann-drawdown.png`
+- [x] 6.7 Creador de recetas: la preinfusión (`bloom`) de espresso se anima como primeras gotas (`gentle`) en vez de un chorro en espiral que la taza no dibuja, con test en `custom-recipe.engine.test.ts`
 
 ## Workflow follow-up
 

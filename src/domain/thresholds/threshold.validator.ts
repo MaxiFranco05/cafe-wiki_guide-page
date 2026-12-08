@@ -13,8 +13,13 @@ export interface ThresholdEvaluationResult {
   readonly status: ThresholdStatus;
   readonly isValidInput: boolean;
   readonly warningKey: string | null;
+  /** Interpolation values for `warningKey` (water limits in ml); absent for coffee-dose messages. */
+  readonly warningParams?: Readonly<Record<string, number>>;
   readonly breachedReasons: readonly ThresholdBreachReason[];
 }
+
+const WATER_BELOW_MIN_KEY = 'brew.warnings.waterBelowMin';
+const WATER_ABOVE_MAX_KEY = 'brew.warnings.waterAboveMax';
 
 export type GrindTipAdjustment = 'finer' | 'standard' | 'coarser';
 
@@ -58,10 +63,14 @@ export function evaluateRangeThresholds(
   }
 
   if (belowReasons.length > 0) {
+    // The method message talks about the coffee dose: only use it when the dose is the problem.
+    const minWater = thresholds.minWaterMl;
+    const waterOnly = !belowReasons.includes('coffee_below_min') && minWater !== undefined;
     return {
       status: 'below_min',
       isValidInput: true,
-      warningKey: thresholds.warningMessageKeys.belowMinKey,
+      warningKey: waterOnly ? WATER_BELOW_MIN_KEY : thresholds.warningMessageKeys.belowMinKey,
+      ...(waterOnly ? { warningParams: { min: minWater } } : {}),
       breachedReasons: belowReasons,
     };
   }
@@ -79,10 +88,13 @@ export function evaluateRangeThresholds(
   }
 
   if (aboveReasons.length > 0) {
+    const maxWater = thresholds.maxWaterMl;
+    const waterOnly = !aboveReasons.includes('coffee_above_max') && maxWater !== undefined;
     return {
       status: 'above_max',
       isValidInput: true,
-      warningKey: thresholds.warningMessageKeys.aboveMaxKey,
+      warningKey: waterOnly ? WATER_ABOVE_MAX_KEY : thresholds.warningMessageKeys.aboveMaxKey,
+      ...(waterOnly ? { warningParams: { max: maxWater } } : {}),
       breachedReasons: aboveReasons,
     };
   }
