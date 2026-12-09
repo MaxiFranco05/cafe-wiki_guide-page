@@ -5,6 +5,8 @@ export const NARROW_QUERY = '(max-width: 767px)';
 export const PHONE_QUERY = '(max-width: 639px)';
 /** Below Tailwind `lg` (1024px): phones and tablets, where the timer is not sticky (C-17). */
 export const BELOW_LG_QUERY = '(max-width: 1023px)';
+/** Very small phones (under 360 px): the flavor wheel opens as a list there (C-21). */
+export const TINY_QUERY = '(max-width: 359px)';
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 function hasMatchMedia(): boolean {

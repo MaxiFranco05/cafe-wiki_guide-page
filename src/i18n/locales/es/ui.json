@@ -299,7 +299,8 @@
       "phaseAnnouncement": "Fase {index}: {title}",
       "ringAria": "Avance de la fase: {percent}%",
       "phasesGroupAria": "Fases de la receta",
-      "panelAria": "Temporizador de preparación"
+      "panelAria": "Temporizador de preparación",
+      "stageAria": "Escena de la preparación en curso"
     },
     "kitchen": {
       "screenOn": "Pantalla activa",
@@ -753,6 +754,17 @@
       "enter": "elegir",
       "escKey": "Esc",
       "esc": "volver"
+    },
+    "compact": {
+      "viewLabel": "Vista de la rueda",
+      "views": { "wheel": "Rueda", "list": "Lista" },
+      "tip": "Tocá la familia que más se parezca a lo que sentís.",
+      "pickSubfamily": "elegí una subfamilia",
+      "families": "Familias",
+      "back": "volver",
+      "backAria": "Volver a todas las familias",
+      "subfamiliesOf": "Subfamilias de {name}",
+      "descriptorsOf": "Descriptores de {name}"
     },
     "returnTo": "Volver a {title}",
     "close": "Cerrar detalle",

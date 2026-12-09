@@ -56,6 +56,18 @@ describe('StorageAdapter (Zod validation & memory fallback)', () => {
     });
   });
 
+  it('persists the flavor wheel mobile view and drops an invalid value without losing other preferences (C-21)', () => {
+    const mockStorage = createMemoryStorageMock();
+    createStorageAdapter({ storage: mockStorage }).updatePreferences({ flavorWheelMobileView: 'list', muted: true });
+    expect(createStorageAdapter({ storage: mockStorage }).getPreferences().flavorWheelMobileView).toBe('list');
+
+    const raw = JSON.parse(mockStorage.store.get(PREFERENCES_STORAGE_KEY) ?? '{}') as Record<string, unknown>;
+    mockStorage.store.set(PREFERENCES_STORAGE_KEY, JSON.stringify({ ...raw, flavorWheelMobileView: 'grid' }));
+    const prefs = createStorageAdapter({ storage: mockStorage }).getPreferences();
+    expect(prefs.flavorWheelMobileView).toBeUndefined();
+    expect(prefs.muted).toBe(true);
+  });
+
   it('recovers safely to DEFAULT_USER_PREFERENCES on malformed JSON or Zod schema violations', () => {
     const mockStorage = createMemoryStorageMock();
     mockStorage.store.set(PREFERENCES_STORAGE_KEY, '{not-valid-json');

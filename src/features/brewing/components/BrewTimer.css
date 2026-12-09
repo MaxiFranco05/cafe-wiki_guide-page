@@ -113,13 +113,21 @@
 }
 .brew-timer-step:hover:not(:disabled) { color: var(--text-primary); border-color: var(--border-strong); }
 .brew-timer-step:disabled { opacity: 0.3; cursor: not-allowed; }
-.brew-timer-dots { display: flex; justify-content: center; gap: 6px; }
+/* The visible dot stays 8 px; the button itself is a 24 px touch target (WCAG 2.5.8). */
+.brew-timer-dots { display: flex; justify-content: center; gap: 0; }
 .brew-timer-dots button {
-  height: 8px; width: 8px; padding: 0; border: 0; border-radius: 8px; cursor: pointer; background: var(--border-strong);
+  --dot: var(--border-strong);
+  height: 24px; min-width: 24px; padding: 0 8px; border: 0; border-radius: 12px; cursor: pointer; background: transparent;
+  display: grid; place-items: center;
+}
+.brew-timer-dots button::before {
+  content: ''; display: block; height: 8px; width: 8px; border-radius: 8px; background: var(--dot);
   transition: width 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
-.brew-timer-dots button.is-past { background: var(--text-muted); }
-.brew-timer-dots button.is-current { width: 26px; background: var(--accent-gold); }
+.brew-timer-dots button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.brew-timer-dots button.is-past { --dot: var(--text-muted); }
+.brew-timer-dots button.is-current { --dot: var(--accent-gold); }
+.brew-timer-dots button.is-current::before { width: 26px; }
 
 .brew-timer-card {
   border-radius: 14px; padding: 14px 16px; background: var(--bt-raised);
@@ -217,7 +225,7 @@
   .brew-timer-dial-button { transition: none; }
   .brew-timer::before,
   .brew-timer-card,
-  .brew-timer-dots button,
+  .brew-timer-dots button::before,
   .brew-timer-clock b,
   .brew-timer-btn { transition: none; }
   .brew-timer-btn:active:not(:disabled) { transform: none; }
@@ -239,7 +247,9 @@
 @media (prefers-reduced-motion: reduce) {
   .brew-start-bar { animation: none; }
 }
-.brew-timer { scroll-margin-top: 76px; }
+.brew-timer, .brew-timer-stage { scroll-margin-top: 76px; }
+.brew-timer-stage:focus { outline: none; }
+.brew-timer-stage:focus-visible { box-shadow: 0 0 0 2px var(--border-focus); }
 
 /* C-17 D-09: finished phases slide right and fade, then collapse (FLIP moves the rest). */
 .brew-timeline-row { transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }

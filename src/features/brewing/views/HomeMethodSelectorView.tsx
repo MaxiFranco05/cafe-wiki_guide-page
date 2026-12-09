@@ -4,7 +4,6 @@ import { METHODS_CATALOG } from '../../../data/methods';
 import type { BrewMethod } from '../../../domain/schemas';
 import { t } from '../../../i18n';
 import { useStoredLastBrewMethod } from '../../../shared/hooks/useLastBrewMethod';
-import { REDUCED_MOTION_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { FlavorWheelEmblem } from '../components/FlavorWheelEmblem';
 import { MethodCard } from '../components/MethodCard';
 import { COFFEE_PHOTO_SIZE, HOME_HERO_PHOTO } from '../utils/brew-station.helpers';
@@ -38,7 +37,6 @@ function useHeroCta(): { readonly href: string; readonly label: string } {
 export const HomeMethodSelectorView: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const heroCta = useHeroCta();
-  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
 
   const filteredMethods =
     activeCategory === 'all'
@@ -100,7 +98,7 @@ export const HomeMethodSelectorView: React.FC = () => {
         </div>
       </section>
 
-      {/* Catalog header + category filter bar (C-16 D-05: one scrollable row under sm) */}
+      {/* Catalog header + category filter bar: chips wrap onto extra lines, never a horizontal scroller */}
       <section aria-label={t('home.methodsTitle')} className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-4 min-w-0">
           <div className="space-y-1">
@@ -113,7 +111,7 @@ export const HomeMethodSelectorView: React.FC = () => {
           <div
             role="group"
             aria-label={t('home.filters.ariaLabel')}
-            className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible snap-x snap-proximity -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex flex-wrap gap-2 min-w-0"
           >
             {FILTER_OPTIONS.map((option) => {
               const isSelected = activeCategory === option.id;
@@ -124,14 +122,7 @@ export const HomeMethodSelectorView: React.FC = () => {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setActiveCategory(option.id)}
-                  onFocus={(event) =>
-                    event.currentTarget.scrollIntoView?.({
-                      inline: 'nearest',
-                      block: 'nearest',
-                      behavior: reducedMotion ? 'auto' : 'smooth',
-                    })
-                  }
-                  className={`shrink-0 snap-start inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-[10px] border text-[13px] font-semibold pressable transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-[10px] border text-[13px] font-semibold pressable transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     isSelected
                       ? 'bg-accent-soft border-accent text-text-primary font-bold'
                       : 'bg-surface border-border-subtle text-text-secondary hover:border-border-strong hover:text-text-primary'

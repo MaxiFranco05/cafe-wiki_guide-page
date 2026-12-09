@@ -12,9 +12,27 @@
     <title>Atelier Brew — Cafetería Wiki &amp; Guide Page</title>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-    <script src="/brand.js"></script>
+    <script src="/brand.js" defer></script>
+    <!--
+      C-21 boot splash (mockup: openspec/changes/c-21-flavor-wheel-mobile-and-home-splash/mockups/home-splash.html, A4).
+      tokens.css has not loaded yet, so the two colors repeat its values: #160D08 = --bg-canvas and #944E29 = --accent-primary
+      (a test keeps them in sync). src/shared/boot/BootSplashDismiss.tsx fades it out once the first route mounted and the
+      photos on its first screen loaded (3 s at most).
+    -->
+    <style>
+      /* Same as src/index.css, but from the first paint: otherwise the scrollbar gutter appears when the app CSS loads and the bean jumps left. */
+      html { scrollbar-gutter: stable; }
+      #boot-splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #160D08; transition: opacity 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+      #boot-splash.is-leaving { opacity: 0; pointer-events: none; }
+      #boot-splash svg { width: 64px; height: 88px; animation: boot-bean 1.6s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+      @keyframes boot-bean { 0%, 100% { transform: scale(0.94) rotate(-8deg); } 50% { transform: scale(1.04) rotate(4deg); } }
+      @media (prefers-reduced-motion: reduce) { #boot-splash svg { animation: none; } #boot-splash { transition-duration: 200ms; } }
+    </style>
   </head>
   <body class="bg-canvas text-text-primary antialiased min-h-[100dvh]">
+    <div id="boot-splash" role="status" aria-label="Cargando">
+      <svg viewBox="0 0 72 100" aria-hidden="true"><ellipse cx="36" cy="50" rx="32" ry="46" fill="#944E29" /><path d="M36 8 C 24 33, 48 67, 36 92" fill="none" stroke="#160D08" stroke-width="4" stroke-linecap="round" /></svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

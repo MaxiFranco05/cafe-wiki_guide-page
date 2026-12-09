@@ -259,14 +259,30 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
     }
   };
 
-  // Kitchen mode (C-17 D-07): starting a brew on a phone or tablet brings the timer to the top,
-  // only on that gesture, never while it runs.
+  // Kitchen mode (C-17 D-07): starting a brew brings the scene card (dial + live scene) into view
+  // and moves focus there, only on that gesture, never while it runs. The reveal waits for the commit
+  // where the dose controls collapse on phones; scrolling earlier lands on the recipe steps.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const pendingRevealRef = useRef(false);
   const startBrew = () => {
+    pendingRevealRef.current = true;
     timer.start();
-    if (isBelowLg) {
-      panelRef.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
+    // Tell the station in the same click so the dose controls collapse in this commit, before the reveal.
+    onStatusChange?.('running');
   };
+  useEffect(() => {
+    if (status !== 'running' || !pendingRevealRef.current) return undefined;
+    pendingRevealRef.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      stage.focus({ preventScroll: true });
+      if (isBelowLg) {
+        stage.scrollIntoView?.({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [status, isBelowLg, reducedMotion]);
 
   const handlePrimary = () => {
     if (status === 'running') timer.pause();
@@ -345,7 +361,14 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
       </div>
 
       {/* Ring + scene */}
-      <div className="brew-timer-stage">
+      <div
+        ref={stageRef}
+        className="brew-timer-stage"
+        tabIndex={-1}
+        role="group"
+        aria-label={t('brew.timer.stageAria')}
+        data-testid="brew-timer-stage"
+      >
         <div className="brew-timer-stage-row">
           <div className="brew-timer-dial">
             <button

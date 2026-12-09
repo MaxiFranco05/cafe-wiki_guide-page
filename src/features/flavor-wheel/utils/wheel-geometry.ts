@@ -140,3 +140,84 @@ export function labelPlacement(segment: WheelSegment, label: string): LabelPlace
     fits,
   };
 }
+
+/**
+ * C-21 compact wheel (narrow screens): same 600 viewBox, drawn at 290–340 px wide.
+ * Overview: families (labelled) and subfamilies (unlabelled). Zoomed: one family's subfamilies, labelled.
+ */
+export const COMPACT_RADII = {
+  overview: [62, 205, 213, 294],
+  zoomed: [96, 294],
+} as const;
+
+/** Font sizes in viewBox units; at 290 px wide (scale 0.48) they stay at 11 px or more. */
+export const COMPACT_FONT = { family: 23, subfamily: 24 } as const;
+
+/** Longest line (in characters) before a label is split in two. */
+const COMPACT_MAX_CHARS = { family: 9, subfamily: 12 } as const;
+
+/**
+ * Compact layout. With a family id only its subfamilies are returned (ring 0, full circle);
+ * otherwise families (ring 0) and their subfamilies (ring 1).
+ */
+export function layoutCompactWheel(
+  tree: readonly FlavorWheelNode[],
+  focusFamilyId: string | null | undefined,
+): readonly WheelSegment[] {
+  const family = focusFamilyId ? tree.find((node) => node.id === focusFamilyId) : undefined;
+  const segments: WheelSegment[] = [];
+  const place = (nodes: readonly FlavorWheelNode[], start: number, span: number, inner: number, outer: number, ring: number): void => {
+    const total = nodes.reduce((sum, node) => sum + countDescriptors(node), 0);
+    let angle = start;
+    nodes.forEach((node, index) => {
+      const width = (span * countDescriptors(node)) / total;
+      segments.push({ node, ring, startAngle: angle, endAngle: angle + width, innerRadius: inner, outerRadius: outer, posInSet: index + 1, setSize: nodes.length });
+      if (!family && ring === 0) place(node.children, angle, width, COMPACT_RADII.overview[2], COMPACT_RADII.overview[3], 1);
+      angle += width;
+    });
+  };
+  if (family) place(family.children, 0, TAU, COMPACT_RADII.zoomed[0], COMPACT_RADII.zoomed[1], 0);
+  else place(tree, 0, TAU, COMPACT_RADII.overview[0], COMPACT_RADII.overview[1], 0);
+  return segments;
+}
+
+/** Splits a label in at most two lines at the space that keeps the longer line shortest. */
+export function splitLabel(label: string, maxChars: number): readonly string[] {
+  if (label.length <= maxChars || !label.includes(' ')) return [label];
+  const words = label.split(' ');
+  let best: readonly string[] = [label];
+  let bestLength = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < words.length; i += 1) {
+    const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const longest = Math.max(...lines.map((line) => line.length));
+    if (longest < bestLength) {
+      bestLength = longest;
+      best = lines;
+    }
+  }
+  return best;
+}
+
+export interface CompactLabel {
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: number;
+  readonly fontSize: number;
+  readonly lines: readonly string[];
+}
+
+/** Radial label centered in the segment; on the left half it is flipped so it never reads upside down. */
+export function compactLabel(segment: WheelSegment, label: string, zoomed: boolean): CompactLabel {
+  const kind = zoomed ? 'subfamily' : 'family';
+  const mid = (segment.startAngle + segment.endAngle) / 2;
+  const midRadius = (segment.innerRadius + segment.outerRadius) / 2;
+  let rotation = (mid * 180) / Math.PI - 90;
+  if (mid > Math.PI) rotation -= 180;
+  return {
+    x: round(WHEEL_CENTER + midRadius * Math.sin(mid)),
+    y: round(WHEEL_CENTER - midRadius * Math.cos(mid)),
+    rotation: round(rotation),
+    fontSize: COMPACT_FONT[kind],
+    lines: splitLabel(label, COMPACT_MAX_CHARS[kind]),
+  };
+}

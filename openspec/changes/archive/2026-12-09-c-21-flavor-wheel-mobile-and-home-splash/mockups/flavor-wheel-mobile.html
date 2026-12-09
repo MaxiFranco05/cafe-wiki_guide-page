@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rueda SCA en móvil — opción B, revisión 2</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css" />
+<script src="../../../../design-system/brand.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-surface); color: var(--text-primary); font-family: var(--font-sans); }
+  header.doc { max-width: 1320px; margin: 0 auto; padding: 32px 20px 8px; }
+  header.doc h1 { font-size: var(--text-2xl); margin: 0 0 6px; letter-spacing: var(--tracking-tight); }
+  header.doc p, header.doc li { color: var(--text-secondary); max-width: 880px; line-height: 1.55; font-size: var(--text-sm); }
+  code { font-family: var(--font-mono); font-size: 12px; color: var(--accent-gold); }
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-strong); color: var(--accent-gold); margin-right: 6px; }
+  .grid { max-width: 1320px; margin: 0 auto; padding: 16px 20px 56px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .option h2 { font-size: var(--text-lg); margin: 0 0 4px; }
+  .option .meta { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px; max-width: 390px; min-height: 54px; }
+
+  .phone { position: relative; height: 760px; border-radius: 28px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-canvas); box-shadow: var(--shadow-card); display: flex; flex-direction: column; }
+  .phone.w390 { width: 390px; }
+  .phone.w320 { width: 320px; }
+  .appbar { height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-glass); }
+  .appbar .logo { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border-strong); }
+  .screen { flex: 1; overflow-y: auto; padding: 14px; }
+  .tabbar { height: 56px; flex: none; border-top: 1px solid var(--border-subtle); background: var(--bg-glass); display: grid; grid-template-columns: repeat(4, 1fr); font-size: 10px; color: var(--text-secondary); place-items: center; }
+  .tabbar .on { color: var(--accent-primary); font-weight: 700; }
+  h3 { margin: 0; font-size: 20px; letter-spacing: var(--tracking-tight); }
+  .sub { color: var(--text-secondary); font-size: 12px; margin: 4px 0 10px; line-height: 1.45; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); margin-bottom: 10px; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text-secondary); background: none; border: 0; border-radius: 9px; min-height: 38px; cursor: pointer; transition: transform 160ms var(--ease-out); }
+  .seg button[aria-pressed='true'] { background: var(--bg-elevated); color: var(--text-primary); }
+
+  .wheel { display: block; width: 100%; margin: 0 auto 8px; }
+  .wheel .sector { cursor: pointer; transition: opacity 160ms var(--ease-out); outline: none; }
+  .wheel .sector.dim path { opacity: 0.4; }
+  .wheel .sector:focus-visible path { stroke: var(--text-primary); stroke-width: 2.5; }
+  .wheel text { font-family: var(--font-sans); font-weight: 700; pointer-events: none; }
+  .wheel .zoom-in { transform-origin: 50% 50%; animation: zoomIn 240ms var(--ease-out); }
+  @keyframes zoomIn { from { opacity: 0; transform: scale(0.9) rotate(-10deg); } to { opacity: 1; transform: none; } }
+  .center-btn { cursor: pointer; }
+
+  .path { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
+  .path b { color: var(--text-primary); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); padding: 8px 12px; min-height: 40px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 160ms var(--ease-out); }
+  .chip[aria-pressed='true'] { border-color: var(--c); background: var(--bg-elevated); }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .detail { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-strong); }
+  .detail small { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-gold); letter-spacing: var(--tracking-wide); }
+  .detail p { margin: 6px 0 10px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .detail .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .detail .links span { font-size: 12px; padding: 6px 10px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { position: relative; text-align: left; font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 12px 10px 16px; min-height: 64px; cursor: pointer; overflow: hidden; transition: transform 160ms var(--ease-out); }
+  .tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+  .tile b { display: block; font-size: 14px; }
+  .tile small { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary); }
+  .chip:active, .tile:active, .seg button:active { transform: scale(0.97); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wheel .sector, .chip, .tile, .seg button { transition: none; }
+    .wheel .zoom-in { animation: none; }
+    .chip:active, .tile:active, .seg button:active { transform: none; }
+  }
+  section.notes { max-width: 1320px; margin: 0 auto; padding: 0 20px 56px; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+  section.notes h2 { color: var(--text-primary); font-size: var(--text-lg); }
+  table { border-collapse: collapse; font-size: 13px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  th { color: var(--text-primary); }
+</style>
+</head>
+<body>
+<header class="doc">
+  <span class="tag">Revisión 2 · pendiente de aprobación</span><span class="tag">Design system rev. 8</span>
+  <h1>Rueda SCA en móvil · B: rueda compacta con detalle abajo</h1>
+  <p><b>¿Se ven los nombres?</b> En la primera versión, no. Ahora sí, en dos pasos:</p>
+  <ul>
+    <li><b>Familias</b> (anillo interior): las 9 llevan su nombre, en radial y en dos líneas cuando es largo, a 11 px en negrita. La tinta se elige por familia para que todas pasen 3:1 contra su color.</li>
+    <li><b>Subfamilias</b> (anillo exterior): a este tamaño no entran; "Té negro" mide unos 14 px de ancho. Por eso, al tocar una familia la rueda <i>se acerca</i>: sus subfamilias ocupan el anillo completo, con nombre. El centro vuelve atrás.</li>
+  </ul>
+  <p>Los dos marcos son interactivos y usan los datos reales del catálogo. El de 320 px muestra el peor caso (teléfonos chicos). Cada sector también se puede enfocar y activar con teclado.</p>
+</header>
+
+<div class="grid">
+  <article class="option">
+    <h2>390 px · teléfono típico</h2>
+    <p class="meta">Rueda de 340 px. Tocá una familia para acercarte, después una subfamilia; los descriptores aparecen debajo y su ficha se abre en el lugar.</p>
+    <div class="phone w390" data-w="390"></div>
+  </article>
+  <article class="option">
+    <h2>320 px · teléfono chico</h2>
+    <p class="meta">Misma rueda a 290 px. Los nombres de familia siguen entrando. El selector Rueda/Lista está en los dos marcos; en "Lista" se ve el mosaico de la opción A.</p>
+    <div class="phone w320" data-w="320"></div>
+  </article>
+</div>
+
+<section class="notes">
+  <h2>Rueda o lista según el tamaño</h2>
+  <p>Mi propuesta, combinando con A y C como sugeriste:</p>
+  <table>
+    <tr><th>Ancho</th><th>Vista por defecto</th><th>Por qué</th></tr>
+    <tr><td>Menos de 360 px</td><td>Lista (mosaico de A), con el selector para pasar a Rueda</td><td>La rueda entra, pero los sectores chicos quedan justos para el dedo.</td></tr>
+    <tr><td>360 a 767 px</td><td>Rueda B con acercamiento, con el selector para pasar a Lista</td><td>Los nombres se leen y se conserva la forma SCA.</td></tr>
+    <tr><td>768 px o más</td><td>La rueda grande actual con el panel lateral, sin cambios</td><td>Hay espacio para los tres anillos.</td></tr>
+  </table>
+  <p>El selector Rueda/Lista viene de la opción C y recuerda la elección en <code>localStorage</code> (a través de <code>src/adapters/</code>). La lista también es la ruta más cómoda con lector de pantalla.</p>
+  <h2>Detalles</h2>
+  <ul>
+    <li>El acercamiento anima solo <code>transform</code> y <code>opacity</code> (240 ms); con movimiento reducido cambia sin animación.</li>
+    <li>Ninguna selección mueve el scroll de la página; la selección sigue viviendo en <code>?node=</code>.</li>
+    <li>Las tintas de las etiquetas salen de tokens: <code>--bg-canvas</code> sobre Floral, Ácido, Vegetal, Otros y Dulce; <code>--text-on-accent</code> sobre Frutal, Tostado, Especiado y Nueces.</li>
+  </ul>
+</section>
+
+<script>
+  const TREE = [{"id":"fruity","label":"Frutal","subs":[{"label":"Frutos rojos","d":["Mora","Frambuesa","Arándano","Frutilla"]},{"label":"Fruta deshidratada","d":["Pasa de uva","Ciruela pasa"]},{"label":"Cítrico","d":["Pomelo","Naranja","Limón","Lima"]},{"label":"Carozo y tropical","d":["Durazno","Cereza","Mango","Manzana"]}]},{"id":"floral","label":"Floral","subs":[{"label":"Té negro","d":["Té negro"]},{"label":"Flores blancas","d":["Jazmín","Rosa","Manzanilla","Bergamota"]}]},{"id":"sweet","label":"Dulce","subs":[{"label":"Azúcar morena","d":["Panela","Caramelo","Miel","Melaza"]},{"label":"Vainilla y jarabes","d":["Vainilla","Jarabe de arce"]}]},{"id":"nutty-cocoa","label":"Nueces y cacao","subs":[{"label":"Frutos secos","d":["Almendra","Avellana","Maní tostado","Nuez"]},{"label":"Cacao","d":["Chocolate amargo","Chocolate con leche","Nibs de cacao"]}]},{"id":"spiced","label":"Especiado","subs":[{"label":"Especias dulces","d":["Canela","Clavo de olor","Nuez moscada","Anís"]},{"label":"Picante y aromático","d":["Pimienta negra","Cardamomo"]}]},{"id":"roasted","label":"Tostado","subs":[{"label":"Cereal y grano","d":["Malta","Grano tostado"]},{"label":"Ahumado y tueste intenso","d":["Ahumado","Pan tostado","Tabaco dulce"]}]},{"id":"green-vegetative","label":"Vegetal y herbal","subs":[{"label":"Herbal fresco","d":["Hierba fresca","Té verde","Menta"]},{"label":"Vegetal","d":["Herbal maduro","Heno seco"]}]},{"id":"sour-fermented","label":"Ácido y fermentado","subs":[{"label":"Ácidos orgánicos","d":["Acidez cítrica","Acidez málica","Acidez fosfórica"]},{"label":"Fermentado y licoroso","d":["Vinoso","Licoroso / ron","Fruta sobremadura"]}]},{"id":"other","label":"Otros","subs":[{"label":"Amaderado y terroso","d":["Cedro","Terroso húmedo","Madera seca"]},{"label":"Mineral y papel","d":["Mineral","Papel / cartón"]}]}];
+  const COLOR = { fruity: '--flavor-fruity', floral: '--flavor-floral', sweet: '--flavor-sweet', 'nutty-cocoa': '--flavor-nutty-cocoa', spiced: '--flavor-spices', roasted: '--flavor-roasted', 'green-vegetative': '--flavor-green-vegetative', 'sour-fermented': '--flavor-sour-fermented', other: '--flavor-other' };
+  const DARK_INK = new Set(['floral', 'sour-fermented', 'green-vegetative', 'other', 'sweet']);
+  const color = (f) => `var(${COLOR[f.id]})`;
+  const ink = (f) => (DARK_INK.has(f.id) ? 'var(--bg-canvas)' : 'var(--text-on-accent)');
+  const count = (f) => f.subs.reduce((n, s) => n + s.d.length, 0);
+  const TOTAL = TREE.reduce((n, f) => n + count(f), 0);
+  const NOTE = 'Ficha de ejemplo: dónde aparece este descriptor y con qué orígenes, varietales y procesos se relaciona.';
+  const LINKS = ['Etiopía · Yirgacheffe', 'Natural', 'SL28'];
+
+  // Break a label into at most two lines around the middle space.
+  function lines(label, max) {
+    if (label.length <= max || !label.includes(' ')) return [label];
+    const words = label.split(' ');
+    let best = [label], bestDiff = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+      const diff = Math.max(a.length, b.length);
+      if (diff < bestDiff) { bestDiff = diff; best = [a, b]; }
+    }
+    return best;
+  }
+  function arc(cx, cy, r0, r1, a0, a1) {
+    const p = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+    return `M${x0} ${y0}A${r1} ${r1} 0 ${large} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${large} 0 ${x3} ${y3}Z`;
+  }
+  // Radial label at the sector's mid angle; flipped on the left half so it never reads upside down.
+  function radialLabel(cx, cy, r, mid, text, fill, size, maxChars) {
+    const deg = (mid * 180) / Math.PI;
+    const flip = deg > 90 && deg < 270;
+    const rot = flip ? deg + 180 : deg;
+    const x = cx + r * Math.cos(mid), y = cy + r * Math.sin(mid);
+    const ls = lines(text, maxChars);
+    const lh = size * 1.1, y0 = -((ls.length - 1) * lh) / 2;
+    return `<text transform="translate(${x} ${y}) rotate(${rot})" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${fill}">${ls.map((l, i) => `<tspan x="0" y="${y0 + i * lh}">${l}</tspan>`).join('')}</text>`;
+  }
+
+  function wheelOverview(size) {
+    const c = size / 2, r0 = c * 0.25, r1 = c * 0.66, r2 = c * 0.69, r3 = c * 0.98;
+    let a = -Math.PI / 2, out = '';
+    TREE.forEach((f, fi) => {
+      const span = (count(f) / TOTAL) * Math.PI * 2;
+      out += `<g class="sector" role="button" tabindex="0" data-f="${fi}" aria-label="${f.label}, ${count(f)} descriptores"><path d="${arc(c, c, r0, r1, a + 0.006, a + span - 0.006)}" fill="${color(f)}"/>${radialLabel(c, c, (r0 + r1) / 2, a + span / 2, f.label, ink(f), 11, 9)}</g>`;
+      let sa = a;
+      f.subs.forEach((s) => {
+        const ss = (s.d.length / count(f)) * span;
+        out += `<path d="${arc(c, c, r2, r3, sa + 0.006, sa + ss - 0.006)}" fill="${color(f)}" opacity="0.55" aria-hidden="true"/>`;
+        sa += ss;
+      });
+      a += span;
+    });
+    return `<svg class="wheel" viewBox="0 0 ${size} ${size}" role="group" aria-label="Rueda de sabores: familias">${out}<circle cx="${c}" cy="${c}" r="${r0 - 3}" fill="var(--bg-canvas)"/><text x="${c}" y="${c}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--text-muted)" font-weight="600">SCA</text></svg>`;
+  }
+
+  function wheelZoom(size, fi, si) {
+    const f = TREE[fi], c = size / 2, r0 = c * 0.32, r1 = c * 0.98, n = count(f);
+    let a = -Math.PI / 2, out = '';
+    f.subs.forEach((s, i) => {
+      const span = (s.d.length / n) * Math.PI * 2;
+      const dim = si != null && si !== i ? ' dim' : '';
+      out += `<g class="sector${dim}" role="button" tabindex="0" data-s="${i}" aria-pressed="${si === i}" aria-label="${s.label}, ${s.d.length} descriptores"><path d="${arc(c, c, r0, r1, a + 0.01, a + span - 0.01)}" fill="${color(f)}" opacity="${i % 2 ? 0.8 : 1}"/>${radialLabel(c, c, (r0 + r1) / 2, a + span / 2, s.label, ink(f), 12, 12)}</g>`;
+      a += span;
+    });
+    const back = `<g class="center-btn" role="button" tabindex="0" data-back="1" aria-label="Volver a todas las familias"><circle cx="${c}" cy="${c}" r="${r0 - 4}" fill="var(--bg-surface)" stroke="${color(f)}" stroke-width="2"/><text x="${c}" y="${c - 7}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="var(--text-primary)" font-weight="700">${lines(f.label, 9)[0]}</text><text x="${c}" y="${c + 10}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="var(--text-muted)" font-weight="600">‹ volver</text></g>`;
+    return `<svg class="wheel" viewBox="0 0 ${size} ${size}" role="group" aria-label="Subfamilias de ${f.label}"><g class="zoom-in">${out}</g>${back}</svg>`;
+  }
+
+  function tilesView(st) {
+    if (st.f == null) return `<div class="tiles">${TREE.map((f, i) => `<button class="tile" style="--c:${color(f)}" data-f="${i}"><b>${f.label}</b><small>${count(f)} descriptores</small></button>`).join('')}</div>`;
+    const f = TREE[st.f];
+    return `<p class="path"><button class="chip" data-back="1" style="min-height:32px;padding:4px 10px">‹ Familias</button></p><div class="tiles">${f.subs.map((s, i) => `<button class="tile" style="--c:${color(f)}" data-s="${i}" aria-pressed="${st.s === i}"><b>${s.label}</b><small>${s.d.length} descriptores</small></button>`).join('')}</div>`;
+  }
+
+  function render(phone) {
+    const st = phone._st, size = phone.dataset.w === '320' ? 290 : 340;
+    let body = `<h3>Rueda de Sabores SCA</h3><p class="sub">9 familias · 20 subfamilias · 59 descriptores</p>`;
+    body += `<div class="seg" role="group" aria-label="Vista"><button data-view="wheel" aria-pressed="${st.view === 'wheel'}">Rueda</button><button data-view="list" aria-pressed="${st.view === 'list'}">Lista</button></div>`;
+    if (st.view === 'wheel') body += st.f == null ? wheelOverview(size) : wheelZoom(size, st.f, st.s);
+    else body += tilesView(st);
+    if (st.f == null) body += `<p class="sub" style="text-align:center">Tocá la familia que más se parezca a lo que sentís.</p>`;
+    else if (st.s == null) body += `<p class="path"><b>${TREE[st.f].label}</b> › elegí una subfamilia</p>`;
+    else {
+      const f = TREE[st.f], s = f.subs[st.s];
+      body += `<p class="path"><b>${f.label}</b> › ${s.label}</p><div class="chips">${s.d.map((d, i) => `<button class="chip" style="--c:${color(f)}" data-d="${i}" aria-pressed="${st.d === i}"><i></i>${d}</button>`).join('')}</div>`;
+      if (st.d != null) body += `<div class="detail"><small>DESCRIPTOR</small><h3 style="font-size:17px;margin-top:2px">${s.d[st.d]}</h3><p>${NOTE}</p><div class="links">${LINKS.map((l) => `<span>${l}</span>`).join('')}</div></div>`;
+    }
+    phone.innerHTML = `<div class="appbar"><span class="logo"></span><b data-brand-name>Atelier Brew</b></div><div class="screen">${body}</div><div class="tabbar"><span>Métodos</span><span>Preparar</span><span>Wiki</span><span class="on">Rueda SCA</span></div>`;
+  }
+
+  function act(phone, el) {
+    const st = phone._st;
+    if (el.dataset.view) st.view = el.dataset.view;
+    else if (el.dataset.back) Object.assign(st, { f: null, s: null, d: null });
+    else if (el.dataset.f != null) Object.assign(st, { f: +el.dataset.f, s: null, d: null });
+    else if (el.dataset.s != null) Object.assign(st, { s: +el.dataset.s, d: null });
+    else if (el.dataset.d != null) st.d = +el.dataset.d;
+    else return;
+    render(phone);
+  }
+
+  document.querySelectorAll('.phone').forEach((phone) => {
+    phone._st = { view: 'wheel', f: null, s: null, d: null };
+    phone.addEventListener('click', (e) => { const el = e.target.closest('[data-view],[data-back],[data-f],[data-s],[data-d]'); if (el) act(phone, el); });
+    phone.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target.closest('g[role="button"]'); if (!el) return;
+      e.preventDefault(); act(phone, el);
+    });
+    render(phone);
+  });
+  // The 390 frame starts zoomed into Frutal › Cítrico so both states are visible at a glance.
+  const p390 = document.querySelector('.phone.w390');
+  Object.assign(p390._st, { f: 0, s: 2, d: 1 }); render(p390);
+</script>
+</body>
+</html>

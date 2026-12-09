@@ -228,7 +228,7 @@ describe('BrewStationView live execution (C-08)', () => {
       expect(document.querySelector('[data-brew-controls]')?.className).not.toMatch(/hidden lg:block/);
     });
 
-    it('scrolls the timer into view only when the brew starts on phones and tablets', async () => {
+    it('scrolls to and focuses the scene card only when the brew starts on phones and tablets', async () => {
       stubBelowLg();
       const scrollIntoView = vi.fn();
       Element.prototype.scrollIntoView = scrollIntoView;
@@ -236,8 +236,14 @@ describe('BrewStationView live execution (C-08)', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /iniciar extracción/i }));
       await flush();
+      const stage = screen.getByRole('group', { name: 'Escena de la preparación en curso' });
+      await act(async () => {
+        vi.advanceTimersByTime(32);
+      });
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
       expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+      expect(scrollIntoView.mock.contexts[0]).toBe(stage);
+      expect(document.activeElement).toBe(stage);
 
       fireEvent.click(screen.getByRole('button', { name: /^pausar$/i }));
       fireEvent.click(screen.getByRole('button', { name: /^reanudar$/i }));

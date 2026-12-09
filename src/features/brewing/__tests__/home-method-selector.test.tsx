@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import { PREFERENCES_STORAGE_KEY } from '../../../adapters';
 import { resetLastBrewMethodStore, rememberBrewMethod } from '../../../shared/hooks/useLastBrewMethod';
@@ -171,15 +171,14 @@ describe('HomeMethodSelectorView (C-03 D-03)', () => {
       expect(screen.queryByText(/MÉTODOS CALIBRADOS/)).toBeNull();
     });
 
-    it('keeps the filter chips in one scrollable row on mobile and scrolls a focused chip into view', () => {
-      const scrollIntoView = vi.fn();
-      Element.prototype.scrollIntoView = scrollIntoView;
+    it('wraps the filter chips instead of making them a horizontal scroller', () => {
       renderHome();
       const group = screen.getByRole('group', { name: /Filtrar métodos/i });
-      expect(group.className).toMatch(/flex-nowrap/);
-      expect(group.className).toMatch(/overflow-x-auto/);
-      act(() => screen.getByRole('button', { name: /Presión/i }).focus());
-      expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ inline: 'nearest', block: 'nearest' }));
+      expect(group.className).toMatch(/flex-wrap/);
+      expect(group.className).not.toMatch(/flex-nowrap|overflow-x-auto|snap-x/);
+      for (const chip of screen.getAllByRole('button', { pressed: false })) {
+        expect(chip.className).not.toMatch(/snap-start|shrink-0/);
+      }
     });
 
     it('loads the Wiki discovery photo lazily with a declared size and keeps both discovery links', () => {

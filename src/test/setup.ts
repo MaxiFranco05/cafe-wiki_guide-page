@@ -26,6 +26,11 @@ if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined')
   Object.defineProperty(window, 'PointerEvent', { configurable: true, value: PointerEventPolyfill });
 }
 
+// jsdom does not implement window.scrollTo (route scroll restoration calls it on every navigation).
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'scrollTo', { configurable: true, writable: true, value: () => undefined });
+}
+
 // Each test starts with a fresh shared storage mirror (re-read from the jsdom localStorage).
 beforeEach(() => {
   resetSharedStorageAdapter();

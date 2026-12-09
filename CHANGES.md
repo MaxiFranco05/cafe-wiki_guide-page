@@ -465,6 +465,15 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 - **Governance**: MEDIO
 - **Leer antes**: `openspec/specs/procedural-svg-brew-scene/spec.md`, guía "Guía para nuevas cafeteras y recetas" en el `design.md` archivado
 
+
+---
+
+### [x] [C-21] `c-21-flavor-wheel-mobile-and-home-splash`
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-09-c-21-flavor-wheel-mobile-and-home-splash/`)
+- **Scope**: Rueda SCA compacta en móvil (familias con nombre, acercamiento a subfamilias, descriptores debajo, detalle en línea) con selector Rueda/Lista (lista por defecto bajo 360 px) en lugar del acordeón y la hoja inferior; splash de carga con el grano color botón que se queda hasta que cargan las fotos de la primera pantalla; `brand.js` con `defer`; specs al día con los chips que bajan de línea y la restauración del scroll entre rutas
+- **Dependencias**: C-11, C-12, C-16
+- **Governance**: BAJO
+- **Leer antes**: `openspec/specs/interactive-sca-flavor-wheel-ui/spec.md`, `openspec/specs/app-shell-and-foundation/spec.md`
 ---
 
 ## Resumen de Changes
@@ -488,6 +497,7 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 | `C-14` | `recipe-selector-and-custom-editor-ui` | FASE 5 | `C-05, C-08, C-13` | MEDIO | Sí (Selector/modal + Editor custom `/brew`) |
 | `C-16` | `c-16-home-images-and-sections-polish` | FASE 6 | `C-03, C-10, C-11` | BAJO | Sí (Home `/`: fotos por método, hero, filtros, tarjetas compactas) |
 | `C-17` | `c-17-brew-station-kitchen-ux` | FASE 6 | `C-05, C-08, C-14` | MEDIO | Sí (Estación: −/+, tazas, dial táctil, modo cocina, swipe, molienda) |
+| `C-21` | `c-21-flavor-wheel-mobile-and-home-splash` | FASE 6 | `C-11, C-12, C-16` | BAJO | Sí (Rueda SCA compacta en móvil + splash de carga) |
 
 ## Backlog futuro (sin change asignado)
 

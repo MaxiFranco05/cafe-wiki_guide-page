@@ -52,7 +52,7 @@ The home selector view SHALL provide a filter bar of interactive category chips 
 
 #### Scenario: Single-row filter bar on narrow viewports
 - **WHEN** the home is rendered at a viewport narrower than `640px`
-- **THEN** the 5 filter chips are laid out in a single horizontally scrollable row without wrapping, the page itself does not scroll horizontally, and a chip that receives keyboard focus is scrolled into view
+- **THEN** the filter bar is no longer a single scrollable row: the 5 filter chips wrap onto as many rows as needed, every chip is fully visible without horizontal scrolling, and the page itself does not scroll horizontally
 
 ### Requirement: One-Tap Navigation to the Brew Station
 Selecting any method card or the primary hero call-to-action SHALL navigate in a single tap/click to `/brew/:methodSlug` so the user reaches the method's brew station in under `100 ms` (`US-001 CA-2`).

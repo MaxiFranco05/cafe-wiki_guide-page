@@ -12,7 +12,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
       </MemoryRouter>
     );
 
-    const input = screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i });
+    const input = screen.getByRole('combobox', { name: /buscar en toda la guía de café/i });
     expect(input).toBeInTheDocument();
     expect(input).toHaveAttribute('placeholder', 'Buscar cafetera, grano, cata...');
   });
@@ -41,7 +41,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
           <TopNavbar />
         </MemoryRouter>
       );
-      expect(screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i })).toHaveAttribute(
+      expect(screen.getByRole('combobox', { name: /buscar en toda la guía de café/i })).toHaveAttribute(
         'placeholder',
         'Buscar en la guía'
       );
@@ -54,7 +54,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
           <TopNavbar />
         </MemoryRouter>
       );
-      expect(screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i })).toHaveAttribute(
+      expect(screen.getByRole('combobox', { name: /buscar en toda la guía de café/i })).toHaveAttribute(
         'placeholder',
         'Buscar cafetera, grano, cata...'
       );
@@ -69,7 +69,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
       </MemoryRouter>
     );
 
-    const input = screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i });
+    const input = screen.getByRole('combobox', { name: /buscar en toda la guía de café/i });
     await user.type(input, 'chemex');
 
     const listbox = screen.getByRole('listbox', { name: /resultados de búsqueda/i });
@@ -88,7 +88,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
       </MemoryRouter>
     );
 
-    const input = screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i });
+    const input = screen.getByRole('combobox', { name: /buscar en toda la guía de café/i });
     await user.type(input, 'bourbon');
     expect(screen.getByRole('option', { name: /^Bourbon.*Varietal/i })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /Granos y Varietales/i })).toBeNull();
@@ -115,7 +115,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
       </MemoryRouter>
     );
 
-    const input = screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i });
+    const input = screen.getByRole('combobox', { name: /buscar en toda la guía de café/i });
     await user.type(input, 'chemex');
     await user.keyboard('{ArrowDown}{Enter}');
 
@@ -137,7 +137,7 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
       </MemoryRouter>
     );
 
-    const input = screen.getByRole('searchbox', { name: /buscar en toda la guía de café/i });
+    const input = screen.getByRole('combobox', { name: /buscar en toda la guía de café/i });
     await user.type(input, 'xyz123');
     expect(screen.getByText('Sin resultados para "xyz123"')).toBeInTheDocument();
 
@@ -149,5 +149,22 @@ describe('GlobalSearch in TopNavbar (Strict TDD)', () => {
     await user.click(clearBtn);
     expect(input).toHaveValue('');
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('exposes the input as a combobox and gives every option press feedback', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <TopNavbar />
+      </MemoryRouter>
+    );
+    const input = screen.getByRole('combobox', { name: /buscar en toda la guía de café/i });
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    await user.type(input, 'chemex');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    for (const option of screen.getAllByRole('option')) {
+      expect(option.classList.contains('pressable')).toBe(true);
+      expect(option.className).not.toMatch(/transition-(all|colors)/);
+    }
   });
 });
