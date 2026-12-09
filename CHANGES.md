@@ -465,6 +465,14 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 - **Governance**: MEDIO
 - **Leer antes**: `openspec/specs/procedural-svg-brew-scene/spec.md`, guía "Guía para nuevas cafeteras y recetas" en el `design.md` archivado
 
+---
+
+### [ ] [C-20] `c-20-brewer-sizes-and-step-notes`
+- **Estado**: `[ ]` en curso (`openspec/changes/c-20-brewer-sizes-and-step-notes/`)
+- **Scope**: tamaño de cafetera elegible (V60 01/02/03, Chemex 3–10 tazas, Melitta 1x2–1x6, AeroPress Go/Original/XL, prensa 350–1500 ml, canasta simple/doble/triple) recordado por cafetera; avisos y rango sugerido según el tamaño y la proporción activa; tope de entrada por cafetera en lugar de 2000; mínimo de agua de la AeroPress corregido (Alan Adler sin aviso); descripción opcional por paso en el creador de recetas
+- **Dependencias**: C-04, C-14, C-17, C-19
+- **Governance**: MEDIO
+- **Leer antes**: `openspec/specs/brewing-scaling-and-espresso-engine/spec.md`, `openspec/specs/brew-station-calculator-ui/spec.md`, `openspec/specs/brew-recipe-selection-and-editor-ui/spec.md`
 
 ---
 
@@ -474,6 +482,7 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 - **Dependencias**: C-11, C-12, C-16
 - **Governance**: BAJO
 - **Leer antes**: `openspec/specs/interactive-sca-flavor-wheel-ui/spec.md`, `openspec/specs/app-shell-and-foundation/spec.md`
+
 ---
 
 ## Resumen de Changes
@@ -497,6 +506,9 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 | `C-14` | `recipe-selector-and-custom-editor-ui` | FASE 5 | `C-05, C-08, C-13` | MEDIO | Sí (Selector/modal + Editor custom `/brew`) |
 | `C-16` | `c-16-home-images-and-sections-polish` | FASE 6 | `C-03, C-10, C-11` | BAJO | Sí (Home `/`: fotos por método, hero, filtros, tarjetas compactas) |
 | `C-17` | `c-17-brew-station-kitchen-ux` | FASE 6 | `C-05, C-08, C-14` | MEDIO | Sí (Estación: −/+, tazas, dial táctil, modo cocina, swipe, molienda) |
+| `C-18` | `c-18-stock-photography` | FASE 6 | `C-10, C-16` | BAJO | Sí (12 fotos reales en inicio y Wiki, Design System Rev 7) |
+| `C-19` | `c-19-brew-scene-camera-tilt` | FASE 6 | `C-06, C-08, C-17` | MEDIO | Sí (Escena con cámara por gesto e inclinación) |
+| `C-20` | `c-20-brewer-sizes-and-step-notes` | FASE 6 | `C-04, C-14, C-17, C-19` | MEDIO | Sí (Tamaño de cafetera y descripción por paso) — en curso |
 | `C-21` | `c-21-flavor-wheel-mobile-and-home-splash` | FASE 6 | `C-11, C-12, C-16` | BAJO | Sí (Rueda SCA compacta en móvil + splash de carga) |
 
 ## Backlog futuro (sin change asignado)
