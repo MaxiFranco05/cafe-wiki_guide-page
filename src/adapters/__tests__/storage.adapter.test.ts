@@ -239,3 +239,36 @@ describe('StorageAdapter (Zod validation & memory fallback)', () => {
     expect(quotaAdapter.getCustomRecipes('v60')).toHaveLength(1);
   });
 });
+
+describe('Brewer size preference (C-20 D-06)', () => {
+  it('persists the chosen size per brewer next to the rest of the method config', () => {
+    const mockStorage = createMemoryStorageMock();
+    createStorageAdapter({ storage: mockStorage }).setMethodConfig('french-press', {
+      coffeeGrams: 18,
+      profileId: 'normal',
+      brewerSizeId: '350',
+    });
+    const config = createStorageAdapter({ storage: mockStorage }).getPreferences().methodConfigs['french-press'];
+    expect(config).toEqual({ coffeeGrams: 18, profileId: 'normal', brewerSizeId: '350' });
+  });
+
+  it('keeps older preferences without a size, and drops a broken size without losing the rest', () => {
+    const mockStorage = createMemoryStorageMock();
+    mockStorage.store.set(
+      PREFERENCES_STORAGE_KEY,
+      JSON.stringify({
+        muted: false,
+        theme: 'dark',
+        methodConfigs: {
+          v60: { coffeeGrams: 16, profileId: 'normal', selectedRecipeId: 'v60-standard' },
+          chemex: { coffeeGrams: 30, profileId: 'strong', brewerSizeId: 42 },
+        },
+      })
+    );
+    const prefs = createStorageAdapter({ storage: mockStorage }).getPreferences();
+    expect(prefs.methodConfigs.v60).toEqual({ coffeeGrams: 16, profileId: 'normal', selectedRecipeId: 'v60-standard' });
+    expect(prefs.methodConfigs.chemex?.brewerSizeId).toBeUndefined();
+    expect(prefs.methodConfigs.chemex?.coffeeGrams).toBe(30);
+    expect(prefs.methodConfigs.chemex?.profileId).toBe('strong');
+  });
+});

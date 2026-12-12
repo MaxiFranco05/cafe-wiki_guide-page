@@ -4,8 +4,8 @@
       "name": "Hario V60",
       "baseGrind": "Media-fina (sal de mesa)",
       "warnings": {
-        "belowMin": "Dosis por debajo de 10 g: la cama de café es demasiado delgada, generando canalización y sub-extracción.",
-        "aboveMax": "Dosis superior a 36 g: supera la capacidad del cono estándar 02 y requiere múltiples vertidos adicionales."
+        "belowMin": "Mínimo {min} g: la cama queda fina y canaliza.",
+        "aboveMax": "Máximo {max} g: no entra en el cono. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "light": {
@@ -44,8 +44,8 @@
       "name": "Chemex",
       "baseGrind": "Media-gruesa (sal marina gruesa)",
       "warnings": {
-        "belowMin": "Dosis menor a 20 g: el cono ancho provoca un drenaje irregular y contacto insuficiente con el agua.",
-        "aboveMax": "Dosis superior a 55 g: el volumen total de agua puede superar el cuello de madera de la jarra de 6 tazas."
+        "belowMin": "Mínimo {min} g: el agua drena despareja.",
+        "aboveMax": "Máximo {max} g: no entra en el filtro. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "light": {
@@ -84,8 +84,8 @@
       "name": "Melitta",
       "baseGrind": "Media (arena fina)",
       "warnings": {
-        "belowMin": "Dosis menor a 10 g: cama de café demasiado fina que no aprovecha la restricción de los orificios del fondo.",
-        "aboveMax": "Dosis superior a 35 g: el flujo limitado por los orificios produce estancamiento y sobre-extracción amarga."
+        "belowMin": "Mínimo {min} g: la cama queda fina y canaliza.",
+        "aboveMax": "Máximo {max} g: el filtro se estanca. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "light": {
@@ -124,8 +124,8 @@
       "name": "AeroPress",
       "baseGrind": "Fina a media-fina (azúcar común)",
       "warnings": {
-        "belowMin": "Dosis menor a 11 g: la resistencia hidráulica durante el émbolo es casi nula y resulta en una taza aguada.",
-        "aboveMax": "Dosis superior a 30 g: la capacidad de 260 ml de la cámara no permite disolver adecuadamente tal volumen de grano."
+        "belowMin": "Mínimo {min} g: la taza sale aguada.",
+        "aboveMax": "Máximo {max} g: no entra en la cámara. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "light": {
@@ -160,8 +160,8 @@
       "name": "Prensa Francesa",
       "baseGrind": "Gruesa (sal de roca o migas)",
       "warnings": {
-        "belowMin": "Dosis menor a 12 g: contacto insuficiente entre el agua y la malla metálica del émbolo.",
-        "aboveMax": "Dosis superior a 65 g: sobrecarga el espacio del vaso de 1000 ml impidiendo el libre movimiento de partículas."
+        "belowMin": "Mínimo {min} g: la taza sale aguada.",
+        "aboveMax": "Máximo {max} g: no entra en el vaso. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "light": {
@@ -200,8 +200,8 @@
       "name": "Prensa Francesa",
       "baseGrind": "Gruesa (sal de roca o migas)",
       "warnings": {
-        "belowMin": "Dosis menor a 12 g: contacto insuficiente entre el agua y la malla metálica del émbolo.",
-        "aboveMax": "Dosis superior a 65 g: sobrecarga el espacio del vaso de 1000 ml impidiendo el libre movimiento de partículas."
+        "belowMin": "Mínimo {min} g: la taza sale aguada.",
+        "aboveMax": "Máximo {max} g: no entra en el vaso. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "light": {
@@ -240,8 +240,8 @@
       "name": "Espresso",
       "baseGrind": "Muy fina (polvo fino con ligera aglomeración)",
       "warnings": {
-        "belowMin": "Dosis menor a 14 g: canasta doble subcargada provoca canalización inmediata y agua sucia en taza.",
-        "aboveMax": "Dosis superior a 22 g: sobrecarga la canasta y hace contacto contra la ducha del grupo antes de presurizar."
+        "belowMin": "Mínimo {min} g: el agua canaliza.",
+        "aboveMax": "Máximo {max} g: la canasta toca la ducha. Bajá la dosis o elegí un tamaño mayor."
       },
       "profiles": {
         "ristretto": {

@@ -101,12 +101,12 @@ describe('BrewStationView Integration (C-05 Strict TDD)', () => {
 
     // Below min (8 g) -> warning banner visible, start remains enabled
     fireEvent.change(coffeeInput, { target: { value: '8' } });
-    expect(screen.getByRole('status')).toHaveTextContent(/dosis por debajo de 10 g/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/mínimo 10 g: la cama queda fina y canaliza/i);
     expect(startBtn).not.toBeDisabled();
 
     // Above max (42 g) -> warning banner visible, start remains enabled
     fireEvent.change(coffeeInput, { target: { value: '42' } });
-    expect(screen.getByRole('status')).toHaveTextContent(/dosis superior a 36 g/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/máximo 36 g: no entra en el cono/i);
     expect(startBtn).not.toBeDisabled();
 
     // Valid range (15 g) -> warning banner dismissed

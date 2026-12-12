@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Descripción opcional por paso
-El editor de recetas SHALL ofrecer en cada fase un campo de descripción opcional de hasta 240 caracteres, con contador y etiqueta accesible. Si tiene texto, SHALL usarse como instrucción del paso en el cronograma y en el temporizador, admitiendo los marcadores `{{waterGrams}}` y `{{cumulativeWaterGrams}}`. Si está vacío, se usa el texto automático actual.
+El editor de recetas SHALL ofrecer en cada fase un campo de descripción opcional de hasta 240 caracteres, con contador y etiqueta accesible. Si tiene texto, SHALL usarse como instrucción del paso en el cronograma y en el temporizador. El campo SHALL mostrar los marcadores legibles y traducibles `{agua}` y `{acumulado}`, y guardarlos como `{{waterGrams}}` y `{{cumulativeWaterGrams}}`. Si está vacío, se usa el texto automático actual.
 
 #### Scenario: Paso con descripción
 - **WHEN** el usuario escribe "Verté en espiral y esperá que baje" en la descripción de una fase y guarda
@@ -20,3 +20,7 @@ El editor de recetas SHALL ofrecer en cada fase un campo de descripción opciona
 #### Scenario: Límite de largo
 - **WHEN** el usuario intenta escribir más de 240 caracteres
 - **THEN** el campo no acepta más texto y el contador indica el máximo
+
+#### Scenario: Marcadores legibles
+- **WHEN** el usuario toca "+ {agua}" en la descripción de una fase y guarda
+- **THEN** el campo muestra `{agua}`, la vista previa muestra los gramos de esa fase y la receta guardada usa `{{waterGrams}}`

@@ -19,6 +19,8 @@ export const MethodPreferenceConfigSchema = z.object({
   waterMl: z.number().positive().optional(),
   profileId: z.enum(['light', 'normal', 'strong', 'ristretto', 'normale', 'lungo']),
   selectedRecipeId: z.string().min(1).optional(),
+  /** C-20 D-06: chosen brewer size; missing or broken falls back to the default size. */
+  brewerSizeId: z.string().min(1).optional().catch(undefined),
 });
 
 export type MethodPreferenceConfig = z.infer<typeof MethodPreferenceConfigSchema>;

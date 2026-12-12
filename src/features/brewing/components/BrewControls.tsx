@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import type { BrewMethod, RecipeProfile } from '../../../domain/schemas';
 import type { ScaledRecipeResult } from '../../../domain/brewing';
+import type { InputCaps, SuggestedRange } from '../../../domain/thresholds';
 import { t } from '../../../i18n';
 import { formatBrewNumber } from '../utils/brew-station.helpers';
 import { CupYield } from './CupYield';
@@ -20,6 +21,10 @@ export interface BrewControlsProps {
   readonly disabled?: boolean;
   /** Intensity ratios of the active recipe (C-14); falls back to the method profile ratios. */
   readonly intensityRatios?: Readonly<Partial<Record<RecipeProfile['id'], number>>>;
+  /** C-20 D-03: reachable range of the active size and ratio. */
+  readonly range: SuggestedRange;
+  /** C-20 D-05: input caps of the brewer at the active ratio. */
+  readonly caps: InputCaps;
 }
 
 /** The number sits in its own bordered box inside the well, which reads as an editable field (C-17 D-02). */
@@ -50,6 +55,8 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
   onWaterChange,
   disabled = false,
   intensityRatios,
+  range,
+  caps,
 }) => {
   const coffeeInputId = useId();
   const waterInputId = useId();
@@ -134,6 +141,7 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
           <DoseStepper
             value={coffeeValue}
             step={1}
+            max={caps.coffee}
             minusLabel={t('brew.stepper.coffeeMinus')}
             plusLabel={t('brew.stepper.coffeePlus')}
             disabled={disabled}
@@ -146,7 +154,7 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
                 type="number"
                 inputMode="decimal"
                 min="1"
-                max="2000"
+                max={caps.coffee}
                 step="0.1"
                 value={coffeeInput}
                 aria-invalid={!isCoffeeValid}
@@ -160,11 +168,9 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
 
           <div className="flex justify-between gap-2 text-[11px] text-text-muted font-mono font-mono-tabular">
             <span>
-              {t('brew.suggestedRange', {
-                min: method.thresholds.minCoffeeGrams,
-                max: method.thresholds.maxCoffeeGrams,
-                unit: t('brew.unitGrams'),
-              })}
+              {range.fits
+                ? t('brew.suggestedRange', { min: range.coffee[0], max: range.coffee[1], unit: t('brew.unitGrams') })
+                : t('brew.suggestedRangeNone')}
             </span>
             <span>{t('brew.stepper.coffeeStepHint')}</span>
           </div>
@@ -180,12 +186,12 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
             <label htmlFor={waterInputId} className="text-xs font-medium text-text-secondary cursor-pointer">
               {t('brew.waterTotalLabel')}
             </label>
-            <CupYield totalWaterMl={recipe.totalWaterMl} coffeeGrams={recipe.coffeeGrams} />
           </div>
 
           <DoseStepper
             value={waterValue}
             step={10}
+            max={caps.water}
             minusLabel={t('brew.stepper.waterMinus')}
             plusLabel={t('brew.stepper.waterPlus')}
             disabled={disabled}
@@ -198,7 +204,7 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
                 type="number"
                 inputMode="decimal"
                 min="1"
-                max="2000"
+                max={caps.water}
                 step="0.1"
                 value={waterInput}
                 aria-invalid={!isWaterValid}
@@ -212,17 +218,15 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
 
           <div className="flex justify-between gap-2 text-[11px] text-text-muted font-mono font-mono-tabular">
             <span>
-              {method.thresholds.minWaterMl !== undefined && method.thresholds.maxWaterMl !== undefined
-                ? t('brew.suggestedRange', {
-                    min: method.thresholds.minWaterMl,
-                    max: method.thresholds.maxWaterMl,
-                    unit: t('brew.unitMl'),
-                  })
-                : t('brew.waterTempBadge', {
-                    recommended: recipe.waterTempCelsius.recommended,
-                    min: recipe.waterTempCelsius.min,
-                    max: recipe.waterTempCelsius.max,
-                  })}
+              {!range.fits
+                ? t('brew.suggestedRangeNone')
+                : range.water
+                  ? t('brew.suggestedRange', { min: range.water[0], max: range.water[1], unit: t('brew.unitMl') })
+                  : t('brew.waterTempBadge', {
+                      recommended: recipe.waterTempCelsius.recommended,
+                      min: recipe.waterTempCelsius.min,
+                      max: recipe.waterTempCelsius.max,
+                    })}
             </span>
             <span className="font-semibold text-[var(--svg-water-stream)] whitespace-nowrap">
               {t('brew.recipes.tempSingle', { recommended: recipe.waterTempCelsius.recommended })}
@@ -230,6 +234,9 @@ export const BrewControls: React.FC<BrewControlsProps> = ({
           </div>
         </div>
       </div>
+
+      {/* C-20 D-09: compact cup yield row below the wells */}
+      <CupYield totalWaterMl={recipe.totalWaterMl} coffeeGrams={recipe.coffeeGrams} />
 
       {/* Inline invalid positive-number guard */}
       {hasInvalidInput && (

@@ -6,6 +6,11 @@ export const RangeThresholdSchema = z
     maxCoffeeGrams: z.number().positive(),
     minWaterMl: z.number().positive().optional(),
     maxWaterMl: z.number().positive().optional(),
+    /**
+     * C-20: shared capacity of immersion brewers (coffee × BED_ML_PER_G + water). When present,
+     * the validator checks it instead of the separate coffee and water maximums.
+     */
+    maxTotalVolumeMl: z.number().positive().optional(),
     smallDoseGrindTipThresholdGrams: z.number().positive(),
     largeDoseGrindTipThresholdGrams: z.number().positive(),
     warningMessageKeys: z.object({

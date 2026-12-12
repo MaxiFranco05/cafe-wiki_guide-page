@@ -15,13 +15,31 @@ describe('CupYield legibility (C-19 follow-up)', () => {
     expect(new Set(shapes).size).toBe(1);
   });
 
-  it('uses a regular weight for the numbers instead of bold', () => {
+  it('uses the sans font at semibold for the amounts, so halves read well (C-20 D-09)', () => {
     render(<CupYield totalWaterMl={240} coffeeGrams={15} />);
     const numbers = Array.from(screen.getByTestId('cup-yield').querySelectorAll('b'));
     expect(numbers.length).toBe(3);
     for (const number of numbers) {
-      expect(number.className).toContain('font-normal');
-      expect(number.className).not.toContain('font-bold');
+      expect(number.className).toContain('font-sans');
+      expect(number.className).toContain('font-semibold');
+      expect(number.className).not.toContain('font-mono');
     }
+  });
+
+  it('stacks the cup word over its ml in one compact row', () => {
+    render(<CupYield totalWaterMl={240} coffeeGrams={15} />);
+    const row = screen.getByTestId('cup-yield');
+    expect(row.className).toContain('h-[22px]');
+    expect(row.className).toContain('whitespace-nowrap');
+    expect(row).toHaveTextContent('1½chicas150 ml');
+    expect(row).toHaveTextContent('1mediana240 ml');
+    expect(row).toHaveTextContent('½grande350 ml');
+  });
+
+  it('never shows less than half a cup, as the cup estimate rounds up to ½', () => {
+    render(<CupYield totalWaterMl={40} coffeeGrams={10} />);
+    expect(screen.getByTestId('cup-yield')).toHaveAccessibleName(
+      'Rinde aproximadamente ½ taza chica de 150 ml, ½ taza mediana de 240 ml, ½ taza grande de 350 ml'
+    );
   });
 });

@@ -141,6 +141,40 @@
     "wikiBannerAlt": "Granos de café recién tostados cayendo de la tostadora mientras una mano los remueve con una pala"
   },
   "brew": {
+    "sizes": {
+      "v60": {
+        "01": { "label": "01", "detail": "1–2 tazas" },
+        "02": { "label": "02", "detail": "1–4 tazas" },
+        "03": { "label": "03", "detail": "1–6 tazas" }
+      },
+      "chemex": {
+        "3": { "label": "3 tazas" },
+        "6": { "label": "6 tazas" },
+        "8": { "label": "8 tazas" },
+        "10": { "label": "10 tazas" }
+      },
+      "melitta": {
+        "1x2": { "label": "1x2" },
+        "1x4": { "label": "1x4" },
+        "1x6": { "label": "1x6" }
+      },
+      "aeropress": {
+        "go": { "label": "Go" },
+        "original": { "label": "Original" },
+        "xl": { "label": "XL" }
+      },
+      "french-press": {
+        "350": { "label": "3 tazas" },
+        "500": { "label": "4 tazas" },
+        "1000": { "label": "8 tazas" },
+        "1500": { "label": "12 tazas" }
+      },
+      "espresso": {
+        "single": { "label": "Canasta simple" },
+        "double": { "label": "Canasta doble" },
+        "triple": { "label": "Canasta triple" }
+      }
+    },
     "backToCatalog": "Volver al catálogo",
     "stationTitle": "Estación de Barra",
     "stationSubtitle": "Ajustá intensidad o dosis; cada pulso se recalcula con exactitud de balanza.",
@@ -166,10 +200,32 @@
     },
     "cups": {
       "aria": "Rinde aproximadamente {small}, {medium}, {large}",
-      "small": { "one": "{n} taza chica", "other": "{n} tazas chicas" },
-      "medium": { "one": "{n} taza mediana", "other": "{n} tazas medianas" },
-      "large": { "one": "{n} taza grande", "other": "{n} tazas grandes" }
+      "small": { "one": "{n} taza chica de {ml} ml", "other": "{n} tazas chicas de {ml} ml" },
+      "medium": { "one": "{n} taza mediana de {ml} ml", "other": "{n} tazas medianas de {ml} ml" },
+      "large": { "one": "{n} taza grande de {ml} ml", "other": "{n} tazas grandes de {ml} ml" },
+      "lead": "Rinde ≈",
+      "word": {
+        "small": { "one": "chica", "other": "chicas" },
+        "medium": { "one": "mediana", "other": "medianas" },
+        "large": { "one": "grande", "other": "grandes" }
+      },
+      "ml": "{ml} ml"
     },
+    "sizeSelector": {
+      "aria": "Tamaño de la cafetera: {size}",
+      "title": "Tamaño de tu {brewer}",
+      "listLabel": "Tamaño de {brewer}",
+      "coffeeRange": "{min}–{max} g de café",
+      "coffeeFrom": "desde {min} g de café",
+      "upTo": "hasta {capacity}",
+      "default": "Más común",
+      "footer": "Queda guardado para la próxima vez.",
+      "locked": "Detené el temporizador para cambiar el tamaño.",
+      "ml": "{n} ml",
+      "liters": "{n} L",
+      "grams": "{n} g"
+    },
+    "suggestedRangeNone": "Rango sugerido: —",
     "waterTempBadge": "{recommended} °C ({min}–{max} °C)",
     "dryCoffee": "Café seco",
     "dryCoffeeLabel": "Café seco (g)",
@@ -204,9 +260,20 @@
     },
     "warnings": {
       "invalidInput": "Ingresá una cantidad válida mayor a 0 para calcular la receta.",
-      "waterAboveMax": "Agua superior a {max} ml: supera la capacidad de esta cafetera. Usá menos café o una proporción más concentrada.",
-      "waterBelowMin": "Agua inferior a {min} ml: es poca agua para esta cafetera y la extracción queda despareja. Usá más café o una proporción más larga.",
-      "bannerLabel": "Advertencia de rango físico"
+      "waterAboveMax": "Máximo {max} ml: supera la capacidad. Usá menos café o un tamaño mayor.",
+      "waterBelowMin": "Mínimo {min} ml: no cubre bien el café.",
+      "volumeAboveMax": "Ocupa ~{occupied} ml y entran {capacity}. Bajá la dosis o elegí un tamaño mayor.",
+      "bannerLabel": "Advertencia de rango físico",
+      "noFitTitle": "No entra",
+      "noFitVolume": "Con 1:{ratio}, aun con lo mínimo ocupa ~{occupied} ml de {capacity}. Elegí otro tamaño u otra receta.",
+      "noFitWaterMin": "Con 1:{ratio}, llegar a {min} ml pide {coffee} g y el máximo es {max} g. Elegí otro tamaño u otra receta.",
+      "noFitCoffeeMin": "Con 1:{ratio}, {min} g ya son {water} ml y el máximo es {max} ml. Elegí otro tamaño u otra receta."
+    },
+    "notices": {
+      "title": "Cerca del límite",
+      "nearVolume": "Ocupa ~{occupied} ml de {capacity}. Dejá lugar para revolver.",
+      "nearCoffee": "{coffee} de {max} g. Verté despacio.",
+      "nearWater": "{water} de {max} ml. Verté despacio."
     },
     "grind": {
       "prefix": "Molienda:",
@@ -398,6 +465,17 @@
         "phaseTypeAria": "Tipo de la fase {index}",
         "phaseDurationAria": "Duración de la fase {index} en segundos",
         "phaseWaterAria": "Agua de la fase {index} en mililitros",
+        "descriptionLabel": "Descripción (opcional)",
+        "descriptionAria": "Descripción de la fase {index}",
+        "descriptionCount": "{n}/{max}",
+        "insertLabel": "Insertar:",
+        "insertMarker": "+ {marker}",
+        "insertMarkerAria": "Insertar {marker} en la descripción de la fase {index}",
+        "markers": { "water": "agua", "cumulative": "acumulado" },
+        "previewLabel": "Se verá así",
+        "previewAuto": "Vacío: texto automático",
+        "autoInstructionWater": "Verté {water} g hasta alcanzar {cumulative} g.",
+        "autoInstructionDry": "{title} durante {seconds} s.",
         "moveUp": "Subir fase {index}",
         "moveDown": "Bajar fase {index}",
         "remove": "Quitar fase {index}",

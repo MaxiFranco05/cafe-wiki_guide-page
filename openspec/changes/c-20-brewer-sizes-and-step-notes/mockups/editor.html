@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-20 Descripción por paso — Mockup</title>
+  <!-- Approved design system (Rev 8). Mockup layer uses tokens only: no loose hex. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .backdrop { position: fixed; inset: 0; background: var(--bg-glass); }
+    .modal { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: var(--bg-surface); }
+    .m-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--border-subtle); }
+    .m-head h2 { margin: 0; font-size: 1.125rem; }
+    .m-head p { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); }
+    .close { margin-left: auto; width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--border-strong); background: transparent; display: grid; place-items: center; color: var(--text-secondary); }
+    .m-body { overflow: auto; padding: 16px; display: grid; gap: 20px; align-content: start; }
+    .m-foot { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-subtle); }
+    .btn { min-height: 48px; padding: 0 18px; border-radius: 12px; font-weight: 700; font-size: 14px; border: 1px solid var(--border-strong); background: transparent; }
+    .btn.primary { flex: 1; background: var(--accent-primary); border-color: transparent; color: var(--text-on-accent); }
+
+    .col { display: grid; gap: 14px; align-content: start; }
+    .field { display: grid; gap: 6px; }
+    .label { font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); }
+    .hint { font-size: var(--text-xs); color: var(--text-muted); margin: 0; line-height: 1.45; }
+    .input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-canvas); border: 1px solid var(--border-strong); }
+    .input:focus { outline: none; border-color: var(--border-focus); box-shadow: var(--shadow-focus); }
+    .unit { position: relative; } .unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 500 12px var(--font-mono); color: var(--text-muted); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .left-only { display: none; }
+
+    .phases { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .phase { border: 1px solid var(--border-subtle); background: var(--bg-elevated); border-radius: var(--radius-md); padding: 10px; display: grid; gap: 8px; }
+    .phase-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .num { width: 26px; height: 26px; border-radius: 8px; background: var(--bg-surface); display: grid; place-items: center; font: 600 12px var(--font-mono); color: var(--accent-gold); flex: none; }
+    .tools { display: flex; gap: 6px; margin-left: auto; }
+    .tool { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-subtle); background: transparent; display: grid; place-items: center; color: var(--text-secondary); }
+    .tool:disabled { opacity: .35; }
+    .phase-top .input { order: 3; flex: 1 1 100%; font-weight: 600; }
+    .fields { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+    .fields .water { color: var(--svg-water-stream); }
+    select.input { appearance: none; }
+
+    /* ---------- NEW in C-20: per-step description (D-08) ---------- */
+    .desc { display: grid; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--border-subtle); }
+    .desc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 6px; }
+    .count { font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .count.near { color: var(--accent-gold); }
+    textarea.input { min-height: 76px; resize: vertical; line-height: 1.45; font-size: 14px; }
+    textarea.input::placeholder { color: var(--text-muted); opacity: 1; }
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .chips > span { font-size: 11px; color: var(--text-muted); margin-right: 2px; }
+    .chip { min-height: 32px; padding: 0 10px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: transparent; font: 600 11.5px var(--font-mono); color: var(--accent-gold); cursor: pointer; }
+    .chip:hover { background: var(--accent-gold-soft); }
+    .preview { font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin: 0; }
+    .preview b { font-weight: 600; color: var(--text-muted); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px; }
+    .preview mark { background: transparent; color: var(--svg-water-stream); font-family: var(--font-mono); font-weight: 600; }
+    .tag-new { display: inline-block; font: 700 9.5px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-on-accent); background: var(--accent-primary); border-radius: var(--radius-pill); padding: 2px 7px; margin-left: 6px; vertical-align: 1px; }
+
+    .add { min-height: 48px; border-radius: var(--radius-md); border: 1.5px dashed var(--border-strong); background: transparent; color: var(--accent-gold); font-weight: 700; }
+
+    @media (min-width: 1024px) {
+      .backdrop { display: block; }
+      .modal { inset: 40px auto; left: 50%; transform: translateX(-50%); width: 940px; max-height: calc(100dvh - 80px); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); }
+      .m-head { padding: 18px 20px 14px; }
+      .m-body { grid-template-columns: 1fr 1.25fr; padding: 18px 20px; gap: 18px; }
+      .left-only { display: grid; }
+      .m-foot { padding: 12px 20px; }
+      .phase-top { flex-wrap: nowrap; } .phase-top .input { order: 0; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="ttl">
+    <header class="m-head">
+      <div><h2 id="ttl">Duplicar receta</h2><p>Basada en V60 Estándar (3 Vertidos) · Guía Estándar. La original no cambia.</p></div>
+      <button class="close" type="button" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+
+    <div class="m-body">
+      <div class="col left-only">
+        <div class="field"><label class="label">Nombre</label><input class="input" value="V60 Estándar (3 Vertidos) (copia)" /></div>
+        <div class="row2">
+          <div class="field"><label class="label">Dosis de referencia</label><div class="unit"><input class="input mono" value="15" /><span>g</span></div></div>
+          <div class="field"><label class="label">Ratio base</label><div class="unit"><input class="input mono" value="16" /><span>1:x</span></div></div>
+        </div>
+        <div class="field"><label class="label">Temperatura (opcional)</label><div class="unit"><input class="input mono" value="93" /><span>°C</span></div><p class="hint">Vacío usa la del método (90–96 °C).</p></div>
+        <p class="hint">Resto del formulario sin cambios en C-20.</p>
+      </div>
+
+      <div class="col">
+        <div class="field"><span class="label">Fases</span><p class="hint">Agua en ml para la dosis de referencia; al preparar se escala a tu dosis.</p></div>
+        <ol class="phases" id="phases"></ol>
+        <button class="add" type="button">+ Agregar fase</button>
+      </div>
+    </div>
+
+    <footer class="m-foot"><button class="btn" type="button">Cancelar</button><button class="btn primary" type="button">Guardar y usar</button></footer>
+  </section>
+
+<script>
+  // Phases of the duplicated V60 recipe. Engine markers {{waterGrams}} / {{cumulativeWaterGrams}}
+  // are shown as the friendly tokens {agua} / {acumulado} and converted back on save.
+  const phases = [
+    { title: 'Bloom', type: 'Bloom', s: 45, ml: 48, text: 'Verté {agua} g en espiral, agitá suavemente el cono y dejá desgasificar hasta 0:45.', auto: 'Verté {agua} g de agua para el bloom.' },
+    { title: 'Vertido 1', type: 'Vertido', s: 60, ml: 108, text: 'Verté {agua} g en círculos constantes hasta alcanzar {acumulado} g.', auto: 'Verté {agua} g hasta {acumulado} g.' },
+    { title: 'Vertido 2', type: 'Vertido', s: 40, ml: 84, text: 'Agregá los últimos {agua} g suave hasta {acumulado} g y hacé un swirl leve. Si el lecho queda inclinado, girá el cono una vez antes del drenaje para nivelarlo y que la cama quede plana.', auto: 'Verté {agua} g hasta {acumulado} g.' },
+    { title: 'Drawdown', type: 'Drenaje', s: 35, ml: 0, text: '', auto: 'Esperá a que el agua termine de bajar.' },
+  ];
+  const ICON = {
+    up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>',
+    down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',
+    del: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  };
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function preview(p, i) {
+    const cum = phases.slice(0, i + 1).reduce((a, x) => a + x.ml, 0);
+    const src = p.text.trim() || p.auto;
+    return esc(src).replace(/\{agua\}/g, `<mark>${p.ml}</mark>`).replace(/\{acumulado\}/g, `<mark>${cum}</mark>`);
+  }
+  function render() {
+    document.getElementById('phases').innerHTML = phases.map((p, i) => `
+      <li class="phase">
+        <div class="phase-top"><span class="num">${i + 1}</span>
+          <input class="input" value="${p.title}" aria-label="Título de la fase ${i + 1}" />
+          <span class="tools"><button class="tool" type="button" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>${ICON.up}</button><button class="tool" type="button" aria-label="Bajar" ${i === phases.length - 1 ? 'disabled' : ''}>${ICON.down}</button><button class="tool" type="button" aria-label="Quitar">${ICON.del}</button></span>
+        </div>
+        <div class="fields">
+          <select class="input" aria-label="Tipo"><option>${p.type}</option></select>
+          <div class="unit"><input class="input mono" value="${p.s}" aria-label="Duración" /><span>s</span></div>
+          <div class="unit"><input class="input mono water" value="${p.ml}" aria-label="Agua" /><span>ml</span></div>
+        </div>
+        <div class="desc">
+          <div class="desc-head"><label class="label" for="d${i}">Descripción (opcional)<span class="tag-new">Nuevo</span></label>
+            <span class="count ${p.text.length >= 200 ? 'near' : ''}" id="c${i}" aria-live="polite">${p.text.length}/240</span></div>
+          <textarea class="input" id="d${i}" data-i="${i}" maxlength="240" placeholder="${p.auto.replace(/"/g, '&quot;')}" aria-describedby="h${i}">${esc(p.text)}</textarea>
+          <div class="chips"><span>Insertar:</span>
+            <button class="chip" type="button" data-i="${i}" data-t="{agua}">+ {agua}</button>
+            ${p.type !== 'Bloom' ? `<button class="chip" type="button" data-i="${i}" data-t="{acumulado}">+ {acumulado}</button>` : ''}</div>
+          <p class="preview" id="h${i}"><b>${p.text.trim() ? 'Se verá así' : 'Vacío: texto automático'}</b><span id="p${i}">${preview(p, i)}</span></p>
+        </div>
+      </li>`).join('');
+    document.querySelectorAll('textarea').forEach(t => t.oninput = () => {
+      const i = Number(t.dataset.i); phases[i].text = t.value;
+      const c = document.getElementById('c' + i); c.textContent = t.value.length + '/240'; c.classList.toggle('near', t.value.length >= 200);
+      document.getElementById('p' + i).innerHTML = preview(phases[i], i);
+      document.querySelector('#h' + i + ' b').textContent = t.value.trim() ? 'Se verá así' : 'Vacío: texto automático';
+    });
+    document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      const t = document.getElementById('d' + b.dataset.i); const at = t.selectionStart ?? t.value.length;
+      t.value = (t.value.slice(0, at) + b.dataset.t + t.value.slice(at)).slice(0, 240); t.dispatchEvent(new Event('input')); t.focus();
+    });
+  }
+  render();
+</script>
+</body>
+</html>

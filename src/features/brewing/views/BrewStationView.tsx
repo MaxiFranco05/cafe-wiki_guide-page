@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import type { BrewMethod, BrewRecipe, RecipeProfile } from '../../../domain/schemas';
 import type { BrewTimerStatus } from '../../../domain/timer';
 import { calculateEspressoStyles, calculateScaledRecipe } from '../../../domain/brewing';
+import { inputCapsFor, suggestedRange, withBrewerSize } from '../../../domain/thresholds';
 import { getMethodBySlug } from '../../../data/methods';
 import { t } from '../../../i18n';
 import { NotFoundView } from '../../../shared/components/NotFoundView';
@@ -16,6 +17,7 @@ import { MethodVesselIcon } from '../components/MethodVesselIcon';
 import { PhaseTimelinePreview } from '../components/PhaseTimelinePreview';
 import { RecipeLibraryControls } from '../components/RecipeLibraryControls';
 import { useRecipeLibrary, type RecipeSessionConfig } from '../hooks/useRecipeLibrary';
+import { useBrewerSize } from '../hooks/useBrewerSize';
 import { RangeWarningBanner } from '../components/RangeWarningBanner';
 import { BrewSessionSummary } from '../components/BrewSessionSummary';
 import { resolveRecipeTitle } from '../utils/recipe-display.helpers';
@@ -92,6 +94,9 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
     session: () => recipeSessionRef.current,
   });
   const recipe = library.activeRecipe;
+  // C-20: the brewer size replaces the method thresholds; the scaling engine stays unchanged.
+  const brewerSize = useBrewerSize(method, { session: () => recipeSessionRef.current });
+  const sizedMethod = useMemo(() => withBrewerSize(method, brewerSize.size), [method, brewerSize.size]);
   const lockHintId = useId();
   const [state, setState] = useState<BrewSessionState>(() =>
     buildDefaultState(method, initialProfileId, recipe)
@@ -121,7 +126,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
       ...prev,
       waterInput: parsedCoffee.isValid
         ? formatBrewNumber(
-            calculateScaledRecipe(method, prev.profileId, { coffeeGrams: parsedCoffee.value }, recipe).totalWaterMl
+            calculateScaledRecipe(sizedMethod, prev.profileId, { coffeeGrams: parsedCoffee.value }, recipe).totalWaterMl
           )
         : prev.waterInput,
       selectedPhaseIndex: 0,
@@ -129,11 +134,13 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
   }
 
   const activeRecipe = calculateScaledRecipe(
-    method,
+    sizedMethod,
     state.profileId,
     { coffeeGrams: activeCoffeeForEval },
     recipe
   );
+  const range = suggestedRange(sizedMethod.thresholds, activeRecipe.ratio, isEspresso);
+  const caps = inputCapsFor(brewerSize.sizes, activeRecipe.ratio, isEspresso);
 
   const espressoStyles = isEspresso
     ? calculateEspressoStyles(method, activeCoffeeForEval, recipe)
@@ -153,7 +160,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
   const handleProfileChange = (nextProfileId: RecipeProfile['id']) => {
     const coffeeDose = parsedCoffee.isValid ? parsedCoffee.value : 0;
     const recalculated = calculateScaledRecipe(
-      method,
+      sizedMethod,
       nextProfileId,
       { coffeeGrams: coffeeDose },
       recipe
@@ -168,7 +175,10 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
     }));
   };
 
-  const handleCoffeeChange = (rawValue: string) => {
+  const handleCoffeeChange = (typedValue: string) => {
+    // C-20 D-05: a value above the brewer cap snaps to the cap.
+    const typed = parseSanitizedBrewInput(typedValue);
+    const rawValue = typed.isValid && typed.value > caps.coffee ? formatBrewNumber(caps.coffee) : typedValue;
     const nextCoffee = parseSanitizedBrewInput(rawValue);
     if (!nextCoffee.isValid) {
       setState((prev) => ({
@@ -179,7 +189,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
     }
 
     const recalculated = calculateScaledRecipe(
-      method,
+      sizedMethod,
       state.profileId,
       { coffeeGrams: nextCoffee.value },
       recipe
@@ -191,7 +201,9 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
     }));
   };
 
-  const handleWaterChange = (rawValue: string) => {
+  const handleWaterChange = (typedValue: string) => {
+    const typed = parseSanitizedBrewInput(typedValue);
+    const rawValue = typed.isValid && typed.value > caps.water ? formatBrewNumber(caps.water) : typedValue;
     const nextWater = parseSanitizedBrewInput(rawValue);
     if (!nextWater.isValid) {
       setState((prev) => ({
@@ -202,7 +214,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
     }
 
     const recalculated = calculateScaledRecipe(
-      method,
+      sizedMethod,
       state.profileId,
       { waterMl: nextWater.value },
       recipe
@@ -278,6 +290,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
               locked={isRecipeLocked}
               lockedHintId={lockHintId}
               referenceDoseGrams={parsedCoffee.isValid ? parsedCoffee.value : method.defaultDoseGrams}
+              brewerSize={brewerSize}
             />
           </div>
         </div>
@@ -314,7 +327,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
             <div className={isRecipeLocked ? 'brew-recipe-locked' : undefined}>
               {isEspresso ? (
                 <EspressoYieldCards
-                  method={method}
+                  method={sizedMethod}
                   styles={espressoStyles}
                   selectedStyleId={
                     activeRecipe.profileId === 'ristretto' ||
@@ -323,6 +336,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
                       : 'normale'
                   }
                   doseInput={state.coffeeInput}
+                  doseCap={caps.coffee}
                   isDoseValid={parsedCoffee.isValid}
                   onDoseChange={handleCoffeeChange}
                   onStyleSelect={handleProfileChange}
@@ -330,7 +344,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
                 />
               ) : (
                 <BrewControls
-                  method={method}
+                  method={sizedMethod}
                   recipe={activeRecipe}
                   coffeeInput={state.coffeeInput}
                   waterInput={state.waterInput}
@@ -341,11 +355,17 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
                   onWaterChange={handleWaterChange}
                   disabled={isRecipeLocked}
                   intensityRatios={recipe.intensityRatios}
+                  range={range}
+                  caps={caps}
                 />
               )}
             </div>
 
-            <RangeWarningBanner evaluation={activeRecipe.thresholdEvaluation} />
+            <RangeWarningBanner
+              evaluation={activeRecipe.thresholdEvaluation}
+              range={range}
+              ratio={activeRecipe.ratio}
+            />
           </section>
 
           {/* Grind Tip & Extended Timeline */}

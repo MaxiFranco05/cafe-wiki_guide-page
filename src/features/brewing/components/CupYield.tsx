@@ -17,7 +17,7 @@ const CUP_ORDER: readonly CupSizeId[] = ['small', 'medium', 'large'];
 const CUP_BODY = 'M4 3h18v14a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V3Z';
 const CUP_HANDLE = 'M22 6h2.5a3.5 3.5 0 0 1 0 7H22';
 const CUP_VIEWBOX = '2.5 1.5 25 24';
-const CUP_HEIGHT: Readonly<Record<CupSizeId, number>> = { small: 12, medium: 14, large: 17 };
+const CUP_HEIGHT: Readonly<Record<CupSizeId, number>> = { small: 13, medium: 15, large: 18 };
 
 function safeEstimate(totalWaterMl: number, coffeeGrams: number, cupSizeMl: number): number | null {
   try {
@@ -27,9 +27,14 @@ function safeEstimate(totalWaterMl: number, coffeeGrams: number, cupSizeMl: numb
   }
 }
 
+/** Singular only for one cup or less ("1 chica", "½ chica"); plural otherwise. */
+function pluralForm(value: number): 'one' | 'other' {
+  return value > 1 ? 'other' : 'one';
+}
+
 /**
- * Discreet "1½ · 1 · ½" yield in the three cup sizes, beside the water title (C-17 D-03).
- * The visual row is decorative; the group carries the spoken sentence.
+ * Compact one-line cup yield below the wells (C-20 D-09): per cup size, its icon, the amount and,
+ * stacked, the cup word over its ml. The row is decorative; the group carries the spoken sentence.
  */
 export const CupYield: React.FC<CupYieldProps> = ({ totalWaterMl, coffeeGrams }) => {
   const values = CUP_ORDER.map((size) => safeEstimate(totalWaterMl, coffeeGrams, CUP_SIZES_ML[size]));
@@ -37,25 +42,23 @@ export const CupYield: React.FC<CupYieldProps> = ({ totalWaterMl, coffeeGrams })
 
   const spoken = CUP_ORDER.map((size, index) => {
     const value = values[index] ?? 0;
-    return t(`brew.cups.${size}.${value > 1 ? 'other' : 'one'}`, { n: formatHalves(value) });
+    return t(`brew.cups.${size}.${pluralForm(value)}`, { n: formatHalves(value), ml: CUP_SIZES_ML[size] });
   });
 
   return (
-    <span
+    <p
       role="group"
       aria-label={t('brew.cups.aria', { small: spoken[0] ?? '', medium: spoken[1] ?? '', large: spoken[2] ?? '' })}
-      className="inline-flex items-end gap-1.5 text-text-primary"
+      className="m-0 flex h-[22px] items-center gap-2.5 min-[401px]:gap-3.5 whitespace-nowrap px-0.5"
       data-testid="cup-yield"
     >
-      {CUP_ORDER.map((size, index) => (
-        <React.Fragment key={size}>
-          {index > 0 && (
-            <span className="text-text-muted text-[11px]" aria-hidden="true">
-              ·
-            </span>
-          )}
-          <span className="inline-flex items-end gap-0.5" aria-hidden="true">
-            <b className="text-xs leading-none font-normal tabular-nums">{formatHalves(values[index] ?? 0)}</b>
+      <span className="hidden min-[401px]:inline text-[11px] text-text-muted" aria-hidden="true">
+        {t('brew.cups.lead')}
+      </span>
+      {CUP_ORDER.map((size, index) => {
+        const value = values[index] ?? 0;
+        return (
+          <span key={size} className="inline-flex items-center gap-[5px]" aria-hidden="true">
             <svg
               height={CUP_HEIGHT[size]}
               viewBox={CUP_VIEWBOX}
@@ -63,14 +66,24 @@ export const CupYield: React.FC<CupYieldProps> = ({ totalWaterMl, coffeeGrams })
               stroke="currentColor"
               strokeWidth="2"
               strokeLinejoin="round"
+              className="text-text-secondary shrink-0"
               style={{ width: 'auto' }}
             >
               <path d={CUP_BODY} />
               <path d={CUP_HANDLE} />
             </svg>
+            <b className="font-sans font-semibold text-[14px] leading-none tabular-nums text-text-primary">
+              {formatHalves(value)}
+            </b>
+            <span className="grid text-[10.5px] leading-[1.1] text-text-secondary">
+              {t(`brew.cups.word.${size}.${pluralForm(value)}`)}
+              <small className="font-mono text-[9.5px] leading-[1.15] text-text-muted">
+                {t('brew.cups.ml', { ml: CUP_SIZES_ML[size] })}
+              </small>
+            </span>
           </span>
-        </React.Fragment>
-      ))}
-    </span>
+        );
+      })}
+    </p>
   );
 };

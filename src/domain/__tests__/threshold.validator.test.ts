@@ -83,6 +83,7 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
           isValidInput: true,
           warningKey: null,
           breachedReasons: [],
+          noticeKey: null,
         });
 
         const maxRes = evaluateRangeThresholds(
@@ -90,7 +91,8 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
           method.thresholds.maxCoffeeGrams,
           method.thresholds.maxWaterMl
         );
-        expect(maxRes).toEqual({
+        // C-20: an exact maximum is still "ok"; it may carry the near-limit notice, never a warning.
+        expect(maxRes).toMatchObject({
           status: 'ok',
           isValidInput: true,
           warningKey: null,
@@ -105,6 +107,7 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
         isValidInput: true,
         warningKey: null,
         breachedReasons: [],
+        noticeKey: null,
       });
       expect(evaluateRangeThresholds(espressoMethod.thresholds, 13.9).status).toBe('below_min');
       expect(evaluateRangeThresholds(espressoMethod.thresholds, 22.1).status).toBe('above_max');

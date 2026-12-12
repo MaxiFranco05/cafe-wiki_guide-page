@@ -1,11 +1,15 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import type { BuildCustomRecipeResult } from '../../../domain/brewing';
 import type { BrewMethod, BrewPhase, CustomRecipeDraft } from '../../../domain/schemas';
 import { t } from '../../../i18n';
 import { formatBrewNumber, formatMinutesSeconds } from '../utils/brew-station.helpers';
 import {
   ALLOWED_PHASE_TYPES,
+  INSTRUCTION_MAX_LENGTH,
   createEditorPhase,
+  editorAutoInstruction,
+  editorPreviewParts,
+  type EditorPreviewPart,
   summarizeEditorForm,
   validateEditorForm,
   type EditorErrors,
@@ -46,13 +50,38 @@ interface PhaseRowProps {
   readonly count: number;
   readonly methodId: BrewMethod['id'];
   readonly errors?: EditorPhaseErrors;
+  /** How the step reads at the reference dose (C-20 D-08). */
+  readonly preview: readonly EditorPreviewPart[];
   readonly onChange: (index: number, patch: Partial<EditorPhaseForm>) => void;
   readonly onMove: (index: number, delta: -1 | 1) => void;
   readonly onRemove: (index: number) => void;
 }
 
-const PhaseRow: React.FC<PhaseRowProps> = ({ phase, index, count, methodId, errors, onChange, onMove, onRemove }) => {
+const PhaseRow: React.FC<PhaseRowProps> = ({ phase, index, count, methodId, errors, preview, onChange, onMove, onRemove }) => {
   const errorId = useId();
+  const descriptionId = useId();
+  const previewId = useId();
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const description = phase.instruction ?? '';
+  const hasDescription = description.trim().length > 0;
+  const markers = [
+    t('brew.recipes.editor.markers.water'),
+    ...(phase.type === 'bloom' ? [] : [t('brew.recipes.editor.markers.cumulative')]),
+  ].map((name) => `{${name}}`);
+
+  /** Inserts a readable marker at the cursor, within the length limit, and keeps the focus there. */
+  const insertMarker = (marker: string) => {
+    const field = descriptionRef.current;
+    const start = field?.selectionStart ?? description.length;
+    const end = field?.selectionEnd ?? description.length;
+    const next = (description.slice(0, start) + marker + description.slice(end)).slice(0, INSTRUCTION_MAX_LENGTH);
+    onChange(index, { instruction: next });
+    const caret = Math.min(start + marker.length, next.length);
+    requestAnimationFrame(() => {
+      descriptionRef.current?.focus();
+      descriptionRef.current?.setSelectionRange(caret, caret);
+    });
+  };
   const n = index + 1;
   const allowed = ALLOWED_PHASE_TYPES[methodId];
   const options = allowed.includes(phase.type) ? allowed : [...allowed, phase.type];
@@ -156,6 +185,55 @@ const PhaseRow: React.FC<PhaseRowProps> = ({ phase, index, count, methodId, erro
           />
           <em aria-hidden="true">ml</em>
         </div>
+      </div>
+      <div className="rs-desc">
+        <div className="rs-desc-head">
+          <label className="rs-label" htmlFor={descriptionId}>
+            {t('brew.recipes.editor.descriptionLabel')}
+          </label>
+          <span className="rs-desc-count" data-near={description.length >= 200 ? 'true' : 'false'} aria-live="polite">
+            {t('brew.recipes.editor.descriptionCount', { n: description.length, max: INSTRUCTION_MAX_LENGTH })}
+          </span>
+        </div>
+        <textarea
+          ref={descriptionRef}
+          id={descriptionId}
+          className="rs-input"
+          value={description}
+          maxLength={INSTRUCTION_MAX_LENGTH}
+          placeholder={editorAutoInstruction(phase)}
+          aria-label={t('brew.recipes.editor.descriptionAria', { index: n })}
+          aria-describedby={previewId}
+          onChange={(event) => onChange(index, { instruction: event.target.value.slice(0, INSTRUCTION_MAX_LENGTH) })}
+        />
+        <div className="rs-chips">
+          <span aria-hidden="true">{t('brew.recipes.editor.insertLabel')}</span>
+          {markers.map((marker) => (
+            <button
+              key={marker}
+              type="button"
+              className="rs-chip"
+              aria-label={t('brew.recipes.editor.insertMarkerAria', { marker, index: n })}
+              onClick={() => insertMarker(marker)}
+            >
+              {t('brew.recipes.editor.insertMarker', { marker })}
+            </button>
+          ))}
+        </div>
+        <p className="rs-desc-preview" id={previewId}>
+          <b>{t(hasDescription ? 'brew.recipes.editor.previewLabel' : 'brew.recipes.editor.previewAuto')}</b>
+          <span>
+            {preview.map((part, i) =>
+              part.isValue ? (
+                <mark key={i} className="rs-desc-value">
+                  {part.text}
+                </mark>
+              ) : (
+                <React.Fragment key={i}>{part.text}</React.Fragment>
+              )
+            )}
+          </span>
+        </p>
       </div>
       <FieldError id={errorId} errorKey={firstError} />
     </li>
@@ -431,6 +509,7 @@ export const CustomRecipeEditorModal: React.FC<CustomRecipeEditorModalProps> = (
                 index={index}
                 count={form.phases.length}
                 methodId={method.id}
+                preview={editorPreviewParts(form, index)}
                 errors={errors?.phaseFields[index]}
                 onChange={updatePhase}
                 onMove={movePhase}

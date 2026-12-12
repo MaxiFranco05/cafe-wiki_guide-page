@@ -4,8 +4,16 @@ import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { v60Method, espressoMethod } from '../../../data/methods';
 import { calculateScaledRecipe, calculateEspressoStyles } from '../../../domain/brewing';
+import { inputCapsFor, suggestedRange } from '../../../domain/thresholds';
+import { getBrewerSizes } from '../../../data/methods/brewer-sizes';
 import { BrewControls } from '../components/BrewControls';
 import { EspressoYieldCards } from '../components/EspressoYieldCards';
+
+/** C-20: the default V60 size reproduces the method thresholds, so its range and caps apply here. */
+const V60_RATIO = calculateScaledRecipe(v60Method, 'normal', { coffeeGrams: 15 }).ratio;
+const V60_RANGE = suggestedRange(v60Method.thresholds, V60_RATIO, false);
+const V60_CAPS = inputCapsFor(getBrewerSizes('v60'), V60_RATIO, false);
+const ESPRESSO_DOSE_CAP = inputCapsFor(getBrewerSizes('espresso'), 2, true).coffee;
 
 describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
   describe('BrewControls (Filter / Immersion bidirectional mode)', () => {
@@ -23,6 +31,8 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           onProfileChange={vi.fn()}
           onCoffeeChange={vi.fn()}
           onWaterChange={vi.fn()}
+          range={V60_RANGE}
+          caps={V60_CAPS}
         />
       );
 
@@ -39,13 +49,13 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
 
       expect(coffeeInput).toHaveAttribute('type', 'number');
       expect(coffeeInput).toHaveAttribute('min', '1');
-      expect(coffeeInput).toHaveAttribute('max', '2000');
+      expect(coffeeInput).toHaveAttribute('max', String(V60_CAPS.coffee));
       expect(coffeeInput).toHaveAttribute('step', '0.1');
       expect(coffeeInput).toHaveValue(15);
 
       expect(waterInput).toHaveAttribute('type', 'number');
       expect(waterInput).toHaveAttribute('min', '1');
-      expect(waterInput).toHaveAttribute('max', '2000');
+      expect(waterInput).toHaveAttribute('max', String(V60_CAPS.water));
       expect(waterInput).toHaveAttribute('step', '0.1');
       expect(waterInput).toHaveValue(250);
 
@@ -71,6 +81,8 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           onProfileChange={onProfileChange}
           onCoffeeChange={onCoffeeChange}
           onWaterChange={onWaterChange}
+          range={V60_RANGE}
+          caps={V60_CAPS}
         />
       );
 
@@ -100,6 +112,8 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           onProfileChange={vi.fn()}
           onCoffeeChange={vi.fn()}
           onWaterChange={vi.fn()}
+          range={V60_RANGE}
+          caps={V60_CAPS}
         />
       );
 
@@ -124,13 +138,14 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           isDoseValid={true}
           onDoseChange={vi.fn()}
           onStyleSelect={vi.fn()}
+          doseCap={ESPRESSO_DOSE_CAP}
         />
       );
 
       const doseInput = screen.getByLabelText(/dosis en portafiltro \(g\)/i);
       expect(doseInput).toHaveAttribute('type', 'number');
       expect(doseInput).toHaveAttribute('min', '1');
-      expect(doseInput).toHaveAttribute('max', '2000');
+      expect(doseInput).toHaveAttribute('max', '32');
       expect(doseInput).toHaveAttribute('step', '0.1');
       expect(doseInput).toHaveValue(18);
       expect(screen.queryByLabelText(/agua total/i)).toBeNull();
@@ -171,6 +186,7 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           isDoseValid={true}
           onDoseChange={onDoseChange}
           onStyleSelect={onStyleSelect}
+          doseCap={ESPRESSO_DOSE_CAP}
         />
       );
 
@@ -198,6 +214,7 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           isDoseValid={false}
           onDoseChange={vi.fn()}
           onStyleSelect={vi.fn()}
+          doseCap={ESPRESSO_DOSE_CAP}
         />
       );
 
@@ -225,6 +242,8 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
           onProfileChange={vi.fn()}
           onCoffeeChange={onCoffeeChange}
           onWaterChange={onWaterChange}
+          range={V60_RANGE}
+          caps={V60_CAPS}
           {...overrides}
         />
       );
@@ -282,9 +301,11 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
       expect(screen.getByRole('button', { name: 'Restar 10 ml de agua' })).toBeDisabled();
     });
 
-    it('shows the cup yield for three sizes beside the water title and the temperature in the footer', () => {
+    it('shows the cup yield for three sizes below the wells and the temperature in the footer', () => {
       renderControls();
-      const yieldGroup = screen.getByLabelText('Rinde aproximadamente 1½ tazas chicas, 1 taza mediana, ½ taza grande');
+      const yieldGroup = screen.getByLabelText(
+        'Rinde aproximadamente 1½ tazas chicas de 150 ml, 1 taza mediana de 240 ml, ½ taza grande de 350 ml'
+      );
       expect(yieldGroup).toBeInTheDocument();
       expect(screen.getByText('93 °C')).toBeInTheDocument();
     });
@@ -294,8 +315,30 @@ describe('BrewControls & EspressoYieldCards (Strict TDD)', () => {
       // V60 normal is 1:16.67 -> 30 g / 500 ml; (500 - 60) / 150, 240, 350 = 2.9, 1.8, 1.3
       renderControls({ recipe, coffeeInput: '30', waterInput: '500' });
       expect(
-        screen.getByLabelText('Rinde aproximadamente 3 tazas chicas, 2 tazas medianas, 1½ tazas grandes')
+        screen.getByLabelText(
+          'Rinde aproximadamente 3 tazas chicas de 150 ml, 2 tazas medianas de 240 ml, 1½ tazas grandes de 350 ml'
+        )
       ).toBeInTheDocument();
+    });
+
+    it('stops the plus buttons at the brewer cap (C-20 D-05)', () => {
+      const props = renderControls({ coffeeInput: String(V60_CAPS.coffee), waterInput: String(V60_CAPS.water) });
+      const coffeePlus = screen.getByRole('button', { name: 'Sumar 1 g de café' });
+      expect(coffeePlus).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Sumar 10 ml de agua' })).toBeDisabled();
+      fireEvent.pointerDown(coffeePlus);
+      expect(props.onCoffeeChange).not.toHaveBeenCalled();
+    });
+
+    it('shows the suggested range of the active size, or a dash when the ratio does not fit (C-20 D-03)', () => {
+      renderControls({ range: { fits: true, coffee: [11, 14], water: [200, 270] } });
+      expect(screen.getByText('Rango sugerido: 11–14 g')).toBeInTheDocument();
+      expect(screen.getByText('Rango sugerido: 200–270 ml')).toBeInTheDocument();
+    });
+
+    it('shows a dash in both wells when the ratio does not fit', () => {
+      renderControls({ range: { fits: false, reason: 'water_min', params: { min: 120, coffee: 24, max: 20 } } });
+      expect(screen.getAllByText('Rango sugerido: —')).toHaveLength(2);
     });
   });
 });

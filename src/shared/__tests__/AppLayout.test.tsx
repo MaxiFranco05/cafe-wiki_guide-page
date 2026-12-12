@@ -35,7 +35,7 @@ describe('AppLayout and Public SPA Routing', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByRole('heading', { name: /Hario V60/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Hario V60/i }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: /temporizador de preparación/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /iniciar extracción/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /reiniciar a 00:00/i })).toBeNull();

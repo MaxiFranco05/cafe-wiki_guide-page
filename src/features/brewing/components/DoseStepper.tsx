@@ -3,7 +3,6 @@ import React, { useEffect, useRef } from 'react';
 export const STEPPER_HOLD_DELAY_MS = 400;
 export const STEPPER_REPEAT_MS = 90;
 const MIN_VALUE = 1;
-const MAX_VALUE = 2000;
 
 export interface StepperButtonProps {
   readonly direction: -1 | 1;
@@ -78,6 +77,8 @@ export interface DoseStepperProps {
   readonly value: number;
   /** Grams for coffee (1) or ml for water (10). */
   readonly step: number;
+  /** Input cap of the active brewer and ratio (C-20 D-05); + is disabled at it. */
+  readonly max: number;
   readonly minusLabel: string;
   readonly plusLabel: string;
   readonly disabled: boolean;
@@ -85,9 +86,9 @@ export interface DoseStepperProps {
   readonly children: React.ReactNode;
 }
 
-function nextValue(current: number, step: number, direction: -1 | 1): number {
+function nextValue(current: number, step: number, direction: -1 | 1, max: number): number {
   const snapped = Math.round(current / step) * step;
-  return Math.min(MAX_VALUE, Math.max(MIN_VALUE, snapped + direction * step));
+  return Math.min(max, Math.max(MIN_VALUE, snapped + direction * step));
 }
 
 /**
@@ -97,6 +98,7 @@ function nextValue(current: number, step: number, direction: -1 | 1): number {
 export const DoseStepper: React.FC<DoseStepperProps> = ({
   value,
   step,
+  max,
   minusLabel,
   plusLabel,
   disabled,
@@ -109,7 +111,7 @@ export const DoseStepper: React.FC<DoseStepperProps> = ({
   }, [value]);
 
   const handleStep = (direction: -1 | 1) => {
-    const next = nextValue(valueRef.current, step, direction);
+    const next = nextValue(valueRef.current, step, direction, max);
     if (next === valueRef.current) return;
     valueRef.current = next;
     onChange(String(next));
@@ -119,7 +121,7 @@ export const DoseStepper: React.FC<DoseStepperProps> = ({
     <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2">
       <StepperButton direction={-1} label={minusLabel} disabled={disabled || value <= MIN_VALUE} onStep={handleStep} />
       {children}
-      <StepperButton direction={1} label={plusLabel} disabled={disabled || value >= MAX_VALUE} onStep={handleStep} />
+      <StepperButton direction={1} label={plusLabel} disabled={disabled || value >= max} onStep={handleStep} />
     </div>
   );
 };

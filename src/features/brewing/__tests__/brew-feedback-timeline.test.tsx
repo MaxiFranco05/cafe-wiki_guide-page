@@ -3,7 +3,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { v60Method, espressoMethod, frenchPressMethod } from '../../../data/methods';
 import { calculateScaledRecipe } from '../../../domain/brewing';
-import { evaluateRangeThresholds, resolveGrindTip } from '../../../domain/thresholds';
+import {
+  evaluateRangeThresholds,
+  resolveGrindTip,
+  resolveSizeThresholds,
+  suggestedRange,
+} from '../../../domain/thresholds';
+import { resolveBrewerSize } from '../../../data/methods/brewer-sizes';
 import { RangeWarningBanner } from '../components/RangeWarningBanner';
 import { GrindRecommendationBadge } from '../components/GrindRecommendationBadge';
 import { PhaseTimelinePreview } from '../components/PhaseTimelinePreview';
@@ -25,12 +31,43 @@ describe('Brew Feedback & Phase Timeline Components (Strict TDD)', () => {
       const { rerender } = render(<RangeWarningBanner evaluation={belowEval} />);
 
       const banner = screen.getByRole('status');
-      expect(banner).toHaveTextContent(/dosis por debajo de 10 g/i);
+      expect(banner).toHaveTextContent(/mínimo 10 g: la cama queda fina y canaliza/i);
       expect(banner.querySelector('svg')).not.toBeNull();
 
       const aboveEval = evaluateRangeThresholds(v60Method.thresholds, 42, 700);
       rerender(<RangeWarningBanner evaluation={aboveEval} />);
-      expect(screen.getByRole('status')).toHaveTextContent(/dosis superior a 36 g/i);
+      expect(screen.getByRole('status')).toHaveTextContent(/máximo 36 g: no entra en el cono/i);
+    });
+
+    it('titles the physical warning explicitly and keeps the text short (C-20 D-04)', () => {
+      const press350 = resolveSizeThresholds(frenchPressMethod.thresholds, resolveBrewerSize('french-press', '350'));
+      render(<RangeWarningBanner evaluation={evaluateRangeThresholds(press350, 20, 333)} />);
+      const banner = screen.getByRole('status', { name: 'Advertencia de rango físico' });
+      expect(banner).toHaveTextContent('Ocupa ~355 ml y entran 350. Bajá la dosis o elegí un tamaño mayor.');
+      expect(banner).toHaveAttribute('data-tone', 'warning');
+    });
+
+    it('shows the neutral near-limit notice when the brew is in range but almost full', () => {
+      const press350 = resolveSizeThresholds(frenchPressMethod.thresholds, resolveBrewerSize('french-press', '350'));
+      render(<RangeWarningBanner evaluation={evaluateRangeThresholds(press350, 18, 300)} />);
+      const banner = screen.getByRole('status', { name: 'Cerca del límite' });
+      expect(banner).toHaveTextContent('Ocupa ~320 ml de 350. Dejá lugar para revolver.');
+      expect(banner).toHaveAttribute('data-tone', 'notice');
+    });
+
+    it('shows only "No entra" when the ratio cannot fit, even if the dose also warns', () => {
+      const v60Small = resolveSizeThresholds(v60Method.thresholds, resolveBrewerSize('v60', '01'));
+      render(
+        <RangeWarningBanner
+          evaluation={evaluateRangeThresholds(v60Small, 24, 120)}
+          range={suggestedRange(v60Small, 5, false)}
+          ratio={5}
+        />
+      );
+      expect(screen.getAllByRole('status')).toHaveLength(1);
+      expect(screen.getByRole('status', { name: 'No entra' })).toHaveTextContent(
+        'Con 1:5, llegar a 120 ml pide 24 g y el máximo es 20 g. Elegí otro tamaño u otra receta.'
+      );
     });
   });
 

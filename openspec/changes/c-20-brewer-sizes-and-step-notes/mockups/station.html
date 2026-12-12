@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-20 Tamaño de cafetera — Mockup</title>
+  <!-- Approved design system (Rev 8). Mockup layer uses tokens only: no loose hex. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ---------- Simplified shell (unchanged in C-20) ---------- */
+    .nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 16px;
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-dark-card); border: 1px solid var(--border-strong); color: var(--accent-gold); }
+    .nav-links { display: none; gap: 6px; margin-left: auto; }
+    .nav-links span { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+    .nav-links span.on { background: var(--accent-primary); color: var(--text-on-accent); border-color: transparent; }
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; height: 64px; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); }
+    .tabbar span { display: grid; place-items: center; align-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+    .tabbar span.on { color: var(--accent-gold); }
+    .tabbar i { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid currentColor; }
+
+    main { max-width: 1140px; margin: 0 auto; padding: 16px 16px 96px; display: grid; gap: 18px; }
+    .back { font-size: 14px; font-weight: 600; color: var(--accent-gold); }
+    .head { display: flex; gap: 12px; align-items: flex-start; }
+    .head-icon { width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--bg-dark-card); border: 1px solid var(--border-strong); color: var(--svg-vessel-stroke); }
+    .head h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .head p { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+    .top { display: grid; gap: 14px; }
+    .recipe-pill { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 8px; border-radius: var(--radius-pill);
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); font-weight: 700; font-size: 14px; }
+    .recipe-pill i { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-primary-soft); display: grid; place-items: center; color: var(--accent-gold); font-style: normal; }
+    .recipe-pill small { font: 500 12px var(--font-mono); color: var(--text-secondary); }
+
+    .layout { display: grid; gap: 18px; }
+    .panel { position: relative; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 18px; display: grid; gap: 16px; align-content: start; }
+    .cap { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gold { color: var(--accent-gold); }
+    .ghost { border: 1.5px dashed var(--border-subtle); background: transparent; color: var(--text-muted); font-size: 13px; place-items: center; min-height: 380px; text-align: center; }
+
+    /* ---------- NEW: brewer size selector (D-07) ---------- */
+    .size { position: relative; }
+    .size-trigger { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; cursor: pointer; text-align: left;
+      border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border-recessed);
+      transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+    .size-trigger:hover:not(:disabled) { border-color: var(--border-strong); }
+    .size-trigger[aria-expanded="true"] { border-color: var(--border-focus); }
+    .size-trigger:disabled { cursor: not-allowed; opacity: .55; }
+    .size-icon { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--accent-gold-soft); color: var(--accent-gold); }
+    .size-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+    .size-text small { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .size-text b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .size-text b span { font-weight: 500; color: var(--text-secondary); }
+    .size-cap { font: 600 10.5px var(--font-mono); letter-spacing: 0; text-transform: none; color: var(--accent-gold); white-space: nowrap; }
+    .chev { flex: none; color: var(--text-muted); transition: transform var(--duration-normal) var(--ease-out); }
+    .size-trigger[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .size-lock { font-size: 11px; color: var(--text-muted); margin: 6px 2px 0; }
+
+    .size-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+      background: var(--bg-tooltip); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow-card);
+      transform-origin: top center; animation: pop var(--duration-normal) var(--ease-out); }
+    @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+    .size-list li { min-height: 54px; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+    .size-list li:hover, .size-list li.active { background: var(--accent-primary-soft); }
+    .size-list li[aria-selected="true"] .tick { color: var(--accent-gold); }
+    .tick { color: transparent; }
+    .opt b { display: block; font-size: 14px; }
+    .opt small { font: 500 11.5px var(--font-mono); color: var(--text-muted); }
+    .opt-cap { font: 600 12px var(--font-mono); color: var(--text-secondary); text-align: right; }
+    .opt-tag { display: block; font: 600 10px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-gold); margin-top: 2px; }
+
+    /* ---------- C-20 B: split recipe | size pill ---------- */
+    .pickers { position: relative; display: flex; flex-wrap: wrap; min-width: 0; }
+    .split { flex: 1; display: flex; min-height: 48px; min-width: 0; border-radius: var(--radius-pill); background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .split > button { background: transparent; border: 0; display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: background-color var(--duration-fast) var(--ease-out); }
+    .split > button:hover:not(:disabled) { background: var(--accent-gold-soft); }
+    .split > button:disabled { cursor: not-allowed; opacity: .55; }
+    .split .a { flex: 1; padding: 0 10px 0 8px; border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+    .split .a i { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-primary-soft); display: grid; place-items: center; color: var(--accent-gold); font-style: normal; flex: none; }
+    .split .a .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .split .a small { font: 500 12px var(--font-mono); color: var(--text-secondary); white-space: nowrap; }
+    .split .b { flex: none; gap: 8px; padding: 0 12px 0 10px; border-left: 1px solid var(--border-subtle); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+    .split .b[aria-expanded="true"] { background: var(--accent-primary-soft); }
+    .split .chev { color: var(--text-muted); flex: none; }
+    .b-ml { font: 600 12px var(--font-mono); color: var(--text-secondary); white-space: nowrap; }
+    .tier { min-width: 26px; height: 22px; padding: 0 5px; border-radius: 7px; display: inline-grid; place-items: center; font: 700 11px var(--font-mono);
+      color: var(--accent-gold); border: 1px solid var(--border-strong); flex: none; }
+    .tier.on { background: var(--accent-gold); color: var(--bg-canvas); border-color: transparent; }
+    .pop { position: absolute; z-index: 25; top: calc(100% + 6px); right: 0; width: min(330px, calc(100vw - 32px)); margin: 0; padding: 6px; list-style: none;
+      background: var(--bg-tooltip); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow-card); animation: pop var(--duration-normal) var(--ease-out); }
+    .pop .ttl, .pop .foot { display: block; padding: 6px 10px 4px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .pop .foot { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; padding: 8px 10px 4px; border-top: 1px solid var(--border-subtle); margin-top: 4px; }
+    .pop [role=option] { min-height: 52px; display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; cursor: pointer; }
+    .pop [role=option]:hover { background: var(--accent-gold-soft); }
+    .pop [role=option][aria-selected="true"] { background: var(--accent-primary-soft); }
+    .pop b { display: block; font-size: 14px; } .pop .det { font-weight: 500; color: var(--text-secondary); }
+    .pop small { font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .pop .pcap { font: 600 12px var(--font-mono); color: var(--text-secondary); text-align: right; }
+    .pop .def { display: block; font: 700 9.5px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-gold); }
+    .size-lock { flex: 1 0 100%; text-align: right; margin: 6px 4px 0; font-size: 11px; color: var(--text-muted); }
+    /* C-20 cups: one compact row under the wells, no card (D-09) */
+    .cup-line { margin: -2px 2px 0; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+    .cup-line .lead { font-size: 11px; color: var(--text-muted); }
+    .cup-line .c { display: inline-flex; align-items: center; gap: 5px; }
+    .cup-line .c svg { color: var(--text-secondary); flex: none; }
+    .cup-line b { font: 600 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+    .cup-line .st { display: grid; font-size: 10.5px; line-height: 1.1; color: var(--text-secondary); }
+    .cup-line .st small { font: 500 9.5px/1.15 var(--font-mono); color: var(--text-muted); }
+    @media (max-width: 400px) { .cup-line { gap: 10px; } .cup-line .lead { display: none; } }
+
+    /* ---------- Controls (existing look) ---------- */
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 13px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+    .seg button { min-height: 46px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); display: grid; place-items: center; align-content: center; cursor: pointer; }
+    .seg button b { font-size: 12px; } .seg button small { font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .seg button[aria-pressed="true"] { background: var(--bg-surface); border-color: var(--accent-gold); color: var(--text-primary); }
+    .seg button[aria-pressed="true"] small { color: var(--accent-gold); }
+    .seg button:disabled { cursor: not-allowed; }
+    .wells { display: grid; gap: 12px; }
+    .well { border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border-recessed); padding: 12px; display: grid; gap: 8px; }
+    .well.warn { border-color: var(--status-warning-border); }
+    .well-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+    .stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
+    .step { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-strong); background: transparent; font-size: 20px; color: var(--text-primary); cursor: pointer; }
+    .step:disabled { opacity: .35; cursor: not-allowed; }
+    .box { min-height: 48px; display: flex; align-items: baseline; gap: 6px; padding: 8px 12px; border-radius: 11px; background: var(--bg-canvas); border: 1px solid var(--border-strong); }
+    .box b { font: 700 26px/1 var(--font-mono); flex: 1; }
+    .box span { font: 500 14px var(--font-mono); color: var(--text-muted); }
+    .water b { color: var(--svg-water-stream); }
+    .well-foot { display: flex; justify-content: space-between; gap: 8px; font: 500 11px var(--font-mono); color: var(--text-muted); }
+    .range.changed { color: var(--text-secondary); }
+    .range.nofit { color: var(--status-warning); }
+    .note-cap { font: 500 11px var(--font-mono); color: var(--accent-gold); }
+    .nofit-note { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: var(--text-secondary); padding: 10px 12px; border-radius: 12px; background: var(--bg-elevated); border: 1px dashed var(--status-warning-border); }
+    .nofit-note b { color: var(--text-primary); }
+    .warnbox { display: flex; gap: 12px; align-items: flex-start; border-radius: 13px; border: 1px solid var(--status-warning-border); background: var(--status-warning-bg); padding: 12px 14px; font-size: 12px; }
+    .warnbox .t { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--status-warning); margin-bottom: 2px; }
+    .warnbox p { margin: 0; line-height: 1.4; }
+    .warnbox em { font-style: normal; font-weight: 700; color: var(--accent-gold); }
+    .tag-new { display: inline-block; font: 700 9.5px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-on-accent); background: var(--accent-primary); border-radius: var(--radius-pill); padding: 2px 7px; margin-left: 6px; vertical-align: 2px; }
+
+    /* ---------- Mockup options ---------- */
+    .opts { position: fixed; right: 12px; bottom: 76px; z-index: 40; max-width: 290px; background: var(--bg-tooltip); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px; font-size: 12px; box-shadow: var(--shadow-card); }
+    .opts summary { cursor: pointer; font-weight: 700; }
+    .opts a { display: block; color: var(--text-secondary); padding: 4px 0; text-decoration: none; }
+    .opts a:hover { color: var(--accent-gold); }
+    body.capture .opts { display: none; }
+
+    .nearbox { display: flex; gap: 10px; align-items: flex-start; border-radius: 13px; border: 1px solid var(--border-strong); background: var(--accent-gold-soft); padding: 10px 12px; font-size: 12px; color: var(--accent-gold); }
+    .nearbox .t { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+    .nearbox p { margin: 0; line-height: 1.4; color: var(--text-primary); }
+    .warnbox b { font-weight: 700; }
+    @media (min-width: 640px) { .wells { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) {
+      main { padding: 28px 32px 48px; }
+      .nav { padding: 0 max(32px, calc((100vw - 1140px) / 2)); }
+      .nav-links { display: flex; }
+      .tabbar { display: none; }
+      .top { grid-template-columns: 1fr auto; align-items: end; }
+      .split { flex: 0 1 auto; }
+      .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); align-items: start; }
+      .opts { bottom: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .size-list, .pop { animation: none; } .chev { transition: none; } }
+    @media (max-width: 1023px) { .split .a small { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6 9v5h-4v-5z"/></svg></span>
+      <span data-brand-name>Atelier Brew</span></div>
+    <nav class="nav-links" aria-label="Secciones"><span>Métodos</span><span class="on">Estación de Preparación</span><span>Wiki &amp; Orígenes</span><span>Rueda SCA</span></nav>
+  </header>
+
+  <main>
+    <span class="back">← Volver al catálogo</span>
+    <div class="top">
+      <div class="head">
+        <span class="head-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16l-6 9v5h-4v-5z"/></svg></span>
+        <div><h1 id="method-name">Hario V60</h1><p>Ajustá intensidad o dosis; cada pulso se recalcula con exactitud de balanza.</p></div>
+      </div>
+      <!-- C-20 variant B: one pill, two zones (recipe | brewer size) -->
+      <div class="pickers" id="pickers"></div>
+    </div>
+
+    <div class="layout">
+      <section class="panel" aria-label="Calculadora">
+        <div>
+          <div class="row" style="margin-bottom:8px"><span class="cap">Perfil de intensidad</span><span class="mono gold" style="font-size:12px;font-weight:600" id="ratio-badge"></span></div>
+          <div class="seg" role="group" aria-label="Perfil de intensidad" id="seg"></div>
+        </div>
+
+        <div class="wells" id="wells"></div>
+        <p class="cup-line" id="cup-line"></p>
+        <div id="nofit"></div>
+        <div id="warn"></div>
+      </section>
+
+      <section class="panel ghost" aria-label="Temporizador">Temporizador, escena y fases<br/>sin cambios en C-20</section>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación"><span><i></i>Métodos</span><span class="on"><i></i>Preparar</span><span><i></i>Wiki</span><span><i></i>Rueda SCA</span></nav>
+
+  <details class="opts" open>
+    <summary>Opciones del mockup</summary>
+    <a href="?">1 · V60 02 (predeterminado), selector cerrado</a>
+    <a href="?open=1">2 · Selector abierto (V60)</a>
+    <a href="?method=french&size=500&open=1">3 · Selector abierto (prensa)</a>
+    <a href="?method=aeropress">4 · AeroPress Hoffmann: rango según receta</a>
+    <a href="?method=french&size=350&recipe=concentrate&dose=30">5 · Prensa 350 con 1:5: entra</a>
+    <a href="?method=french&size=350&dose=18">6 · Cerca del límite (prensa 350, 18 g)</a>
+    <a href="?method=french&size=350&dose=20">7 · Supera la capacidad (prensa 350, 20 g)</a>
+    <a href="?size=01&dose=21">8 · Aviso de café en V60 01</a>
+    <a href="?size=01&recipe=concentrate">9 · "No entra": 1:5 en V60 01</a>
+    <a href="?method=aeropress&dose=99">10 · Tope de entrada (+ deshabilitado)</a>
+    <a href="?state=running">11 · Temporizador en marcha: selector bloqueado</a>
+    <a href="#" id="toggle-capture">Ocultar este panel</a>
+  </details>
+
+<script>
+  // Capacity model (design.md D-01/D-02, revision 2026-12-11). Same model and numbers as the verification script.
+  const BED_ML_PER_G = 1.1;   // ml that 1 g of freshly wet coffee occupies (particle density 0.91 g/cm³, D-02)
+  const NEAR_RATIO = 0.9;     // near-limit notice from 90 % of a maximum (D-04)
+  // kind 'separate' (cones): independent coffee and water ranges. kind 'volume' (immersion): minimums + total capacity.
+  const SIZES = {
+    v60: { name: 'Hario V60', low: 'la cama queda fina y canaliza', high: 'no entra en el cono', sizes: [
+      { id: '01', t: 'S', kind: 'separate', label: '01', detail: '1–2 tazas', c: [8, 20], w: [120, 320] },
+      { id: '02', t: 'M', kind: 'separate', label: '02', detail: '1–4 tazas', c: [10, 36], w: [150, 600], def: true },
+      { id: '03', t: 'L', kind: 'separate', label: '03', detail: '1–6 tazas', c: [15, 60], w: [250, 1000] } ] },
+    aeropress: { name: 'AeroPress', low: 'la taza sale aguada', sizes: [
+      { id: 'go', t: 'S', kind: 'volume', label: 'Go', detail: '', cMin: 10, wMin: 80, cap: 237 },
+      { id: 'original', t: 'M', kind: 'volume', label: 'Original', detail: '', cMin: 11, wMin: 80, cap: 296, def: true },
+      { id: 'xl', t: 'L', kind: 'volume', label: 'XL', detail: '', cMin: 20, wMin: 150, cap: 591 } ] },
+    french: { name: 'Prensa francesa', low: 'la taza sale aguada', sizes: [
+      { id: '350', t: 'S', kind: 'volume', label: '3 tazas', detail: '', cMin: 10, wMin: 150, cap: 350 },
+      { id: '500', t: 'M', kind: 'volume', label: '4 tazas', detail: '', cMin: 12, wMin: 180, cap: 500 },
+      { id: '1000', t: 'L', kind: 'volume', label: '8 tazas', detail: '', cMin: 12, wMin: 180, cap: 1000, def: true },
+      { id: '1500', t: 'XL', kind: 'volume', label: '12 tazas', detail: '', cMin: 30, wMin: 500, cap: 1500 } ] },
+  };
+  const RECIPES = {
+    v60: { name: 'V60 Estándar (3 Vertidos)', dose: 15, temp: 93, ratios: [17, 16, 14.5] },
+    aeropress: { name: 'Hoffmann Ultimate', dose: 11, temp: 99, ratios: [19, 18.18, 16] },
+    french: { name: 'Prensa Clásica', dose: 30, temp: 94, ratios: [17.5, 16.67, 15] },
+    concentrate: { name: 'Concentrado para frío (propia)', dose: 24, temp: 94, ratios: [6, 5, 4.5] },
+  };
+  const q = new URLSearchParams(location.search);
+  const methodId = q.get('method') || 'v60';
+  const M = SIZES[methodId];
+  const R = RECIPES[q.get('recipe') || methodId];
+  const running = q.get('state') === 'running';
+  let size = M.sizes.find(s => s.id === q.get('size')) || M.sizes.find(s => s.def);
+  let open = q.get('open') === '1' && !running;
+  let tier = 1;
+  let coffee = Number(q.get('dose')) || R.dose;
+  if (q.get('capture') === '1') document.body.classList.add('capture');
+  document.getElementById('toggle-capture').onclick = e => { e.preventDefault(); document.body.classList.add('capture'); };
+
+  const fmt = n => String(Math.round(n * 10) / 10).replace('.', ',');
+  const sizeName = s => s.label + (s.detail ? ' · ' + s.detail : '') + ', ' + mlText(topMl(s));
+  const topMl = s => s.kind === 'volume' ? s.cap : s.w[1];
+  const mlText = ml => ml >= 1000 ? fmt(ml / 1000) + ' L' : ml + ' ml';
+
+  // D-05: input caps from the largest size + 25 %, consistent with the active ratio.
+  function caps(r) {
+    const L = M.sizes[M.sizes.length - 1];
+    if (L.kind === 'volume') { const V = L.cap * 1.25; return { coffee: Math.floor(V / (BED_ML_PER_G + r)), water: Math.floor(V / (1 + BED_ML_PER_G / r)) }; }
+    const cc = Math.ceil(L.c[1] * 1.25), cw = Math.ceil(L.w[1] * 1.25 / 10) * 10;
+    return { coffee: Math.min(cc, Math.floor(cw / r)), water: Math.min(cw, Math.floor(cc * r)) };
+  }
+
+  // D-02: evaluation. Order: below minimum, above maximum, near maximum, ok.
+  function evaluate(s, c, w) {
+    if (s.kind === 'volume') {
+      const occ = c * BED_ML_PER_G + w;
+      if (c < s.cMin) return { status: 'below_min', why: 'coffee', min: s.cMin, occ };
+      if (w < s.wMin) return { status: 'below_min', why: 'water', min: s.wMin, occ };
+      if (occ > s.cap) return { status: 'above_max', why: 'volume', occ };
+      if (occ >= NEAR_RATIO * s.cap) return { status: 'near_max', why: 'volume', occ };
+      return { status: 'ok', occ };
+    }
+    if (c < s.c[0]) return { status: 'below_min', why: 'coffee', min: s.c[0] };
+    if (w < s.w[0]) return { status: 'below_min', why: 'water', min: s.w[0] };
+    if (c > s.c[1]) return { status: 'above_max', why: 'coffee', max: s.c[1] };
+    if (w > s.w[1]) return { status: 'above_max', why: 'water', max: s.w[1] };
+    const fc = c / s.c[1], fw = w / s.w[1];
+    if (Math.max(fc, fw) >= NEAR_RATIO) return fc >= fw ? { status: 'near_max', why: 'coffee', max: s.c[1] } : { status: 'near_max', why: 'water', max: s.w[1] };
+    return { status: 'ok' };
+  }
+
+  // D-03: reachable range at the active ratio, rounded inward.
+  function suggested(s, r) {
+    const lo = s.kind === 'volume' ? Math.max(s.cMin, s.wMin / r) : Math.max(s.c[0], s.w[0] / r);
+    const hi = s.kind === 'volume' ? s.cap / (BED_ML_PER_G + r) : Math.min(s.c[1], s.w[1] / r);
+    const c = [Math.ceil(lo), Math.floor(hi)];
+    if (c[0] > c[1]) return { fits: false, lo, hi };
+    return { fits: true, c, w: [Math.ceil(lo * r), Math.floor(hi * r)] };
+  }
+
+  const ICON_WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--status-warning);flex:none;margin-top:1px" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>';
+  const ICON_INFO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:1px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+
+  function render() {
+    const r = R.ratios[tier];
+    const cap = caps(r);
+    coffee = Math.min(coffee, cap.coffee);
+    const water = coffee * r;
+    document.getElementById('method-name').textContent = M.name;
+    document.getElementById('ratio-badge').textContent = 'Ratio 1:' + fmt(r);
+
+    // Size selector, variant B: right zone of the recipe pill
+    const chev = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const brewerShort = M.name === 'Hario V60' ? 'V60' : M.name === 'Prensa francesa' ? 'prensa' : M.name;
+    const sub = s => s.kind === 'volume' ? `desde ${s.cMin} g de café` : `${s.c[0]}–${s.c[1]} g de café`;
+    const box = document.getElementById('pickers');
+    box.innerHTML = `<div class="split">
+        <button class="a" type="button" aria-haspopup="dialog" ${running ? 'disabled' : ''}><i aria-hidden="true">≡</i><span class="txt">${R.name}</span><small>1:${fmt(r)} · ${R.temp} °C</small>${chev}</button>
+        <button class="b" id="size-btn" type="button" aria-haspopup="listbox" aria-expanded="${open}" aria-controls="size-list" aria-label="Tamaño de la cafetera: ${sizeName(size)}" ${running ? 'disabled' : ''}>
+          <span class="tier on">${size.t}</span><span class="b-ml">${mlText(topMl(size))}</span>${chev}</button></div>
+      ${open ? `<ul class="pop" id="size-list" role="listbox" aria-label="Tamaño de ${M.name}"><li class="ttl" role="presentation">Tamaño de tu ${brewerShort}</li>
+        ${M.sizes.map(s => `<li role="option" data-id="${s.id}" aria-selected="${s.id === size.id}"><span class="tier ${s.id === size.id ? 'on' : ''}">${s.t}</span>
+          <span><b>${s.label}${s.detail ? ' <span class="det">· ' + s.detail + '</span>' : ''}</b><small>${sub(s)}</small></span>
+          <span class="pcap">hasta ${mlText(topMl(s))}${s.def ? '<span class="def">Más común</span>' : ''}</span></li>`).join('')}
+        <li class="foot" role="presentation">Queda guardado para la próxima vez.</li></ul>` : ''}
+      ${running ? '<p class="size-lock">Detené el temporizador para cambiar el tamaño.</p>' : ''}`;
+    if (!running) document.getElementById('size-btn').onclick = () => { open = !open; render(); };
+    box.querySelectorAll('[role=option]').forEach(li => li.onclick = () => { size = M.sizes.find(s => s.id === li.dataset.id); open = false; render(); });
+
+    // Intensity
+    const names = ['Liviano', 'Normal', 'Fuerte'];
+    const seg = document.getElementById('seg');
+    seg.innerHTML = R.ratios.map((x, i) => `<button type="button" aria-pressed="${i === tier}" data-i="${i}" ${running ? 'disabled' : ''}><b>${names[i]}</b><small>1:${fmt(x)}</small></button>`).join('');
+    seg.querySelectorAll('button').forEach(b => b.onclick = () => { tier = Number(b.dataset.i); render(); });
+
+    // Wells
+    const rg = suggested(size, r);
+    const ev = evaluate(size, coffee, water);
+    const isWarn = ev.status === 'below_min' || ev.status === 'above_max';
+    const cWarn = isWarn && (ev.why === 'coffee' || ev.why === 'volume');
+    const wWarn = isWarn && (ev.why === 'water' || ev.why === 'volume');
+    const rangeC = `<span class="range changed">Rango sugerido: ${rg.fits ? rg.c[0] + '–' + rg.c[1] + ' g' : '—'}</span>`;
+    const rangeW = `<span class="range changed">Rango sugerido: ${rg.fits ? rg.w[0] + '–' + rg.w[1] + ' ml' : '—'}</span>`;
+    // Cups: water minus ~2 ml/g retained by the grounds, in halves (same as CupYield).
+    const brewed = Math.max(0, water - coffee * 2);
+    const half = ml => { const v = Math.round(brewed / ml * 2) / 2; return v === 0 ? '<½' : v === 0.5 ? '½' : (v % 1 ? Math.floor(v) + '½' : String(v)); };
+    document.getElementById('wells').innerHTML = `
+      <div class="well ${cWarn ? 'warn' : ''}">
+        <div class="well-head"><span>Café seco (g)</span><span class="note-cap">~${fmt(coffee / 7.5)} cdas</span></div>
+        <div class="stepper"><button class="step" type="button" aria-label="Menos café" data-d="-1" ${running ? 'disabled' : ''}>−</button>
+          <div class="box"><b>${fmt(coffee)}</b><span>g</span></div>
+          <button class="step" type="button" aria-label="Más café" data-d="1" ${running || coffee >= cap.coffee ? 'disabled' : ''}>+</button></div>
+        <div class="well-foot">${rangeC}<span>${coffee >= cap.coffee ? 'tope ' + cap.coffee + ' g' : '±1 g'}</span></div>
+      </div>
+      <div class="well water ${wWarn ? 'warn' : ''}">
+        <div class="well-head"><span>Agua total (ml)</span></div>
+        <div class="stepper"><button class="step" type="button" aria-label="Menos agua" ${running ? 'disabled' : ''}>−</button>
+          <div class="box"><b>${Math.round(water)}</b><span>ml</span></div>
+          <button class="step" type="button" aria-label="Más agua" ${running || water + 10 > cap.water ? 'disabled' : ''}>+</button></div>
+        <div class="well-foot">${rangeW}<span style="color:var(--svg-water-stream);font-weight:600">${R.temp} °C</span></div>
+      </div>`;
+    document.querySelectorAll('.step[data-d]').forEach(b => b.onclick = () => { coffee = Math.max(1, coffee + Number(b.dataset.d)); render(); });
+
+    // Cup outline as in CupYield, scaled by size (C-17 D-03).
+    const cupIcon = h => `<svg height="${h}" viewBox="2.5 1.5 25 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="width:auto" aria-hidden="true"><path d="M4 3h18v14a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V3Z"/><path d="M22 6h2.5a3.5 3.5 0 0 1 0 7H22"/></svg>`;
+    const cell = (ml, h, one, many) => { const n = half(ml); return `<span class="c">${cupIcon(h)}<b>${n}</b><span class="st">${n === '1' || n === '½' || n === '<½' ? one : many}<small>${ml} ml</small></span></span>`; };
+    document.getElementById('cup-line').setAttribute('aria-label', `Rinde aproximadamente ${half(150)} tazas chicas de 150 ml, ${half(240)} medianas de 240 ml o ${half(350)} grandes de 350 ml`);
+    document.getElementById('cup-line').innerHTML = `<span class="lead">Rinde ≈</span>${cell(150, 13, 'chica', 'chicas')}${cell(240, 15, 'mediana', 'medianas')}${cell(350, 18, 'grande', 'grandes')}`;
+
+    // One message at a time (D-04): a short title plus one sentence with the number and, if needed, the action.
+    // The size is already visible in the pill, so messages never repeat its name or capacity label.
+    const occ = ev.occ !== undefined ? Math.round(ev.occ) : 0;
+    const bigger = 'Bajá la dosis o elegí un tamaño mayor.';
+    let kind = '', title = '', msg = '';
+    if (!rg.fits) {
+      kind = 'warn'; title = 'No entra';
+      if (size.kind === 'volume') msg = `Con 1:${fmt(r)}, aun con lo mínimo ocupa ~${Math.round(rg.lo * (BED_ML_PER_G + r))} ml de ${size.cap}. Elegí otro tamaño u otra receta.`;
+      else if (size.w[0] / r > size.c[0]) msg = `Con 1:${fmt(r)}, llegar a ${size.w[0]} ml pide ${Math.ceil(rg.lo)} g y el máximo es ${size.c[1]} g. Elegí otro tamaño u otra receta.`;
+      else msg = `Con 1:${fmt(r)}, ${size.c[0]} g ya son ${Math.ceil(size.c[0] * r)} ml y el máximo es ${size.w[1]} ml. Elegí otro tamaño u otra receta.`;
+    } else if (ev.status === 'below_min') {
+      kind = 'warn'; title = 'Advertencia de rango físico';
+      if (ev.why === 'coffee') { msg = `Mínimo ${ev.min} g: ${M.low}.`; }
+      else { msg = `Mínimo ${ev.min} ml: no cubre bien el café.`; }
+    } else if (ev.status === 'above_max') {
+      kind = 'warn'; title = 'Advertencia de rango físico';
+      if (ev.why === 'volume') { msg = `Ocupa ~${occ} ml y entran ${size.cap}. ${bigger}`; }
+      else if (ev.why === 'coffee') { msg = `Máximo ${ev.max} g: ${M.high}. ${bigger}`; }
+      else { msg = `Máximo ${ev.max} ml: supera la capacidad. ${bigger}`; }
+    } else if (ev.status === 'near_max') {
+      kind = 'near'; title = 'Cerca del límite';
+      if (ev.why === 'volume') msg = `Ocupa ~${occ} ml de ${size.cap}. Dejá lugar para revolver.`;
+      else if (ev.why === 'coffee') msg = `${fmt(coffee)} de ${ev.max} g. Verté despacio.`;
+      else msg = `${Math.round(water)} de ${ev.max} ml. Verté despacio.`;
+    }
+    document.getElementById('nofit').innerHTML = '';
+    document.getElementById('warn').innerHTML = !msg ? '' : kind === 'near'
+      ? `<div class="nearbox" role="status" aria-live="polite">${ICON_INFO}<div><div class="t">${title}</div><p>${msg}</p></div></div>`
+      : `<div class="warnbox" role="status" aria-live="polite">${ICON_WARN}<div><div class="t">${title}</div><p>${msg}</p></div></div>`;
+  }
+  render();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { open = false; render(); } });
+</script>
+</body>
+</html>
