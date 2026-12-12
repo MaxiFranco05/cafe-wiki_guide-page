@@ -36,3 +36,12 @@ export {
   type StorageLike,
   type UserPreferences,
 } from './storage.adapter';
+
+export {
+  VIBRATION_PATTERNS,
+  createVibrationAdapter,
+  type VibrationAdapter,
+  type VibrationAdapterDeps,
+  type VibrationEvent,
+  type VibrationNavigatorLike,
+} from './vibration.adapter';

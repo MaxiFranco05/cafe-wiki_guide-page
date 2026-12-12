@@ -36,7 +36,8 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
       const belowWater = evaluateRangeThresholds(v60Method.thresholds, 12, 149);
       expect(belowWater.status).toBe('below_min');
       expect(belowWater.isValidInput).toBe(true);
-      expect(belowWater.warningKey).toBe('methods.v60.warnings.belowMin');
+      expect(belowWater.warningKey).toBe('brew.warnings.waterBelowMin');
+      expect(belowWater.warningParams).toEqual({ min: 150 });
       expect(belowWater.breachedReasons).toContain('water_below_min');
     });
 
@@ -50,8 +51,24 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
       const aboveWater = evaluateRangeThresholds(v60Method.thresholds, 35, 601);
       expect(aboveWater.status).toBe('above_max');
       expect(aboveWater.isValidInput).toBe(true);
-      expect(aboveWater.warningKey).toBe('methods.v60.warnings.aboveMax');
+      expect(aboveWater.warningKey).toBe('brew.warnings.waterAboveMax');
+      expect(aboveWater.warningParams).toEqual({ max: 600 });
       expect(aboveWater.breachedReasons).toContain('water_above_max');
+
+      const bothAbove = evaluateRangeThresholds(v60Method.thresholds, 40, 640);
+      expect(bothAbove.warningKey).toBe('methods.v60.warnings.aboveMax');
+      expect(bothAbove.breachedReasons).toEqual(['coffee_above_max', 'water_above_max']);
+    });
+
+    it('names the water limit, not the coffee dose, when only the water is out of range (AeroPress Hoffmann at 15 g)', () => {
+      const aeropress = METHODS_CATALOG.find((method) => method.id === 'aeropress');
+      if (!aeropress) throw new Error('aeropress missing');
+      const result = evaluateRangeThresholds(aeropress.thresholds, 15, 273);
+      expect(result.status).toBe('above_max');
+      expect(result.breachedReasons).toEqual(['water_above_max']);
+      const message = t(result.warningKey ?? '', result.warningParams);
+      expect(message).toContain('260 ml');
+      expect(message).not.toMatch(/dosis/i);
     });
 
     it('accepts exact boundary min and max values across all 6 MVP methods as ok', () => {
@@ -66,6 +83,7 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
           isValidInput: true,
           warningKey: null,
           breachedReasons: [],
+          noticeKey: null,
         });
 
         const maxRes = evaluateRangeThresholds(
@@ -73,7 +91,8 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
           method.thresholds.maxCoffeeGrams,
           method.thresholds.maxWaterMl
         );
-        expect(maxRes).toEqual({
+        // C-20: an exact maximum is still "ok"; it may carry the near-limit notice, never a warning.
+        expect(maxRes).toMatchObject({
           status: 'ok',
           isValidInput: true,
           warningKey: null,
@@ -88,6 +107,7 @@ describe('threshold.validator (RN-RG-01..03 & RN-BR-04)', () => {
         isValidInput: true,
         warningKey: null,
         breachedReasons: [],
+        noticeKey: null,
       });
       expect(evaluateRangeThresholds(espressoMethod.thresholds, 13.9).status).toBe('below_min');
       expect(evaluateRangeThresholds(espressoMethod.thresholds, 22.1).status).toBe('above_max');

@@ -5,7 +5,6 @@ describe('i18n Integration with Methods Catalog', () => {
   it('preserves existing ui.json translation keys', () => {
     expect(t('app.title')).toBe('Atelier Brew');
     expect(t('methods.ratioLabel', { ratio: '16.7' })).toBe('Ratio 1:16.7');
-    expect(t('methods.yieldLabel', { yield: '2' })).toBe('Yield 1:2');
     expect(t('methods.timeLabel', { time: '3:30' })).toBe('3:30 min');
     expect(t('methods.doseLabel', { dose: '15' })).toBe('15 g');
     expect(t('methods.v60.title')).toBe('Hario V60');

@@ -34,20 +34,24 @@ function renderView(url = '/flavor-wheel'): ReturnType<typeof render> {
   );
 }
 
-function mockNarrow(narrow: boolean): void {
+/** Emulates a viewport width: every `(max-width: Npx)` query matches when width <= N. */
+function mockViewport(width: number): void {
   vi.stubGlobal(
     'matchMedia',
-    vi.fn((query: string) => ({
-      matches: narrow && query.includes('max-width'),
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
+    vi.fn((query: string) => {
+      const max = /max-width:\s*(\d+)px/.exec(query);
+      return {
+        matches: max ? width <= Number(max[1]) : false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      };
+    }),
   );
 }
 
 const wheel = () => screen.getByRole('region', { name: 'Rueda de sabores' });
-const accordion = () => screen.getByRole('region', { name: 'Familias de sabor' });
+const familySector = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}, \\d+ descriptores$`) });
 const location = () => screen.getByTestId('location').textContent;
 
 beforeEach(() => {
@@ -83,13 +87,17 @@ describe('FlavorWheelView — deep links', () => {
     expect(location()).toBe('/');
   });
 
-  it('shares the selection between the accordion and the wheel', async () => {
-    renderView();
-    await userEvent.click(within(accordion()).getByRole('button', { name: /^Frutal/ }));
-    await userEvent.click(within(accordion()).getByRole('button', { name: /^Frutos rojos/ }));
-    await userEvent.click(within(accordion()).getByRole('button', { name: /^Mora$/ }));
+  it('shares the selection between the compact wheel and the desktop wheel', async () => {
+    mockViewport(390);
+    const narrow = renderView();
+    await userEvent.click(familySector('Frutal'));
+    await userEvent.click(familySector('Frutos rojos'));
+    await userEvent.click(screen.getByRole('button', { name: 'Mora' }));
+    expect(location()).toBe('/flavor-wheel?node=fruity.berry.blackberry');
+    narrow.unmount();
+    mockViewport(1440);
+    renderView('/flavor-wheel?node=fruity.berry.blackberry');
     expect(within(wheel()).getByRole('treeitem', { name: 'Mora' })).toHaveAttribute('aria-selected', 'true');
-    expect(within(wheel()).getAllByRole('treeitem')).toHaveLength(18);
   });
 });
 
@@ -118,49 +126,96 @@ describe('FlavorWheelView — return to the wiki entry', () => {
 });
 
 describe('FlavorWheelView — beginner guide', () => {
-  it('shows the guide without a dismiss button on wide screens', () => {
-    mockNarrow(false);
+  it('shows the full guide without a dismiss button on wide screens', () => {
+    mockViewport(1440);
     renderView();
     expect(screen.getByRole('heading', { name: '¿Qué sentís en la taza?' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ocultar guía' })).not.toBeInTheDocument();
   });
 
-  it('hides the guide on narrow screens and keeps it hidden on the next visit', async () => {
-    mockNarrow(true);
+  it('reduces the guide to one line on narrow screens and keeps it hidden once dismissed', async () => {
+    mockViewport(390);
     const first = renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar guía' }));
     expect(screen.queryByRole('heading', { name: '¿Qué sentís en la taza?' })).not.toBeInTheDocument();
+    expect(screen.getByText('Tocá la familia que más se parezca a lo que sentís.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar guía' }));
+    expect(screen.queryByText('Tocá la familia que más se parezca a lo que sentís.')).not.toBeInTheDocument();
     first.unmount();
     resetSharedStorageAdapter();
     renderView();
-    expect(screen.queryByRole('heading', { name: '¿Qué sentís en la taza?' })).not.toBeInTheDocument();
-    expect(within(accordion()).getAllByRole('button')).toHaveLength(9);
+    expect(screen.queryByText('Tocá la familia que más se parezca a lo que sentís.')).not.toBeInTheDocument();
   });
 
   it('a starting family from the guide selects it', async () => {
+    mockViewport(1440);
     renderView();
     await userEvent.click(screen.getByRole('button', { name: 'Tostado' }));
     expect(location()).toBe('/flavor-wheel?node=roasted');
   });
 });
 
-describe('FlavorWheelView — mobile bottom sheet', () => {
-  it('Escape closes the sheet and returns focus to the accordion', async () => {
-    mockNarrow(true);
-    renderView('/flavor-wheel?node=fruity.berry.blackberry');
-    expect(screen.getByRole('dialog', { name: 'Mora' })).toBeInTheDocument();
-    await userEvent.keyboard('{Escape}');
-    expect(location()).toBe('/flavor-wheel');
+describe('FlavorWheelView — compact wheel on narrow screens (C-21)', () => {
+  it('opens the two-ring wheel with the 9 named families and Rueda active', () => {
+    mockViewport(390);
+    renderView();
+    expect(screen.getByTestId('compact-wheel')).toBeInTheDocument();
+    for (const name of ['Frutal', 'Floral', 'Dulce', 'Tostado', 'Otros']) expect(familySector(name)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rueda' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    // Mora folds away with its subfamily: focus lands on the nearest visible row of its path.
-    expect(document.activeElement).toBe(within(accordion()).getByRole('button', { name: /^Frutal/ }));
   });
 
-  it('closing from the sheet button also returns focus to the accordion', async () => {
-    mockNarrow(true);
-    renderView('/flavor-wheel?node=fruity');
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar detalle' }));
-    expect(document.activeElement).toBe(within(accordion()).getByRole('button', { name: /^Frutal/ }));
+  it('zooms into a family, lists the subfamily descriptors and goes back from the center', async () => {
+    mockViewport(390);
+    renderView();
+    await userEvent.click(familySector('Frutal'));
+    expect(screen.getByRole('group', { name: 'Subfamilias de Frutal' })).toBeInTheDocument();
+    await userEvent.click(familySector('Cítrico'));
+    const chips = within(screen.getByRole('group', { name: 'Descriptores de Cítrico' })).getAllByRole('button');
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Pomelo', 'Naranja', 'Limón', 'Lima']);
+    await userEvent.click(screen.getByRole('button', { name: 'Volver a todas las familias' }));
+    expect(location()).toBe('/flavor-wheel');
+    expect(familySector('Floral')).toBeInTheDocument();
+  });
+
+  it('activates sectors from the keyboard', async () => {
+    mockViewport(390);
+    renderView();
+    familySector('Dulce').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(location()).toBe('/flavor-wheel?node=sweet');
+  });
+
+  it('shows the detail inline and returns focus to the family when it closes', async () => {
+    mockViewport(390);
+    renderView('/flavor-wheel?node=fruity.citrus.orange');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const panel = screen.getByRole('complementary', { name: 'Naranja' });
+    expect(panel).toHaveClass('fw-panel--inline');
+    await userEvent.click(within(panel).getByRole('button', { name: 'Cerrar detalle' }));
+    expect(location()).toBe('/flavor-wheel');
+    expect(document.activeElement).toBe(familySector('Frutal'));
+  });
+
+  it('opens as a list below 360 px and walks families, subfamilies and descriptors', async () => {
+    mockViewport(320);
+    renderView();
+    expect(screen.getByRole('button', { name: 'Lista' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByTestId('compact-wheel')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Frutal/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Frutos rojos/ }));
+    expect(within(screen.getByRole('group', { name: 'Descriptores de Frutos rojos' })).getByRole('button', { name: 'Mora' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Familias' }));
+    expect(location()).toBe('/flavor-wheel');
+  });
+
+  it('remembers the chosen view on this device', async () => {
+    mockViewport(390);
+    const first = renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Lista' }));
+    first.unmount();
+    resetSharedStorageAdapter();
+    renderView();
+    expect(screen.getByRole('button', { name: 'Lista' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
 

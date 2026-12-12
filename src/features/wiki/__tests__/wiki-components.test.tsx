@@ -57,6 +57,14 @@ describe('BrewerIcon and BrewerPhoto', () => {
     expect(screen.getByText(/cuerpo octogonal/i)).toBeInTheDocument();
   });
 
+  it('anchors low-framed photos to the bottom and leaves the rest centered', () => {
+    const { unmount } = render(<BrewerPhoto slug="electric-drip" title="Goteo" />);
+    expect(screen.getByRole('img', { name: 'Goteo' }).style.objectPosition).toBe('center bottom');
+    unmount();
+    render(<BrewerPhoto slug="v60" title="V60" />);
+    expect(screen.getByRole('img', { name: 'V60' }).style.objectPosition).toBe('');
+  });
+
   it('renders nothing for a brewer without photo', () => {
     const { container } = render(<BrewerPhoto slug="unknown" title="X" />);
     expect(container).toBeEmptyDOMElement();

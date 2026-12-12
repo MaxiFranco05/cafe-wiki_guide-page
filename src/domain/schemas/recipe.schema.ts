@@ -201,7 +201,11 @@ export const CustomRecipeDraftPhaseSchema = z.object({
   id: z.string().min(1).optional(),
   type: BrewPhaseSchema.shape.type,
   title: z.string().trim().min(1).max(60),
-  instruction: z.string().trim().max(240).optional(),
+  /**
+   * C-20 D-08: the user types up to 240 characters with readable markers; stored with engine
+   * markers (`{{waterGrams}}` is longer than `{agua}`), so the stored text may be longer.
+   */
+  instruction: z.string().trim().max(600).optional(),
   durationSeconds: z.number().int().positive(),
   waterAmount: z.number().nonnegative(),
 });

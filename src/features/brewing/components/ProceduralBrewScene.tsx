@@ -1,24 +1,17 @@
-import { memo, useEffect, useId, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { SvgStageDirective } from '../../../domain/schemas/brewing.schema';
 import { t } from '../../../i18n';
-import {
-  Agitator,
-  CoffeeBed,
-  LiquidLevel,
-  Plunger,
-  PourStream,
-  VesselClipDefs,
-  VesselSilhouette,
-  clamp01,
-  computeLiquidSurfaceY,
-  interpolateLiquidFill,
-} from './svg-primitives';
+import { BREWER_MODELS } from '../scene/brewer-models';
+import { frameFor, isInverted, layoutFor, surfaceFor } from '../scene/layout';
+import { cameraAngle, easeInOutCubic, round1 } from '../scene/projection';
+import { deriveSceneState, type ScenePhase } from '../scene/scene-state';
+import { AeroCup, AeroPressBody, EspressoBody, FrenchPressBody, PourOverBody } from './scene/BrewerBodies';
+import { Bubbles, PourStreamFx, SpoonFx, SwirlVortexFx } from './scene/SceneEffects';
+import { cssVars } from './scene/SceneLayers';
+import { useCameraTilt } from './scene/useCameraTilt';
+import './scene/brew-scene.css';
 
-/**
- * A phase that both pours and stirs (AeroPress fill) shows them in sequence, as a barista does:
- * pour first, then stir. Drawing both at once made the spoon cross the water stream.
- */
-export const POUR_THEN_STIR_SPLIT = 0.6;
+export { POUR_THEN_STIR_SPLIT } from '../scene/scene-state';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -62,12 +55,18 @@ export interface ProceduralBrewSceneProps {
   readonly reducedMotion?: boolean;
   readonly ariaLabel?: string;
   readonly className?: string;
+  /** Recipe phases, so the scene can follow the sequence (filter drain, plunger, cap, flip). */
+  readonly phases?: readonly ScenePhase[];
+  readonly phaseIndex?: number;
+  /** Freezes every continuous animation in place (paused or completed brew). */
+  readonly paused?: boolean;
 }
 
 /**
- * Memoized procedural SVG brew extraction stage driven strictly by `SvgStageDirective` + `progress`.
- * Combines geometry clipping, GPU-safe liquid fill translation, pour streams, grounds turbulence,
- * mechanical plungers, and manual agitation while honoring `prefers-reduced-motion`.
+ * C-19 procedural brew scene: ring-model brewers projected by a camera that tilts between a
+ * side view and a top view depending on the gesture of each phase. Geometry renders once per
+ * progress update; the camera, grains, drips and stirring move only through CSS transforms and
+ * opacity. See openspec/changes/c-19-brew-scene-camera-tilt/design.md.
  */
 export const ProceduralBrewScene = memo(function ProceduralBrewScene({
   directive,
@@ -75,145 +74,113 @@ export const ProceduralBrewScene = memo(function ProceduralBrewScene({
   reducedMotion,
   ariaLabel,
   className,
+  phases,
+  phaseIndex,
+  paused = false,
 }: ProceduralBrewSceneProps) {
   const osReducedMotion = usePrefersReducedMotion();
   const effectiveReducedMotion = reducedMotion ?? osReducedMotion;
-  const safeId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-
-  const carafeClipId = `${safeId}-carafe`;
-  const upperClipId = `${safeId}-upper`;
-  const coffeeGradId = `${safeId}-coffee-grad`;
-  const slurryGradId = `${safeId}-slurry-grad`;
-  const cremaGradId = `${safeId}-crema-grad`;
-  const aeropressTubeGradId = `${safeId}-aeropress-tube`;
-  const glassSheenId = `${safeId}-glass-sheen`;
-
-  const level = interpolateLiquidFill(
-    directive.liquidFillStartRatio,
-    directive.liquidFillEndRatio,
-    progress,
+  const state = useMemo(
+    () => deriveSceneState({ directive, progress, phases, phaseIndex }),
+    [directive, progress, phases, phaseIndex],
   );
-  const surfaceY = computeLiquidSurfaceY(directive.vesselType, level);
-  const pourAndStir = directive.pourStream !== 'none' && directive.agitator === 'spoon_stir';
-  const isStirring = pourAndStir && clamp01(progress) >= POUR_THEN_STIR_SPLIT;
-  const pourStream = isStirring ? 'none' : directive.pourStream;
-  const agitator = pourAndStir && !isStirring ? 'none' : directive.agitator;
-  const isSwirling = agitator === 'vessel_swirl';
+  const model = BREWER_MODELS[directive.vesselType];
+  const layout = layoutFor(model, state);
+  const surface = surfaceFor(model, layout, state);
+  const frame = frameFor(model, state);
+  const targetAngle = cameraAngle(state.camera);
 
-  const wrapperClass = [
-    'procedural-svg-wrapper',
-    isSwirling ? 'is-swirling' : '',
-    className ?? '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [initialCamera] = useState(() =>
+    cssVars({ '--cam-sin': Math.sin(targetAngle).toFixed(4), '--cam-cos': Math.cos(targetAngle).toFixed(4) }),
+  );
+  useCameraTilt(wrapperRef, targetAngle, effectiveReducedMotion);
+
+  const flipping = state.orientation === 'flipping';
+  const swirling = state.agitator === 'vessel_swirl';
+  const level = round1(Math.min(1, Math.max(0, state.level)) * 100) / 100;
+
+  let body;
+  switch (model.kind) {
+    case 'pour-over':
+      body = layout.kind === 'pour-over' ? <PourOverBody model={model} layout={layout} state={state} /> : null;
+      break;
+    case 'french-press':
+      body = layout.kind === 'french-press' ? <FrenchPressBody model={model} layout={layout} state={state} /> : null;
+      break;
+    case 'aeropress':
+      body = layout.kind === 'aeropress' ? <AeroPressBody model={model} layout={layout} state={state} /> : null;
+      break;
+    case 'espresso':
+      body = layout.kind === 'espresso' ? <EspressoBody model={model} layout={layout} state={state} /> : null;
+      break;
+  }
+
+  const effects = (
+    <>
+      {state.bloom ? <Bubbles surface={surface} /> : null}
+      {model.kind !== 'espresso' ? (
+        <PourStreamFx state={state} surface={surface} streamTop={frame.streamTop} />
+      ) : null}
+      {state.agitator === 'spoon_stir' ? <SpoonFx surface={surface} /> : null}
+      {swirling ? <SwirlVortexFx surface={surface} /> : null}
+    </>
+  );
+
+  const flipDeg = flipping ? round1(180 * easeInOutCubic(state.flipProgress)) : 0;
+  const inverted = model.kind === 'aeropress' && isInverted(state);
 
   return (
     <div
-      className={wrapperClass}
+      ref={wrapperRef}
+      className={['brew-scene', 'procedural-svg-wrapper', className ?? ''].filter(Boolean).join(' ')}
       data-reduced-motion={effectiveReducedMotion ? 'true' : 'false'}
+      data-paused={paused ? 'true' : 'false'}
+      data-tilting="false"
+      style={initialCamera}
     >
       <svg
-        viewBox="0 0 160 168"
+        viewBox="0 0 200 200"
         fill="none"
         role="img"
         aria-label={ariaLabel ?? t('brew.timer.scene.ariaLabel')}
-        className="w-full h-full max-w-[168px] max-h-[176px]"
+        className="w-full h-full max-w-[180px] max-h-[180px]"
         data-vessel={directive.vesselType}
-        data-pour-stream={pourStream}
+        data-pour-stream={directive.pourStream}
         data-turbulence={directive.coffeeBedTurbulence}
-        data-agitator={agitator}
+        data-agitator={directive.agitator}
         data-plunger-state={directive.plungerState}
         data-liquid-level={level.toFixed(2)}
+        data-camera={state.camera}
+        data-pour-active={state.pour}
+        data-agitator-active={state.agitator}
+        data-filter-level={state.filterLevel.toFixed(1)}
+        data-orientation={state.orientation}
+        data-mix={state.mix}
       >
-        <defs>
-          <VesselClipDefs
-            vesselType={directive.vesselType}
-            carafeClipId={carafeClipId}
-            upperFilterClipId={upperClipId}
-          />
-
-          <linearGradient id={coffeeGradId} x1={80} y1={36} x2={80} y2={146} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--svg-coffee-liquid)" stopOpacity={0.95} />
-            <stop offset="32%" stopColor="var(--svg-coffee-bed)" stopOpacity={0.98} />
-            <stop offset="100%" stopColor="var(--bg-timer-deep)" />
-          </linearGradient>
-
-          <linearGradient id={slurryGradId} x1={80} y1={50} x2={80} y2={86} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--svg-coffee-liquid)" stopOpacity={0.82} />
-            <stop offset="100%" stopColor="var(--svg-coffee-bed)" stopOpacity={0.96} />
-          </linearGradient>
-
-          <linearGradient id={cremaGradId} x1={80} y1={30} x2={80} y2={48} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--text-primary)" stopOpacity={0.92} />
-            <stop offset="55%" stopColor="var(--svg-coffee-crema)" />
-            <stop offset="100%" stopColor="var(--accent-primary)" />
-          </linearGradient>
-
-          <linearGradient
-            id={aeropressTubeGradId}
-            x1={56}
-            y1={0}
-            x2={104}
-            y2={0}
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="var(--svg-vessel-stroke)" stopOpacity={0.16} />
-            <stop offset="22%" stopColor="var(--bg-elevated)" stopOpacity={0.72} />
-            <stop offset="78%" stopColor="var(--bg-canvas)" stopOpacity={0.82} />
-            <stop offset="100%" stopColor="var(--svg-vessel-stroke)" stopOpacity={0.12} />
-          </linearGradient>
-
-          <linearGradient id={glassSheenId} x1={34} y1={30} x2={126} y2={140} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--svg-vessel-stroke)" stopOpacity={0.14} />
-            <stop offset="50%" stopColor="var(--svg-vessel-stroke)" stopOpacity={0.04} />
-            <stop offset="100%" stopColor="var(--svg-vessel-stroke)" stopOpacity={0.1} />
-          </linearGradient>
-        </defs>
-
-        <g clipPath={`url(#${carafeClipId})`}>
-          <rect x={24} y={24} width={112} height={122} fill={`url(#${glassSheenId})`} />
+        <g
+          className="scene-zoom"
+          style={cssVars({ '--k-side': frame.kSide, '--k-top': frame.kTop, '--z-mid': frame.zMid })}
+        >
+          {flipping && model.kind === 'aeropress' && layout.kind === 'aeropress' ? (
+            <>
+              <g style={cssVars({ '--z-mid': model.zMid })} data-primitive="flip-cup">
+                <AeroCup model={model} cupZ={model.cup.chamber[0]} opacity={easeInOutCubic(state.flipProgress)} />
+              </g>
+              <g
+                className="scene-flip"
+                style={cssVars({ '--flip-deg': `${flipDeg}deg`, '--pivot-z': model.inverted.pivotZ })}
+              >
+                {body}
+              </g>
+            </>
+          ) : (
+            <g className={swirling ? 'scene-orbit' : undefined} data-inverted={inverted ? 'true' : 'false'}>
+              {body}
+              {effects}
+            </g>
+          )}
         </g>
-
-        <LiquidLevel
-          vesselType={directive.vesselType}
-          startRatio={directive.liquidFillStartRatio}
-          endRatio={directive.liquidFillEndRatio}
-          progress={progress}
-          clipId={carafeClipId}
-          gradientId={coffeeGradId}
-          cremaGradientId={cremaGradId}
-        />
-
-        <CoffeeBed
-          vesselType={directive.vesselType}
-          turbulence={directive.coffeeBedTurbulence}
-          pourStream={pourStream}
-          upperClipId={upperClipId}
-          chamberClipId={carafeClipId}
-          slurryGradientId={slurryGradId}
-        />
-
-        <PourStream
-          vesselType={directive.vesselType}
-          pourStream={pourStream}
-          surfaceY={surfaceY}
-        />
-
-        <Plunger
-          vesselType={directive.vesselType}
-          plungerState={directive.plungerState}
-          progress={progress}
-          aeropressTubeGradId={aeropressTubeGradId}
-        />
-
-        <VesselSilhouette vesselType={directive.vesselType} />
-
-        <Agitator
-          agitator={agitator}
-          vesselType={directive.vesselType}
-          surfaceY={surfaceY}
-        />
       </svg>
     </div>
   );

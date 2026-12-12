@@ -34,14 +34,16 @@ const CloseIcon: React.FC = () => (
 export interface FlavorDescriptorDrawerProps {
   readonly node: FlavorWheelNode;
   readonly lineage: readonly FlavorWheelNode[];
-  /** `aside` beside the wheel (≥ 768 px); `sheet` as a non-modal bottom sheet on narrow screens. */
-  readonly presentation: 'aside' | 'sheet';
+  /** `aside` beside the wheel (≥ 768 px); `inline` below the compact explorer on narrow screens (C-21). */
+  readonly presentation: 'aside' | 'inline';
   readonly onSelect: (nodeId: string) => void;
   readonly onClose: () => void;
+  /** Hide the children chips when the compact wheel already shows them (C-21, narrow screens). */
+  readonly showChildren?: boolean;
 }
 
 /** Detail of the selected flavor: path, tasting note, children and the wiki entries that mention it. */
-export const FlavorDescriptorDrawer: React.FC<FlavorDescriptorDrawerProps> = ({ node, lineage, presentation, onSelect, onClose }) => {
+export const FlavorDescriptorDrawer: React.FC<FlavorDescriptorDrawerProps> = ({ node, lineage, presentation, onSelect, onClose, showChildren = true }) => {
   const titleId = useId();
   const entries = getWikiEntriesByFlavorNode(node.id);
   const presence = summarizeWikiPresence(entries);
@@ -50,7 +52,7 @@ export const FlavorDescriptorDrawer: React.FC<FlavorDescriptorDrawerProps> = ({ 
     items: entries.filter((entry) => entry.category === category),
   })).filter((group) => group.items.length > 0);
   const ancestors = lineage.slice(0, -1);
-  const childrenKey = node.tier === 3 ? undefined : CHILDREN_KEY[node.tier];
+  const childrenKey = node.tier === 3 || !showChildren ? undefined : CHILDREN_KEY[node.tier];
 
   const body = (
     <>
@@ -124,12 +126,8 @@ export const FlavorDescriptorDrawer: React.FC<FlavorDescriptorDrawerProps> = ({ 
     </>
   );
 
-  return presentation === 'sheet' ? (
-    <div className="fw-panel fw-panel--sheet" role="dialog" aria-modal="false" aria-labelledby={titleId}>
-      {body}
-    </div>
-  ) : (
-    <aside className="fw-panel fw-panel--aside" aria-labelledby={titleId}>
+  return (
+    <aside className={`fw-panel fw-panel--${presentation}`} aria-labelledby={titleId}>
       {body}
     </aside>
   );

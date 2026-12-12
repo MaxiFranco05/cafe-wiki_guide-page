@@ -101,12 +101,12 @@ describe('BrewStationView Integration (C-05 Strict TDD)', () => {
 
     // Below min (8 g) -> warning banner visible, start remains enabled
     fireEvent.change(coffeeInput, { target: { value: '8' } });
-    expect(screen.getByRole('status')).toHaveTextContent(/dosis por debajo de 10 g/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/mínimo 10 g: la cama queda fina y canaliza/i);
     expect(startBtn).not.toBeDisabled();
 
     // Above max (42 g) -> warning banner visible, start remains enabled
     fireEvent.change(coffeeInput, { target: { value: '42' } });
-    expect(screen.getByRole('status')).toHaveTextContent(/dosis superior a 36 g/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/máximo 36 g: no entra en el cono/i);
     expect(startBtn).not.toBeDisabled();
 
     // Valid range (15 g) -> warning banner dismissed
@@ -206,5 +206,29 @@ describe('BrewStationView Integration (C-05 Strict TDD)', () => {
       expect(svg).not.toBeNull();
       unmount();
     }
+  });
+
+  describe('C-17 dose steppers and cup yield in the station', () => {
+    it('scales water when coffee is stepped and coffee when water is stepped', () => {
+      renderBrewRoute('/brew/v60');
+      const plus = screen.getByRole('button', { name: 'Sumar 1 g de café' });
+      fireEvent.pointerDown(plus);
+      fireEvent.pointerUp(plus);
+      expect(screen.getByLabelText(/café seco \(g\)/i)).toHaveValue(16);
+      expect(screen.getByLabelText(/agua total \(ml\)/i)).toHaveValue(256);
+
+      const minusWater = screen.getByRole('button', { name: 'Restar 10 ml de agua' });
+      fireEvent.pointerDown(minusWater);
+      fireEvent.pointerUp(minusWater);
+      expect(screen.getByLabelText(/agua total \(ml\)/i)).toHaveValue(250);
+    });
+
+    it('shows the cup yield for filter methods and hides it for Espresso', () => {
+      const { unmount } = renderBrewRoute('/brew/v60');
+      expect(screen.getByTestId('cup-yield')).toBeInTheDocument();
+      unmount();
+      renderBrewRoute('/brew/espresso');
+      expect(screen.queryByTestId('cup-yield')).toBeNull();
+    });
   });
 });

@@ -33,7 +33,7 @@ describe('MethodCard (C-03 D-02)', () => {
     expect(screen.getByText('3:30 min')).toBeInTheDocument();
   });
 
-  it('renders espresso card with portafilter SVG silhouette and Yield 1:2 metric', () => {
+  it('renders espresso card with portafilter SVG silhouette and Ratio 1:2 metric (C-16)', () => {
     const { container } = render(
       <MemoryRouter>
         <MethodCard method={espressoMethod} />
@@ -47,7 +47,8 @@ describe('MethodCard (C-03 D-02)', () => {
     expect(vesselSvg).toBeInTheDocument();
 
     expect(screen.getByText('Presión · 9 Bar')).toBeInTheDocument();
-    expect(screen.getByText('Yield 1:2')).toBeInTheDocument();
+    expect(screen.getByText('Ratio 1:2')).toBeInTheDocument();
+    expect(screen.queryByText(/Yield/)).toBeNull();
     expect(screen.getByText('18 g')).toBeInTheDocument();
     expect(screen.getByText('25–30 s')).toBeInTheDocument();
   });
@@ -78,5 +79,36 @@ describe('MethodCard (C-03 D-02)', () => {
 
       unmount();
     }
+  });
+
+  it('declares the photo size and loads it lazily (C-16 D-08)', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MethodCard method={aeropressMethod} />
+      </MemoryRouter>
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute('src', '/images/coffee/aeropress-moody.jpg');
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('decoding', 'async');
+    expect(img).toHaveAttribute('width', '1200');
+    expect(img).toHaveAttribute('height', '670');
+  });
+
+  it('keeps a single link with title, short and long category badge, silhouette and metrics (C-16 D-06)', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MethodCard method={aeropressMethod} />
+      </MemoryRouter>
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/brew/aeropress');
+    expect(screen.getByText('AeroPress')).toBeInTheDocument();
+    expect(screen.getByText('Híbrido')).toBeInTheDocument();
+    expect(screen.getByText('Híbrido · Inmersión + Presión')).toBeInTheDocument();
+    expect(container.querySelector('svg[data-vessel-type="cylinder_aeropress"]')).toBeInTheDocument();
+    expect(screen.getByText('Ratio 1:15')).toBeInTheDocument();
+    expect(screen.getByText('15 g')).toBeInTheDocument();
+    expect(screen.getByText('2:00 min')).toBeInTheDocument();
   });
 });

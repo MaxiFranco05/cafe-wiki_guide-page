@@ -30,7 +30,7 @@ describe('method-card.mapper (C-03 D-01)', () => {
     expect(vm.vesselType).toBe('portafilter_espresso');
     expect(vm.imageSrc).toBe('/images/coffee/espresso-moody.jpg');
     expect(vm.title).toBe('Espresso');
-    expect(vm.ratioBadge).toBe('Yield 1:2');
+    expect(vm.ratioBadge).toBe('Ratio 1:2');
     expect(vm.doseBadge).toBe('18 g');
     expect(vm.durationBadge).toBe('25–30 s');
   });

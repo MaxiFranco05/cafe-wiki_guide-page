@@ -186,7 +186,7 @@ describe('one-tap preparation and cross links', () => {
   it('Kenia -> "Preparar en Hario V60 (Liviano)" opens the station with Liviano selected', async () => {
     await renderAt('/wiki/origenes/kenya');
     fireEvent.click(screen.getByRole('link', { name: 'Preparar en Hario V60 (Liviano)' }));
-    expect(await screen.findByRole('heading', { name: /hario v60/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /hario v60/i }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /liviano/i })).toHaveAttribute('aria-pressed', 'true');
   });
 

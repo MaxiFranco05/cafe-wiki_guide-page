@@ -7,7 +7,7 @@ import { getWikiEntriesByFlavorNode } from '../../../data/wiki';
 import { FlavorDescriptorDrawer } from '../components/FlavorDescriptorDrawer';
 import { useFlavorSelection } from '../hooks/useFlavorSelection';
 
-const Harness: React.FC<{ readonly presentation?: 'aside' | 'sheet' }> = ({ presentation = 'aside' }) => {
+const Harness: React.FC<{ readonly presentation?: 'aside' | 'inline' }> = ({ presentation = 'aside' }) => {
   const selection = useFlavorSelection();
   const location = useLocation();
   return (
@@ -31,7 +31,7 @@ const WikiPage: React.FC = () => {
   return <output data-testid="location">{location.pathname}</output>;
 };
 
-function renderDrawer(url: string, presentation?: 'aside' | 'sheet'): void {
+function renderDrawer(url: string, presentation?: 'aside' | 'inline'): void {
   render(
     <MemoryRouter initialEntries={[url]}>
       <Routes>
@@ -103,10 +103,9 @@ describe('FlavorDescriptorDrawer', () => {
     expect(screen.getByTestId('location').textContent).toBe('/wiki/origenes/kenya');
   });
 
-  it('is a non-modal dialog when presented as a bottom sheet', () => {
-    renderDrawer('/flavor-wheel?node=fruity', 'sheet');
-    const sheet = screen.getByRole('dialog', { name: 'Frutal' });
-    expect(sheet).toHaveAttribute('aria-modal', 'false');
-    expect(sheet).toHaveClass('fw-panel--sheet');
+  it('renders inline on narrow screens, never as a dialog (C-21)', () => {
+    renderDrawer('/flavor-wheel?node=fruity', 'inline');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Frutal' })).toHaveClass('fw-panel--inline');
   });
 });

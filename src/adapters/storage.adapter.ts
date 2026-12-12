@@ -19,6 +19,8 @@ export const MethodPreferenceConfigSchema = z.object({
   waterMl: z.number().positive().optional(),
   profileId: z.enum(['light', 'normal', 'strong', 'ristretto', 'normale', 'lungo']),
   selectedRecipeId: z.string().min(1).optional(),
+  /** C-20 D-06: chosen brewer size; missing or broken falls back to the default size. */
+  brewerSizeId: z.string().min(1).optional().catch(undefined),
 });
 
 export type MethodPreferenceConfig = z.infer<typeof MethodPreferenceConfigSchema>;
@@ -31,6 +33,8 @@ export const UserPreferencesSchema = z.object({
   customRecipes: z.array(CustomBrewRecipeSchema).default([]),
   /** C-11: the flavor wheel beginner guide was hidden on this device. A bad value never wipes other preferences. */
   flavorWheelGuideDismissed: z.boolean().optional().catch(undefined),
+  /** C-21: last view chosen on narrow screens for the flavor wheel. A bad value falls back to the width default. */
+  flavorWheelMobileView: z.enum(['wheel', 'list']).optional().catch(undefined),
 });
 
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;

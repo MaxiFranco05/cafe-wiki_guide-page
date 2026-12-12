@@ -9,6 +9,8 @@ export interface EspressoYieldCardsProps {
   readonly styles: readonly EspressoStyleResult[];
   readonly selectedStyleId: 'ristretto' | 'normale' | 'lungo';
   readonly doseInput: string;
+  /** Dose cap of the brewer (C-20 D-05): the largest basket plus a margin. */
+  readonly doseCap: number;
   readonly isDoseValid: boolean;
   readonly onDoseChange: (rawValue: string) => void;
   readonly onStyleSelect: (styleId: 'ristretto' | 'normale' | 'lungo') => void;
@@ -27,6 +29,7 @@ export const EspressoYieldCards: React.FC<EspressoYieldCardsProps> = ({
   styles,
   selectedStyleId,
   doseInput,
+  doseCap,
   isDoseValid,
   onDoseChange,
   onStyleSelect,
@@ -67,7 +70,7 @@ export const EspressoYieldCards: React.FC<EspressoYieldCardsProps> = ({
             type="number"
             inputMode="decimal"
             min="1"
-            max="2000"
+            max={doseCap}
             step="0.1"
             value={doseInput}
             aria-invalid={!isDoseValid}

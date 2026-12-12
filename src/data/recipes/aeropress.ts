@@ -282,6 +282,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
           liquidFillStartRatio: 0,
           liquidFillEndRatio: 0.35,
           coffeeBedTurbulence: 'bubbling_bloom',
+          vesselOrientation: 'inverted',
         },
       },
       {
@@ -301,6 +302,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
           liquidFillStartRatio: 0.35,
           liquidFillEndRatio: 1.0,
           coffeeBedTurbulence: 'active_slurry',
+          vesselOrientation: 'inverted',
         },
       },
       {
@@ -320,6 +322,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
           liquidFillStartRatio: 1.0,
           liquidFillEndRatio: 0,
           coffeeBedTurbulence: 'calm',
+          vesselOrientation: 'flipping',
         },
       },
     ],

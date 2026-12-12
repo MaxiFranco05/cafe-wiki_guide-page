@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { METHODS_CATALOG } from '../../data/methods';
 import { WIKI_SECTIONS } from '../../features/wiki/sections';
 import { t } from '../../i18n';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface SearchEntry {
   readonly id: string;
@@ -22,6 +23,8 @@ function normalizeSearchText(input: string): string {
 }
 
 export const GlobalSearch: React.FC = () => {
+  // Short placeholder on phones so it is never cut (C-16 D-09).
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -179,11 +182,13 @@ export const GlobalSearch: React.FC = () => {
         <input
           ref={inputRef}
           type="search"
+          role="combobox"
+          aria-autocomplete="list"
           value={query}
           aria-label={t('nav.search.ariaLabel')}
           aria-expanded={showDropdown}
           aria-controls="global-search-results"
-          placeholder={t('nav.search.placeholder')}
+          placeholder={t(isPhone ? 'nav.search.placeholderShort' : 'nav.search.placeholder')}
           onChange={(e) => {
             setQuery(e.target.value);
             setIsOpen(true);
@@ -206,7 +211,7 @@ export const GlobalSearch: React.FC = () => {
               setActiveIndex(-1);
               inputRef.current?.focus();
             }}
-            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-text-secondary hover:text-text-primary hover:bg-elevated transition-colors cursor-pointer shrink-0"
+            className="pressable inline-flex items-center justify-center w-6 h-6 rounded-md text-text-secondary hover:text-text-primary hover:bg-elevated cursor-pointer shrink-0"
           >
             <svg
               width="13"
@@ -238,18 +243,18 @@ export const GlobalSearch: React.FC = () => {
               {t('nav.search.noResults', { query: query.trim() })}
             </div>
           ) : (
-            <ul className="m-0 p-0 list-none space-y-0.5">
+            <ul role="none" className="m-0 p-0 list-none space-y-0.5">
               {filteredResults.map((entry, idx) => {
                 const isSelected = idx === activeIndex;
                 return (
-                  <li key={entry.id}>
+                  <li key={entry.id} role="none">
                     <button
                       type="button"
                       role="option"
                       aria-selected={isSelected}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => selectEntry(entry)}
-                      className={`w-full text-left px-3 py-2.5 rounded-[10px] flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                      className={`search-option pressable w-full text-left px-3 py-2.5 rounded-[10px] flex items-center justify-between gap-3 cursor-pointer ${
                         isSelected
                           ? 'bg-accent-soft text-text-primary'
                           : 'bg-transparent text-text-primary hover:bg-elevated'

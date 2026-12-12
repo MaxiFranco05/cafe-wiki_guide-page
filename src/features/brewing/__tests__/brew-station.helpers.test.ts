@@ -13,7 +13,9 @@ import {
   formatMinutesSeconds,
   formatPaddedClock,
   getMethodVesselType,
+  HOME_HERO_PHOTO,
 } from '../utils/brew-station.helpers';
+import { BREWER_PHOTOS } from '../../wiki/components/BrewerPhoto';
 
 describe('brew-station.helpers (C-05 Pure Helpers)', () => {
   describe('resolveInitialProfileId', () => {
@@ -70,7 +72,24 @@ describe('brew-station.helpers (C-05 Pure Helpers)', () => {
         const asset = getMethodVisualAsset(method.id);
         expect(asset.imageSrc).toMatch(/^\/images\/coffee\/.+\.jpg$/);
       }
-      expect(getMethodVisualAsset('melitta').objectPosition).toBe('center bottom');
+    });
+
+    it('gives every method its own vessel photo, never the hero photo (C-16 D-01)', () => {
+      const photos = METHODS_CATALOG.map((method) => getMethodVisualAsset(method.id).imageSrc);
+      expect(new Set(photos).size).toBe(METHODS_CATALOG.length);
+      expect(photos).not.toContain(HOME_HERO_PHOTO.imageSrc);
+      expect(getMethodVisualAsset('aeropress').imageSrc).toBe('/images/coffee/aeropress-moody.jpg');
+      expect(getMethodVisualAsset('french-press').imageSrc).toBe('/images/coffee/french-press-moody.jpg');
+      expect(getMethodVisualAsset('melitta').imageSrc).toBe('/images/coffee/melitta-moody.jpg');
+    });
+
+    it('uses the same photo as the Wiki brewer card for every shared vessel (C-16 1.3)', () => {
+      for (const method of METHODS_CATALOG) {
+        const wikiFile = BREWER_PHOTOS[method.id];
+        if (wikiFile) {
+          expect(getMethodVisualAsset(method.id).imageSrc).toBe(`/images/coffee/${wikiFile}`);
+        }
+      }
     });
   });
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FLAVOR_WHEEL_TREE, getFlavorNodeById } from '../../../data/flavor-wheel';
 import {
+  COMPACT_RADII,
+  compactLabel,
+  layoutCompactWheel,
+  splitLabel,
   WHEEL_RADII,
   arcPath,
   countDescriptors,
@@ -154,5 +158,41 @@ describe('labelPlacement', () => {
   it('uses 13 px on the inner ring and 10.5 px on outer rings', () => {
     expect(labelPlacement(find(full, 'fruity'), 'Frutal').fontSize).toBe(13);
     expect(labelPlacement(find(full, 'fruity.berry'), 'Frutos rojos').fontSize).toBe(10.5);
+  });
+});
+
+describe('layoutCompactWheel (C-21)', () => {
+  it('shows the 9 families and their subfamilies in two rings without a focus', () => {
+    const segments = layoutCompactWheel(FLAVOR_WHEEL_TREE, null);
+    const families = segments.filter((s) => s.ring === 0);
+    const subs = segments.filter((s) => s.ring === 1);
+    expect(families).toHaveLength(9);
+    expect(subs).toHaveLength(FLAVOR_WHEEL_TREE.reduce((n, f) => n + f.children.length, 0));
+    expect(families[0]?.innerRadius).toBe(COMPACT_RADII.overview[0]);
+    expect(subs[0]?.outerRadius).toBe(COMPACT_RADII.overview[3]);
+    expect(families.at(-1)?.endAngle).toBeCloseTo(Math.PI * 2);
+  });
+
+  it('fills the circle with one family subfamilies when zoomed', () => {
+    const segments = layoutCompactWheel(FLAVOR_WHEEL_TREE, 'fruity');
+    expect(segments.map((s) => s.node.id)).toEqual(getFlavorNodeById('fruity')?.children.map((c) => c.id));
+    expect(segments.every((s) => s.ring === 0 && s.innerRadius === COMPACT_RADII.zoomed[0])).toBe(true);
+    expect(segments.at(-1)?.endAngle).toBeCloseTo(Math.PI * 2);
+  });
+});
+
+describe('splitLabel and compactLabel (C-21)', () => {
+  it('keeps short labels on one line and splits long ones at the most balanced space', () => {
+    expect(splitLabel('Frutal', 9)).toEqual(['Frutal']);
+    expect(splitLabel('Vegetal y herbal', 9)).toEqual(['Vegetal', 'y herbal']);
+    expect(splitLabel('Ácido y fermentado', 9)).toEqual(['Ácido y', 'fermentado']);
+    expect(splitLabel('Ahumado y tueste intenso', 12)).toEqual(['Ahumado y', 'tueste intenso']);
+  });
+
+  it('never leaves a label upside down', () => {
+    for (const segment of layoutCompactWheel(FLAVOR_WHEEL_TREE, null)) {
+      const { rotation } = compactLabel(segment, 'x', false);
+      expect(Math.abs(rotation)).toBeLessThanOrEqual(90.01);
+    }
   });
 });

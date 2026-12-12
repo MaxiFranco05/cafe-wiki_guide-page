@@ -79,7 +79,12 @@ describe('BrewStationView live execution (C-08)', () => {
     expect(Number(scene()?.getAttribute('data-liquid-level'))).toBeGreaterThanOrEqual(bloomLevel);
     const liveRow = screen.getByRole('button', { name: /^0:45 Vertido 1/i });
     expect(liveRow.className).toContain('brew-timer-row-live');
+    // C-17 D-09: completed phases leave the timeline and live behind "Completados (N)"
+    advance(300);
+    expect(screen.queryByRole('button', { name: /^0:00 Bloom/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Completados (1)' }));
     expect(screen.getByRole('button', { name: /^0:00 Bloom/i }).className).toContain('brew-timer-row-done');
+    fireEvent.click(screen.getByRole('button', { name: 'Completados (1)' }));
 
     fireEvent.click(screen.getByRole('button', { name: /pausar/i }));
     await flush();
@@ -94,6 +99,7 @@ describe('BrewStationView live execution (C-08)', () => {
     expect(screen.getByTestId('brew-timer-total').textContent).not.toBe(frozen);
 
     fireEvent.click(screen.getByRole('button', { name: /reiniciar a 00:00/i }));
+    fireEvent.click(screen.getByRole('button', { name: /tocá de nuevo para reiniciar/i }));
     await flush();
     expect(screen.getByTestId('brew-timer-total').textContent).toBe('00:00');
     expect(coffeeInput).toBeEnabled();
@@ -186,4 +192,64 @@ describe('BrewStationView live execution (C-08)', () => {
     renderStation('/brew/v60');
     expect(screen.getByRole('button', { name: /activar sonido/i })).toHaveAttribute('aria-pressed', 'true');
   });
+
+  describe('kitchen mode (C-17 D-07)', () => {
+    const stubBelowLg = () =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(max-width: 1023px)',
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+      }));
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('collapses the dose controls into a summary while brewing and restores them on reset', async () => {
+      renderStation('/brew/v60');
+      expect(screen.queryByRole('status', { name: 'Receta en preparación' })).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: /iniciar extracción/i }));
+      await flush();
+      const summary = screen.getByRole('status', { name: 'Receta en preparación' });
+      expect(summary).toHaveTextContent('V60 Estándar');
+      expect(summary).toHaveTextContent('15 g · 240 ml · 1:16 · 93 °C');
+      expect(document.querySelector('[data-brew-controls]')?.className).toMatch(/hidden lg:block/);
+
+      fireEvent.click(screen.getByRole('button', { name: /reiniciar a 00:00/i }));
+      fireEvent.click(screen.getByRole('button', { name: /tocá de nuevo para reiniciar/i }));
+      await flush();
+      expect(screen.queryByRole('status', { name: 'Receta en preparación' })).toBeNull();
+      expect(document.querySelector('[data-brew-controls]')?.className).not.toMatch(/hidden lg:block/);
+    });
+
+    it('scrolls to and focuses the scene card only when the brew starts on phones and tablets', async () => {
+      stubBelowLg();
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      renderStation('/brew/v60');
+
+      fireEvent.click(screen.getByRole('button', { name: /iniciar extracción/i }));
+      await flush();
+      const stage = screen.getByRole('group', { name: 'Escena de la preparación en curso' });
+      await act(async () => {
+        vi.advanceTimersByTime(32);
+      });
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+      expect(scrollIntoView.mock.contexts[0]).toBe(stage);
+      expect(document.activeElement).toBe(stage);
+
+      fireEvent.click(screen.getByRole('button', { name: /^pausar$/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^reanudar$/i }));
+      await flush();
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+  });
 });
+

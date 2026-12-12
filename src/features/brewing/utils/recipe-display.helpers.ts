@@ -268,7 +268,7 @@ export function editorFormFromRecipe(
         key: newPhaseKey(),
         type: phase.type,
         title: resolvePhaseTitle(phase),
-        instruction: phase.customInstruction ?? t(phase.instructionKey),
+        instruction: toEditorInstruction(phase.customInstruction ?? t(phase.instructionKey)),
         durationSeconds: String(draftPhase.durationSeconds),
         waterMl: formatBrewNumber(phase.waterShare * totalWater),
       };
@@ -288,6 +288,84 @@ export interface EditorSummary {
   readonly waterMl: number;
   /** Implicit ratio (water / dose), or `null` when it cannot be computed. */
   readonly ratio: number | null;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Per-step description (C-20 D-08)                                            */
+/* -------------------------------------------------------------------------- */
+
+/** Characters the user can type in a step description (readable markers count as typed). */
+export const INSTRUCTION_MAX_LENGTH = 240;
+
+const ENGINE_MARKERS = { water: '{{waterGrams}}', cumulative: '{{cumulativeWaterGrams}}' } as const;
+
+/** Readable markers from the dictionary ("{agua}", "{acumulado}"), so each language names them. */
+function readableMarkers(): { readonly water: string; readonly cumulative: string } {
+  return {
+    water: `{${t('brew.recipes.editor.markers.water')}}`,
+    cumulative: `{${t('brew.recipes.editor.markers.cumulative')}}`,
+  };
+}
+
+/** Engine markers to readable markers, for the editor field. */
+export function toEditorInstruction(text: string): string {
+  const readable = readableMarkers();
+  return text.replaceAll(ENGINE_MARKERS.cumulative, readable.cumulative).replaceAll(ENGINE_MARKERS.water, readable.water);
+}
+
+/** Readable markers back to engine markers, so stored and shared recipes do not depend on the language. */
+export function toEngineInstruction(text: string): string {
+  const readable = readableMarkers();
+  return text.replaceAll(readable.cumulative, ENGINE_MARKERS.cumulative).replaceAll(readable.water, ENGINE_MARKERS.water);
+}
+
+/** Automatic text a phase gets when its description is empty, with readable markers (field placeholder). */
+export function editorAutoInstruction(phase: EditorPhaseForm): string {
+  const water = parseDecimal(phase.waterMl);
+  const readable = readableMarkers();
+  return water !== null && water > 0
+    ? t('brew.recipes.editor.autoInstructionWater', { water: readable.water, cumulative: readable.cumulative })
+    : t('brew.recipes.editor.autoInstructionDry', { title: phase.title, seconds: phase.durationSeconds });
+}
+
+export interface EditorPreviewPart {
+  readonly text: string;
+  /** True for the grams that replaced a marker (highlighted in the preview). */
+  readonly isValue: boolean;
+}
+
+/** How a step will read at the reference dose, split so the filled-in grams can be highlighted. */
+export function editorPreviewParts(form: EditorForm, index: number): readonly EditorPreviewPart[] {
+  const phase = form.phases[index];
+  if (!phase) return [];
+  let cumulative = 0;
+  let phaseWater = 0;
+  form.phases.slice(0, index + 1).forEach((entry, i) => {
+    const water = parseDecimal(entry.waterMl);
+    const safe = water !== null && water > 0 ? water : 0;
+    cumulative += safe;
+    if (i === index) phaseWater = safe;
+  });
+  const values: Readonly<Record<string, string>> = {
+    [ENGINE_MARKERS.water]: formatBrewNumber(phaseWater),
+    [ENGINE_MARKERS.cumulative]: formatBrewNumber(Math.round(cumulative * 10) / 10),
+  };
+  const own = phase.instruction?.trim() ?? '';
+  const template = toEngineInstruction(own.length > 0 ? own : editorAutoInstruction(phase));
+  return template
+    .split(/(\{\{waterGrams\}\}|\{\{cumulativeWaterGrams\}\})/)
+    .filter((piece) => piece.length > 0)
+    .map((piece) => {
+      const value = values[piece];
+      return value === undefined ? { text: piece, isValue: false } : { text: value, isValue: true };
+    });
+}
+
+/** How a step will read at the reference dose: own description or automatic text, markers filled in. */
+export function previewEditorInstruction(form: EditorForm, index: number): string {
+  return editorPreviewParts(form, index)
+    .map((part) => part.text)
+    .join('');
 }
 
 /** Live totals shown in the editor while typing. */
@@ -391,7 +469,7 @@ export function validateEditorForm(form: EditorForm, method: BrewMethod): Editor
       type: phase.type,
       title: phaseTitle,
       ...(phase.instruction && phase.instruction.trim().length > 0
-        ? { instruction: phase.instruction.trim().slice(0, 240) }
+        ? { instruction: toEngineInstruction(phase.instruction.trim().slice(0, INSTRUCTION_MAX_LENGTH)) }
         : {}),
       durationSeconds: seconds ?? 1,
       waterAmount: water ?? 0,

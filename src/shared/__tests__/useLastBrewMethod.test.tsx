@@ -5,8 +5,10 @@ import {
   DEFAULT_BREW_METHOD_SLUG,
   readLastBrewMethod,
   rememberBrewMethod,
+  readStoredLastBrewMethod,
   resetLastBrewMethodStore,
   useLastBrewMethod,
+  useStoredLastBrewMethod,
 } from '../hooks/useLastBrewMethod';
 
 describe('useLastBrewMethod (last selected brew method store)', () => {
@@ -53,5 +55,43 @@ describe('useLastBrewMethod (last selected brew method store)', () => {
   it('ignores unknown slugs passed to rememberBrewMethod', () => {
     act(() => rememberBrewMethod('not-a-method'));
     expect(readLastBrewMethod()).toBe('v60');
+  });
+
+  describe('useStoredLastBrewMethod (C-16 D-03: distinguishes "no history")', () => {
+    it('returns null when nothing is stored', () => {
+      expect(readStoredLastBrewMethod()).toBeNull();
+      const { result } = renderHook(() => useStoredLastBrewMethod());
+      expect(result.current).toBeNull();
+    });
+
+    it('returns null for an invalid stored slug', () => {
+      window.localStorage.setItem(
+        PREFERENCES_STORAGE_KEY,
+        JSON.stringify({ muted: false, theme: 'dark', lastSelectedMethodSlug: 'moka-pot', methodConfigs: {} }),
+      );
+      resetLastBrewMethodStore();
+      expect(readStoredLastBrewMethod()).toBeNull();
+    });
+
+    it('returns the stored slug when one exists', () => {
+      window.localStorage.setItem(
+        PREFERENCES_STORAGE_KEY,
+        JSON.stringify({ muted: false, theme: 'dark', lastSelectedMethodSlug: 'chemex', methodConfigs: {} }),
+      );
+      resetLastBrewMethodStore();
+      const { result } = renderHook(() => useStoredLastBrewMethod());
+      expect(result.current).toBe('chemex');
+    });
+
+    it('updates subscribers after rememberBrewMethod, including the first visit to v60', () => {
+      const { result } = renderHook(() => useStoredLastBrewMethod());
+      expect(result.current).toBeNull();
+
+      act(() => rememberBrewMethod('v60'));
+      expect(result.current).toBe('v60');
+
+      act(() => rememberBrewMethod('aeropress'));
+      expect(result.current).toBe('aeropress');
+    });
   });
 });
