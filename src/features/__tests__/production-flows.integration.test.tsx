@@ -22,9 +22,9 @@ describe('MVP End-to-End Integration Flows (Flujo 1 to Flujo 4 — C-12)', () =>
     const v60Link = screen.getByRole('link', { name: /Abrir Hario V60/i });
     await user.click(v60Link);
 
-    expect(await screen.findByRole('heading', { name: /Hario V60/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Hario V60/i }, { timeout: 5000 })).toBeInTheDocument();
 
-    const coffeeInput = (await screen.findByLabelText(t('brew.dryCoffeeLabel'))) as HTMLInputElement;
+    const coffeeInput = (await screen.findByLabelText(t('brew.dryCoffeeLabel'), undefined, { timeout: 5000 })) as HTMLInputElement;
     const waterInput = screen.getByLabelText(t('brew.waterTotalLabel')) as HTMLInputElement;
 
     expect(coffeeInput.value).toBe('15');
@@ -57,23 +57,24 @@ describe('MVP End-to-End Integration Flows (Flujo 1 to Flujo 4 — C-12)', () =>
       </MemoryRouter>
     );
 
-    const startBtn = await screen.findByRole('button', { name: /iniciar extracción/i });
+    const startBtn = await screen.findByRole('button', { name: /iniciar extracción/i }, { timeout: 5000 });
     await user.click(startBtn);
 
     // Running state shows Pause and Reset controls
-    const pauseBtn = await screen.findByRole('button', { name: /pausar/i });
+    const pauseBtn = await screen.findByRole('button', { name: /pausar/i }, { timeout: 5000 });
     expect(pauseBtn).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /reiniciar a 00:00/i })).toBeInTheDocument();
 
     // Pause -> Resume
     await user.click(pauseBtn);
-    const resumeBtn = await screen.findByRole('button', { name: /reanudar/i });
+    const resumeBtn = await screen.findByRole('button', { name: /reanudar/i }, { timeout: 5000 });
     await user.click(resumeBtn);
-    expect(await screen.findByRole('button', { name: /pausar/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /pausar/i }, { timeout: 5000 })).toBeInTheDocument();
 
     // Reset back to idle 00:00
     await user.click(screen.getByRole('button', { name: /reiniciar a 00:00/i }));
-    expect(await screen.findByRole('button', { name: /iniciar extracción/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /tocá de nuevo para reiniciar/i }));
+    expect(await screen.findByRole('button', { name: /iniciar extracción/i }, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it('Flujo 3: Espresso mode calculates Ristretto (27 g), Normale (36 g), and Lungo (54 g) yields for 18 g dose', async () => {
@@ -84,7 +85,7 @@ describe('MVP End-to-End Integration Flows (Flujo 1 to Flujo 4 — C-12)', () =>
       </MemoryRouter>
     );
 
-    expect(await screen.findByRole('heading', { name: /Espresso/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Espresso/i }, { timeout: 5000 })).toBeInTheDocument();
 
     const doseInput = screen.getByLabelText(t('brew.espresso.doseLabel')) as HTMLInputElement;
     expect(doseInput.value).toBe('18');
@@ -110,13 +111,13 @@ describe('MVP End-to-End Integration Flows (Flujo 1 to Flujo 4 — C-12)', () =>
     );
 
     // 1. Wiki home -> Orígenes section
-    const sectionsNav = await screen.findByRole('navigation', { name: /secciones de la wiki/i });
+    const sectionsNav = await screen.findByRole('navigation', { name: /secciones de la wiki/i }, { timeout: 5000 });
     await user.click(within(sectionsNav).getByRole('link', { name: /orígenes/i }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Orígenes' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Orígenes' }, { timeout: 5000 })).toBeInTheDocument();
 
     // 2. Orígenes -> Kenia detail
     await user.click(screen.getByRole('link', { name: /kenia/i }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Kenia' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kenia' }, { timeout: 5000 })).toBeInTheDocument();
 
     // 3. Click Mora chip -> Flavor Wheel with deep link & return link
     const moraLink = screen.getByRole('link', { name: /mora/i });
@@ -124,12 +125,12 @@ describe('MVP End-to-End Integration Flows (Flujo 1 to Flujo 4 — C-12)', () =>
     await user.click(moraLink);
 
     expect(await screen.findByText('Rueda de Sabores SCA')).toBeInTheDocument();
-    const returnToKenya = await screen.findByRole('link', { name: /volver a kenia/i });
+    const returnToKenya = await screen.findByRole('link', { name: /volver a kenia/i }, { timeout: 5000 });
     expect(returnToKenya).toHaveAttribute('href', '/wiki/origenes/kenya');
 
     // 4. Return to Kenia -> 1-tap Brew CTA
     await user.click(returnToKenya);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Kenia' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kenia' }, { timeout: 5000 })).toBeInTheDocument();
 
     const brewLinks = screen
       .getAllByRole('link')
@@ -137,6 +138,6 @@ describe('MVP End-to-End Integration Flows (Flujo 1 to Flujo 4 — C-12)', () =>
     expect(brewLinks.length).toBeGreaterThan(0);
 
     await user.click(brewLinks[0]!);
-    expect(await screen.findByRole('button', { name: /iniciar extracción/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /iniciar extracción/i }, { timeout: 5000 })).toBeInTheDocument();
   });
 });

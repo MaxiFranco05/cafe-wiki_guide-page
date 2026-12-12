@@ -3,7 +3,7 @@ import { FLAVOR_WHEEL_TREE, getDescendantFlavorNodeIds, getFlavorNodeById, getFl
 import type { FlavorWheelNode } from '../../../domain/schemas';
 import { t } from '../../../i18n';
 import type { FlavorSelection } from '../hooks/useFlavorSelection';
-import { REDUCED_MOTION_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
+import { REDUCED_MOTION_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { pickLabelTone, softenedFill } from '../utils/label-tone';
 import { WHEEL_VIEWBOX, arcPath, labelPlacement, layoutWheel, type WheelSegment } from '../utils/wheel-geometry';
 

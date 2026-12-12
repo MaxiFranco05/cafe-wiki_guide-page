@@ -6,8 +6,13 @@ import { RECIPES_CATALOG, getRecipeById, getRecipesByMethod } from '../../../dat
 import { esUi } from '../../../i18n';
 import {
   ALLOWED_PHASE_TYPES,
+  INSTRUCTION_MAX_LENGTH,
   createEmptyEditorForm,
+  editorAutoInstruction,
   editorFormFromRecipe,
+  previewEditorInstruction,
+  toEditorInstruction,
+  toEngineInstruction,
   formatRecipeTemp,
   getRecipeNormalRatio,
   groupRecipesForSelector,
@@ -218,5 +223,80 @@ describe('brew.recipes dictionary', () => {
       for (const [key, value] of Object.entries(node as Record<string, unknown>)) walk(value, `${path}.${key}`);
     };
     walk(esUi.brew.recipes, 'brew.recipes');
+  });
+});
+
+describe('per-step description with readable markers (C-20 D-08)', () => {
+  it('shows engine markers as readable, translatable markers and converts them back', () => {
+    const engine = 'Verté {{waterGrams}} g hasta {{cumulativeWaterGrams}} g.';
+    expect(toEditorInstruction(engine)).toBe('Verté {agua} g hasta {acumulado} g.');
+    expect(toEngineInstruction('Verté {agua} g hasta {acumulado} g.')).toBe(engine);
+    expect(toEngineInstruction(engine)).toBe(engine);
+    expect(toEngineInstruction('Sin marcadores {otro}')).toBe('Sin marcadores {otro}');
+  });
+
+  it('duplicates catalog recipes with the original text in readable markers', () => {
+    const form = editorFormFromRecipe(kasuya, v60, 'duplicate', 20);
+    for (const phase of form.phases) {
+      expect(phase.instruction).not.toMatch(/\{\{/);
+      expect(phase.instruction?.length ?? 0).toBeLessThanOrEqual(INSTRUCTION_MAX_LENGTH);
+    }
+    expect(form.phases.some((phase) => phase.instruction?.includes('{agua}'))).toBe(true);
+  });
+
+  it('saves the description with engine markers, and leaves an empty one to the automatic text', () => {
+    const base = createEmptyEditorForm(v60);
+    const form: EditorForm = {
+      ...base,
+      title: 'Mi V60',
+      phases: [
+        { key: 'a', type: 'bloom', title: 'Bloom', durationSeconds: '45', waterMl: '50', instruction: 'Verté {agua} g en espiral y esperá que baje.' },
+        { key: 'b', type: 'pour', title: 'Vertido', durationSeconds: '120', waterMl: '200', instruction: '   ' },
+      ],
+    };
+    const result = validateEditorForm(form, v60);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.draft.phases[0]?.instruction).toBe('Verté {{waterGrams}} g en espiral y esperá que baje.');
+    expect(result.draft.phases[1]?.instruction).toBeUndefined();
+    const built = buildCustomRecipe(result.draft, v60);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(resolvePhaseInstruction(built.recipe.phases[0]!, { waterGrams: 50, cumulativeWaterGrams: 50 })).toBe(
+      'Verté 50 g en espiral y esperá que baje.'
+    );
+    expect(resolvePhaseInstruction(built.recipe.phases[1]!, { waterGrams: 200, cumulativeWaterGrams: 250 })).toBe(
+      'Verté 200 g hasta alcanzar 250 g.'
+    );
+  });
+
+  it('keeps a full 240-character description valid even when markers expand', () => {
+    const full = '{acumulado}'.repeat(21) + 'x'.repeat(INSTRUCTION_MAX_LENGTH - 11 * 21);
+    expect(full).toHaveLength(INSTRUCTION_MAX_LENGTH);
+    const form: EditorForm = {
+      ...createEmptyEditorForm(v60),
+      title: 'Largo',
+      phases: [{ key: 'a', type: 'pour', title: 'Vertido', durationSeconds: '60', waterMl: '250', instruction: full }],
+    };
+    const result = validateEditorForm(form, v60);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(buildCustomRecipe(result.draft, v60).ok).toBe(true);
+  });
+
+  it('previews a phase with the grams of the reference dose, or the automatic text', () => {
+    const form: EditorForm = {
+      ...createEmptyEditorForm(v60),
+      phases: [
+        { key: 'a', type: 'bloom', title: 'Bloom', durationSeconds: '45', waterMl: '48', instruction: 'Verté {agua} g.' },
+        { key: 'b', type: 'pour', title: 'Vertido', durationSeconds: '60', waterMl: '108', instruction: 'Hasta {acumulado} g.' },
+        { key: 'c', type: 'pour', title: 'Vertido', durationSeconds: '60', waterMl: '84', instruction: '' },
+        { key: 'd', type: 'drawdown', title: 'Drenaje', durationSeconds: '30', waterMl: '0' },
+      ],
+    };
+    expect(previewEditorInstruction(form, 0)).toBe('Verté 48 g.');
+    expect(previewEditorInstruction(form, 1)).toBe('Hasta 156 g.');
+    expect(previewEditorInstruction(form, 2)).toBe('Verté 84 g hasta alcanzar 240 g.');
+    expect(previewEditorInstruction(form, 3)).toBe('Drenaje durante 30 s.');
+    expect(editorAutoInstruction(form.phases[2]!)).toBe('Verté {agua} g hasta alcanzar {acumulado} g.');
   });
 });

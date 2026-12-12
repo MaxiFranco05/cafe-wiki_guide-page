@@ -1,10 +1,17 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
+import { PREFERENCES_STORAGE_KEY } from '../../../adapters';
+import { resetLastBrewMethodStore, rememberBrewMethod } from '../../../shared/hooks/useLastBrewMethod';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { HomeMethodSelectorView } from '../views/HomeMethodSelectorView';
 
 describe('HomeMethodSelectorView (C-03 D-03)', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    resetLastBrewMethodStore();
+  });
+
   it('renders all 6 catalog brew methods dynamically with dual discovery links', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -120,5 +127,69 @@ describe('HomeMethodSelectorView (C-03 D-03)', () => {
     const v60Link = within(catalogRegion).getByRole('link', { name: /Hario V60/i });
     await user.click(v60Link);
     expect(screen.getByText('Brew Route Target')).toBeInTheDocument();
+  });
+
+  describe('C-16 hero, filters and discovery', () => {
+    const renderHome = () =>
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <HomeMethodSelectorView />
+        </MemoryRouter>
+      );
+
+    it('opens Hario V60 from the hero when there is no history', () => {
+      renderHome();
+      const cta = screen.getByRole('link', { name: 'Abrir Hario V60' });
+      expect(cta).toHaveAttribute('href', '/brew/v60');
+    });
+
+    it('offers to continue with the last used method', () => {
+      window.localStorage.setItem(
+        PREFERENCES_STORAGE_KEY,
+        JSON.stringify({ muted: false, theme: 'dark', lastSelectedMethodSlug: 'aeropress', methodConfigs: {} }),
+      );
+      resetLastBrewMethodStore();
+      renderHome();
+      const cta = screen.getByRole('link', { name: 'Continuar con AeroPress' });
+      expect(cta).toHaveAttribute('href', '/brew/aeropress');
+    });
+
+    it('updates the hero call-to-action when a method is remembered', () => {
+      renderHome();
+      act(() => rememberBrewMethod('chemex'));
+      expect(screen.getByRole('link', { name: 'Continuar con Chemex' })).toHaveAttribute('href', '/brew/chemex');
+    });
+
+    it('loads the hero photo eagerly with high priority and a declared size', () => {
+      const { container } = renderHome();
+      const hero = container.querySelector('img[data-hero-photo="true"]');
+      expect(hero).toHaveAttribute('src', '/images/coffee/pro-machine-moody.jpg');
+      expect(hero).toHaveAttribute('loading', 'eager');
+      expect(hero).toHaveAttribute('fetchpriority', 'high');
+      expect(hero).toHaveAttribute('width', '1200');
+      expect(hero).toHaveAttribute('height', '670');
+      expect(screen.queryByText(/MÉTODOS CALIBRADOS/)).toBeNull();
+    });
+
+    it('wraps the filter chips instead of making them a horizontal scroller', () => {
+      renderHome();
+      const group = screen.getByRole('group', { name: /Filtrar métodos/i });
+      expect(group.className).toMatch(/flex-wrap/);
+      expect(group.className).not.toMatch(/flex-nowrap|overflow-x-auto|snap-x/);
+      for (const chip of screen.getAllByRole('button', { pressed: false })) {
+        expect(chip.className).not.toMatch(/snap-start|shrink-0/);
+      }
+    });
+
+    it('loads the Wiki discovery photo lazily with a declared size and keeps both discovery links', () => {
+      const { container } = renderHome();
+      const wikiPhoto = container.querySelector('img[src="/images/coffee/beans-moody.jpg"]');
+      expect(wikiPhoto).toHaveAttribute('loading', 'lazy');
+      expect(wikiPhoto).toHaveAttribute('width', '1200');
+      expect(wikiPhoto).toHaveAttribute('height', '670');
+      expect(screen.getByRole('link', { name: /Explorar Wiki Sensorial/i })).toHaveAttribute('href', '/wiki');
+      expect(screen.getByRole('link', { name: /Abrir Rueda de Sabores/i })).toHaveAttribute('href', '/flavor-wheel');
+      expect(container.querySelector('[data-flavor-wheel-emblem="true"]')).toHaveAttribute('aria-hidden', 'true');
+    });
   });
 });

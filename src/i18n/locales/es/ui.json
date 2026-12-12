@@ -22,6 +22,7 @@
     },
     "search": {
       "placeholder": "Buscar cafetera, grano, cata...",
+      "placeholderShort": "Buscar en la guía",
       "ariaLabel": "Buscar en toda la guía de café",
       "clearAriaLabel": "Limpiar búsqueda",
       "resultsAriaLabel": "Resultados de búsqueda",
@@ -44,7 +45,6 @@
   },
   "methods": {
     "ratioLabel": "Ratio 1:{ratio}",
-    "yieldLabel": "Yield 1:{yield}",
     "timeLabel": "{time} min",
     "doseLabel": "{dose} g",
     "v60": {
@@ -97,18 +97,24 @@
     }
   },
   "home": {
-    "heroBadge": "6 MÉTODOS CALIBRADOS · ESCALADO EN VIVO",
     "heroTitle": "Precisión de barra en cada extracción.",
     "heroDesc": "Calculá proporciones en gramos, escalá cada vertido automáticamente y seguí los tiempos con pantalla activa en la mesada.",
     "heroCtaBrew": "Abrir Hario V60",
-    "heroCtaWiki": "Ver Granos y Orígenes",
+    "heroCtaContinue": "Continuar con {method}",
+    "heroCtaDiscoverShort": "Wiki y Rueda",
     "heroCtaDiscover": "Explorar Wiki y Rueda SCA",
-    "heroMediaAlt": "Máquina profesional de espresso de doble grupo en barra con manómetros iluminados",
+    "heroMediaAlt": "Portafiltro de una máquina de espresso sobre una taza de vidrio, en una barra en penumbra",
     "methodsTitle": "Métodos de Extracción",
     "methodsSubtitle": "Seleccioná una cafetera para abrir su estación con receta base pre-cargada.",
     "filters": {
       "ariaLabel": "Filtrar métodos por tipo de extracción",
       "all": "Todos",
+      "pour_over": "Filtro",
+      "immersion": "Inmersión",
+      "hybrid": "Híbrido",
+      "pressure": "Presión"
+    },
+    "categoryBadgesShort": {
       "pour_over": "Filtro",
       "immersion": "Inmersión",
       "hybrid": "Híbrido",
@@ -121,23 +127,54 @@
       "pressure": "Presión · 9 Bar"
     },
     "wikiCard": {
-      "tag": "ORÍGENES · VARIETALES · BENEFICIOS",
+      "tag": "ORÍGENES · VARIETALES · PROCESOS",
       "title": "Wiki Sensorial del Café",
-      "desc": "Consultá fichas técnicas de trazabilidad, altitud, procesos de beneficio (lavado, natural, honey) y qué cafetera destaca cada perfil.",
+      "desc": "Fichas de origen, altitud y procesos (lavado, natural, honey) y qué cafetera destaca cada perfil.",
       "cta": "Explorar Wiki Sensorial"
     },
     "wheelCard": {
       "tag": "CATA & ANÁLISIS SENSORIAL",
       "title": "Rueda de Sabores SCA",
-      "desc": "Entrená el paladar navegando los anillos aromáticos (floral, frutal, cacao, especias) y vinculá notas con recetas.",
+      "desc": "Entrená el paladar recorriendo los anillos aromáticos y vinculá cada nota con la Wiki.",
       "cta": "Abrir Rueda de Sabores"
     },
-    "wikiBannerTitle": "Enciclopedia de Granos, Procesos y Cata SCA",
-    "wikiBannerDesc": "Descubrí qué origen y tueste rinde mejor según tu cafetera y explorá la rueda de sabores.",
-    "wikiBannerCta": "Explorar Wiki Sensorial",
-    "wikiBannerAlt": "Granos de café tostado de especialidad y cucharas de cata"
+    "wikiBannerAlt": "Granos de café recién tostados cayendo de la tostadora mientras una mano los remueve con una pala"
   },
   "brew": {
+    "sizes": {
+      "v60": {
+        "01": { "label": "01", "detail": "1–2 tazas" },
+        "02": { "label": "02", "detail": "1–4 tazas" },
+        "03": { "label": "03", "detail": "1–6 tazas" }
+      },
+      "chemex": {
+        "3": { "label": "3 tazas" },
+        "6": { "label": "6 tazas" },
+        "8": { "label": "8 tazas" },
+        "10": { "label": "10 tazas" }
+      },
+      "melitta": {
+        "1x2": { "label": "1x2" },
+        "1x4": { "label": "1x4" },
+        "1x6": { "label": "1x6" }
+      },
+      "aeropress": {
+        "go": { "label": "Go" },
+        "original": { "label": "Original" },
+        "xl": { "label": "XL" }
+      },
+      "french-press": {
+        "350": { "label": "3 tazas" },
+        "500": { "label": "4 tazas" },
+        "1000": { "label": "8 tazas" },
+        "1500": { "label": "12 tazas" }
+      },
+      "espresso": {
+        "single": { "label": "Canasta simple" },
+        "double": { "label": "Canasta doble" },
+        "triple": { "label": "Canasta triple" }
+      }
+    },
     "backToCatalog": "Volver al catálogo",
     "stationTitle": "Estación de Barra",
     "stationSubtitle": "Ajustá intensidad o dosis; cada pulso se recalcula con exactitud de balanza.",
@@ -154,6 +191,41 @@
     "ratioInline": "1:{ratio}",
     "suggestedRange": "Rango sugerido: {min}–{max} {unit}",
     "tablespoonsEstimate": "~{tbsp} cdas",
+    "stepper": {
+      "coffeeMinus": "Restar 1 g de café",
+      "coffeePlus": "Sumar 1 g de café",
+      "waterMinus": "Restar 10 ml de agua",
+      "waterPlus": "Sumar 10 ml de agua",
+      "coffeeStepHint": "±1 g"
+    },
+    "cups": {
+      "aria": "Rinde aproximadamente {small}, {medium}, {large}",
+      "small": { "one": "{n} taza chica de {ml} ml", "other": "{n} tazas chicas de {ml} ml" },
+      "medium": { "one": "{n} taza mediana de {ml} ml", "other": "{n} tazas medianas de {ml} ml" },
+      "large": { "one": "{n} taza grande de {ml} ml", "other": "{n} tazas grandes de {ml} ml" },
+      "lead": "Rinde ≈",
+      "word": {
+        "small": { "one": "chica", "other": "chicas" },
+        "medium": { "one": "mediana", "other": "medianas" },
+        "large": { "one": "grande", "other": "grandes" }
+      },
+      "ml": "{ml} ml"
+    },
+    "sizeSelector": {
+      "aria": "Tamaño de la cafetera: {size}",
+      "title": "Tamaño de tu {brewer}",
+      "listLabel": "Tamaño de {brewer}",
+      "coffeeRange": "{min}–{max} g de café",
+      "coffeeFrom": "desde {min} g de café",
+      "upTo": "hasta {capacity}",
+      "default": "Más común",
+      "footer": "Queda guardado para la próxima vez.",
+      "locked": "Detené el temporizador para cambiar el tamaño.",
+      "ml": "{n} ml",
+      "liters": "{n} L",
+      "grams": "{n} g"
+    },
+    "suggestedRangeNone": "Rango sugerido: —",
     "waterTempBadge": "{recommended} °C ({min}–{max} °C)",
     "dryCoffee": "Café seco",
     "dryCoffeeLabel": "Café seco (g)",
@@ -188,10 +260,34 @@
     },
     "warnings": {
       "invalidInput": "Ingresá una cantidad válida mayor a 0 para calcular la receta.",
-      "bannerLabel": "Advertencia de rango físico"
+      "waterAboveMax": "Máximo {max} ml: supera la capacidad. Usá menos café o un tamaño mayor.",
+      "waterBelowMin": "Mínimo {min} ml: no cubre bien el café.",
+      "volumeAboveMax": "Ocupa ~{occupied} ml y entran {capacity}. Bajá la dosis o elegí un tamaño mayor.",
+      "bannerLabel": "Advertencia de rango físico",
+      "noFitTitle": "No entra",
+      "noFitVolume": "Con 1:{ratio}, aun con lo mínimo ocupa ~{occupied} ml de {capacity}. Elegí otro tamaño u otra receta.",
+      "noFitWaterMin": "Con 1:{ratio}, llegar a {min} ml pide {coffee} g y el máximo es {max} g. Elegí otro tamaño u otra receta.",
+      "noFitCoffeeMin": "Con 1:{ratio}, {min} g ya son {water} ml y el máximo es {max} ml. Elegí otro tamaño u otra receta."
+    },
+    "notices": {
+      "title": "Cerca del límite",
+      "nearVolume": "Ocupa ~{occupied} ml de {capacity}. Dejá lugar para revolver.",
+      "nearCoffee": "{coffee} de {max} g. Verté despacio.",
+      "nearWater": "{water} de {max} ml. Verté despacio."
     },
     "grind": {
       "prefix": "Molienda:",
+      "particleRange": "Partícula orientativa",
+      "microns": "{min}–{max} µm",
+      "source": "Fuente",
+      "photoCredit": "Foto: {author}, {license}",
+      "levelSr": "Referencia visual: {level}",
+      "levels": {
+        "fine": "Molienda fina",
+        "medium": "Molienda media",
+        "medium-coarse": "Molienda media-gruesa",
+        "coarse": "Molienda gruesa"
+      },
       "labels": {
         "finer": "Más fina",
         "standard": "Estándar",
@@ -210,7 +306,8 @@
       "pourDelta": "+{grams} g",
       "pourCumulative": "→ {grams} g",
       "drawdownRelative": "0:00",
-      "drawdownZero": "0 g"
+      "drawdownZero": "0 g",
+      "completedToggle": "Completados ({count})"
     },
     "timer": {
       "phaseHeader": "FASE {current} DE {total} · {title} ({start}–{end})",
@@ -249,19 +346,39 @@
       "actionResume": "Reanudar",
       "actionRestart": "Nueva preparación (00:00)",
       "actionResetZero": "Reiniciar a 00:00",
+      "actionResetConfirm": "Tocá de nuevo para reiniciar",
+      "peekLabel": "Vista previa · Paso {index}",
+      "peekBack": "Volver al paso actual",
+      "swipeHint": "Deslizá la tarjeta para ver otros pasos",
+      "dialAria": {
+        "idle": "Reloj: tocá para empezar",
+        "running": "Reloj: tocá para hacer una pausa",
+        "paused": "Reloj: tocá para seguir",
+        "completed": "Reloj: preparación terminada"
+      },
+      "dialHint": {
+        "idle": "Tocá para empezar",
+        "running": "Tocá para pausar",
+        "paused": "Tocá para seguir"
+      },
       "completedTitle": "Preparación lista",
       "completedSummary": "{total} · {water} {unit} · 1:{ratio}. Retirá y serví.",
       "phaseAnnouncement": "Fase {index}: {title}",
       "ringAria": "Avance de la fase: {percent}%",
       "phasesGroupAria": "Fases de la receta",
-      "panelAria": "Temporizador de preparación"
+      "panelAria": "Temporizador de preparación",
+      "stageAria": "Escena de la preparación en curso"
     },
     "kitchen": {
       "screenOn": "Pantalla activa",
       "screenUnsupported": "La pantalla podría apagarse",
       "idleHint": "Pantalla activa y avisos al iniciar",
       "mute": "Silenciar alertas",
-      "unmute": "Activar sonido"
+      "unmute": "Activar sonido",
+      "summaryAria": "Receta en preparación",
+      "summary": "{coffee} g · {water} {unit} · 1:{ratio} · {temp} °C",
+      "startBar": "Listo para empezar",
+      "startBarAction": "Iniciar"
     },
     "recipeLocked": "Receta bloqueada durante la preparación · Reiniciá para editar",
     "methodSwitcher": {
@@ -348,6 +465,17 @@
         "phaseTypeAria": "Tipo de la fase {index}",
         "phaseDurationAria": "Duración de la fase {index} en segundos",
         "phaseWaterAria": "Agua de la fase {index} en mililitros",
+        "descriptionLabel": "Descripción (opcional)",
+        "descriptionAria": "Descripción de la fase {index}",
+        "descriptionCount": "{n}/{max}",
+        "insertLabel": "Insertar:",
+        "insertMarker": "+ {marker}",
+        "insertMarkerAria": "Insertar {marker} en la descripción de la fase {index}",
+        "markers": { "water": "agua", "cumulative": "acumulado" },
+        "previewLabel": "Se verá así",
+        "previewAuto": "Vacío: texto automático",
+        "autoInstructionWater": "Verté {water} g hasta alcanzar {cumulative} g.",
+        "autoInstructionDry": "{title} durante {seconds} s.",
         "moveUp": "Subir fase {index}",
         "moveDown": "Bajar fase {index}",
         "remove": "Quitar fase {index}",
@@ -438,7 +566,7 @@
         "eyebrow": "Wiki del Café",
         "title": "Todo sobre el café, por tema",
         "desc": "Elegí qué querés conocer: de dónde viene el grano, qué planta es, cómo se procesó, con qué cafetera prepararlo o qué bebida pedir.",
-        "heroAlt": "Granos de café tostado y cucharas de cata",
+        "heroAlt": "Granos de café recién tostados en la bandeja de enfriado de una tostadora",
         "sectionsAria": "Secciones de la Wiki",
         "entriesCount": "{count} fichas",
         "explore": "Explorar {section}"
@@ -704,6 +832,17 @@
       "enter": "elegir",
       "escKey": "Esc",
       "esc": "volver"
+    },
+    "compact": {
+      "viewLabel": "Vista de la rueda",
+      "views": { "wheel": "Rueda", "list": "Lista" },
+      "tip": "Tocá la familia que más se parezca a lo que sentís.",
+      "pickSubfamily": "elegí una subfamilia",
+      "families": "Familias",
+      "back": "volver",
+      "backAria": "Volver a todas las familias",
+      "subfamiliesOf": "Subfamilias de {name}",
+      "descriptorsOf": "Descriptores de {name}"
     },
     "returnTo": "Volver a {title}",
     "close": "Cerrar detalle",

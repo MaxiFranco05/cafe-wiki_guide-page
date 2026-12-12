@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import type { BrewMethod, BrewRecipe, CustomBrewRecipe, CustomRecipeDraft } from '../../../domain/schemas';
 import type { RecipeLibrary } from '../hooks/useRecipeLibrary';
+import { t } from '../../../i18n';
 import {
   createEmptyEditorForm,
   editorFormFromRecipe,
@@ -12,6 +13,8 @@ import { ConfirmDeleteRecipeDialog } from './ConfirmDeleteRecipeDialog';
 import { CustomRecipeEditorModal, type EditorMode } from './CustomRecipeEditorModal';
 import { RecipeSelectorModal } from './RecipeSelectorModal';
 import { RecipeSelectorTrigger } from './RecipeSelectorTrigger';
+import { BrewerSizeSelect } from './BrewerSizeSelect';
+import type { BrewerSizeState } from '../hooks/useBrewerSize';
 import { RecipeShareImportPanel, type ShareImportTab } from './RecipeShareImportPanel';
 
 export interface RecipeLibraryControlsProps {
@@ -21,6 +24,8 @@ export interface RecipeLibraryControlsProps {
   readonly lockedHintId?: string;
   /** Current session dose, used as the editor's reference dose when duplicating. */
   readonly referenceDoseGrams: number;
+  /** C-20 D-07: size of the brewer, shown in the right zone of the recipe pill. */
+  readonly brewerSize: BrewerSizeState;
   /** Injectable clipboard writer for share (tests). */
   readonly writeClipboard?: (text: string) => Promise<void>;
 }
@@ -47,8 +52,10 @@ export const RecipeLibraryControls: React.FC<RecipeLibraryControlsProps> = ({
   locked,
   lockedHintId,
   referenceDoseGrams,
+  brewerSize,
   writeClipboard,
 }) => {
+  const sizeLockId = useId();
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [share, setShare] = useState<ShareState | null>(null);
@@ -81,13 +88,30 @@ export const RecipeLibraryControls: React.FC<RecipeLibraryControlsProps> = ({
 
   return (
     <>
-      <RecipeSelectorTrigger
-        recipe={library.activeRecipe}
-        method={method}
-        locked={locked}
-        lockedHintId={lockedHintId}
-        onOpen={() => setSelectorOpen(true)}
-      />
+      <div className="rs-pickers">
+        <div className="rs-split">
+          <RecipeSelectorTrigger
+            recipe={library.activeRecipe}
+            method={method}
+            locked={locked}
+            lockedHintId={lockedHintId}
+            onOpen={() => setSelectorOpen(true)}
+          />
+          <BrewerSizeSelect
+            method={method}
+            size={brewerSize.size}
+            sizes={brewerSize.sizes}
+            locked={locked}
+            lockedHintId={sizeLockId}
+            onSelect={brewerSize.select}
+          />
+        </div>
+        {locked ? (
+          <p id={sizeLockId} className="rs-size-lock">
+            {t('brew.sizeSelector.locked')}
+          </p>
+        ) : null}
+      </div>
       <RecipeSelectorModal
         open={selectorOpen && !locked}
         onClose={() => setSelectorOpen(false)}

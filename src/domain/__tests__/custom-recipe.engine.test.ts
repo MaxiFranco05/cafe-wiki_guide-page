@@ -140,6 +140,25 @@ describe('Multi-Recipe Scaling & Custom Recipe Engine (Block 3)', () => {
     }
   });
 
+  it('shows an espresso preinfusion as first drops, not as a kettle spiral the cup cannot draw', () => {
+    const built = buildCustomRecipe(
+      {
+        methodId: 'espresso',
+        title: 'Preinfusión larga',
+        baseRatio: 2.0,
+        phases: [
+          { type: 'bloom', title: 'Preinfusión', durationSeconds: 8, waterAmount: 4 },
+          { type: 'espresso_shot', title: 'Shot', durationSeconds: 22, waterAmount: 32 },
+        ],
+      },
+      espresso
+    );
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.recipe.phases[0]!.svgDirective.pourStream).toBe('gentle');
+    expect(built.recipe.phases[1]!.svgDirective.pourStream).toBe('steady');
+  });
+
   it('works cleanly across all 6 brewing methods with exact vesselType and derived intensityRatios', () => {
     const expectedVessels = {
       v60: 'cone_v60',

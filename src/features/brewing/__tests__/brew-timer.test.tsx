@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { useState } from 'react';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { calculateScaledRecipe } from '../../../domain/brewing';
@@ -78,16 +78,18 @@ function harness(opts: { wakeSupported?: boolean } = {}) {
 function TimerUnderTest({
   h,
   espressoMode = false,
+  startEnabled = true,
 }: {
   readonly h: ReturnType<typeof harness>;
   readonly espressoMode?: boolean;
+  readonly startEnabled?: boolean;
 }) {
   const [phase, setPhase] = useState(0);
   return (
     <BrewTimer
       recipe={espressoMode ? espressoRecipe : v60Recipe}
       isEspresso={espressoMode}
-      isStartEnabled
+      isStartEnabled={startEnabled}
       previewPhaseIndex={phase}
       onPreviewPhaseChange={setPhase}
       clock={h.clock}
@@ -159,6 +161,12 @@ describe('BrewTimer (variant B live panel)', () => {
     expect(screen.getByRole('button', { name: /reanudar/i })).toBeInTheDocument();
     expect(h.wakeCalls).toContain('release');
     expect(screen.queryByText('Pantalla activa')).not.toBeInTheDocument();
+    // C-19: the scene freezes its loops (stirring, drips) while paused and resumes with the timer.
+    expect(document.querySelector('.brew-scene')?.getAttribute('data-paused')).toBe('true');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /reanudar/i }));
+    });
+    expect(document.querySelector('.brew-scene')?.getAttribute('data-paused')).toBe('false');
   });
 
   it('reset returns to 00:00 on phase 1', async () => {
@@ -169,6 +177,11 @@ describe('BrewTimer (variant B live panel)', () => {
     h.advance(90_000);
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /reiniciar a 00:00/i }));
+    });
+    // C-17 D-10: the first tap only asks for confirmation
+    expect(total()).toBe('01:30');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /tocá de nuevo para reiniciar/i }));
     });
     expect(total()).toBe('00:00');
     expect(countdown()).toBe('00:45');
@@ -293,6 +306,194 @@ describe('BrewTimer (variant B live panel)', () => {
     fireEvent.click(screen.getByRole('button', { name: /siguiente fase/i }));
     expect(countdown()).toBe('01:15');
     expect(screen.getByRole('button', { name: /iniciar extracción/i })).toBeInTheDocument();
+  });
+
+  describe('tappable dial and two-tap reset (C-17 D-06 / D-10)', () => {
+    const dial = () => screen.getByRole('button', { name: /^Reloj:/ });
+
+    it('starts, pauses and resumes from the dial, with a short hint', async () => {
+      render(<TimerUnderTest h={h} />);
+      expect(dial()).toHaveAccessibleName('Reloj: tocá para empezar');
+      expect(screen.getByText('Tocá para empezar')).toBeInTheDocument();
+      await act(async () => {
+        fireEvent.click(dial());
+      });
+      h.advance(10_000);
+      expect(total()).toBe('00:10');
+      expect(dial()).toHaveAccessibleName('Reloj: tocá para hacer una pausa');
+      expect(screen.getByText('Tocá para pausar')).toBeInTheDocument();
+      await act(async () => {
+        fireEvent.click(dial());
+      });
+      h.advance(10_000);
+      expect(total()).toBe('00:10');
+      expect(dial()).toHaveAccessibleName('Reloj: tocá para seguir');
+      await act(async () => {
+        fireEvent.click(dial());
+      });
+      h.advance(5_000);
+      expect(total()).toBe('00:15');
+    });
+
+    it('disables the dial while the dose is invalid', () => {
+      render(<TimerUnderTest h={h} startEnabled={false} />);
+      expect(dial()).toBeDisabled();
+    });
+
+    it('disables the dial once the brew is complete', async () => {
+      render(<TimerUnderTest h={h} />);
+      await act(async () => {
+        fireEvent.click(dial());
+      });
+      h.advance(250_000);
+      expect(screen.getByText('Preparación lista')).toBeInTheDocument();
+      expect(dial()).toBeDisabled();
+    });
+
+    it('reverts the reset confirmation after 3 seconds without resetting', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        render(<TimerUnderTest h={h} />);
+        await act(async () => {
+          fireEvent.click(dial());
+        });
+        h.advance(20_000);
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: /reiniciar a 00:00/i }));
+        });
+        expect(screen.getByRole('button', { name: /tocá de nuevo para reiniciar/i })).toBeInTheDocument();
+        act(() => {
+          vi.advanceTimersByTime(3_100);
+        });
+        expect(screen.getByRole('button', { name: /reiniciar a 00:00/i })).toBeInTheDocument();
+        expect(total()).toBe('00:20');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  describe('sticky start bar (C-17 D-07)', () => {
+    let observerCallback: ((entries: { isIntersecting: boolean }[]) => void) | null = null;
+
+    beforeEach(() => {
+      observerCallback = null;
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+            observerCallback = cb;
+          }
+          observe() {}
+          disconnect() {}
+          unobserve() {}
+        }
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const setTimerVisible = (visible: boolean) =>
+      act(() => {
+        observerCallback?.([{ isIntersecting: visible }]);
+      });
+
+    it('appears while idle with a valid dose and the timer off screen, and starts the brew', async () => {
+      render(<TimerUnderTest h={h} />);
+      setTimerVisible(false);
+      const barButton = screen.getByRole('button', { name: /^iniciar 3:30$/i });
+      await act(async () => {
+        fireEvent.click(barButton);
+      });
+      h.advance(5_000);
+      expect(total()).toBe('00:05');
+      expect(screen.queryByRole('button', { name: /^iniciar 3:30$/i })).toBeNull();
+    });
+
+    it('hides when the timer comes into view or the dose is invalid', () => {
+      const { unmount } = render(<TimerUnderTest h={h} />);
+      setTimerVisible(false);
+      expect(screen.getByRole('button', { name: /^iniciar 3:30$/i })).toBeInTheDocument();
+      setTimerVisible(true);
+      expect(screen.queryByRole('button', { name: /^iniciar 3:30$/i })).toBeNull();
+      unmount();
+
+      render(<TimerUnderTest h={harness()} startEnabled={false} />);
+      setTimerVisible(false);
+      expect(screen.queryByRole('button', { name: /^iniciar 3:30$/i })).toBeNull();
+    });
+  });
+
+  describe('swipe preview of other steps (C-17 D-08)', () => {
+    const card = () => screen.getByTestId('brew-timer-card');
+    const swipe = (dx: number) => {
+      fireEvent.pointerDown(card(), { pointerId: 1, clientX: 300, clientY: 100, button: 0 });
+      fireEvent.pointerMove(card(), { pointerId: 1, clientX: 300 + dx / 2, clientY: 102 });
+      fireEvent.pointerMove(card(), { pointerId: 1, clientX: 300 + dx, clientY: 103 });
+      fireEvent.pointerUp(card(), { pointerId: 1, clientX: 300 + dx, clientY: 103 });
+    };
+    const startRun = async () => {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /iniciar extracción/i }));
+      });
+    };
+
+    it('previews the next step while running without moving the clock', async () => {
+      render(<TimerUnderTest h={h} />);
+      await startRun();
+      h.advance(5_000);
+      act(() => swipe(-160));
+      expect(screen.getByText('Vista previa · Paso 2')).toBeInTheDocument();
+      expect(card()).toHaveTextContent('Primer vertido');
+      expect(screen.getByText(/fase 1 de 4/i)).toBeInTheDocument();
+      expect(total()).toBe('00:05');
+    });
+
+    it('returns to the active step on demand, after 5 s, or when the phase changes', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        render(<TimerUnderTest h={h} />);
+        await startRun();
+        act(() => swipe(-160));
+        fireEvent.click(screen.getByRole('button', { name: 'Volver al paso actual' }));
+        expect(screen.queryByText(/Vista previa/)).toBeNull();
+
+        act(() => swipe(-160));
+        act(() => {
+          vi.advanceTimersByTime(5_100);
+        });
+        expect(screen.queryByText(/Vista previa/)).toBeNull();
+
+        act(() => swipe(-160));
+        h.advance(46_000);
+        expect(screen.queryByText(/Vista previa/)).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('changes the previewed phase while idle, like the arrows', () => {
+      render(<TimerUnderTest h={h} />);
+      act(() => swipe(-160));
+      expect(screen.getByText(/fase 2 de 4/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Vista previa/)).toBeNull();
+    });
+
+    it('resists at the edges without changing step', () => {
+      render(<TimerUnderTest h={h} />);
+      act(() => swipe(160));
+      expect(screen.getByText(/fase 1 de 4/i)).toBeInTheDocument();
+    });
+
+    it('ignores mostly vertical drags so the page can scroll', () => {
+      render(<TimerUnderTest h={h} />);
+      fireEvent.pointerDown(card(), { pointerId: 1, clientX: 300, clientY: 100, button: 0 });
+      fireEvent.pointerMove(card(), { pointerId: 1, clientX: 305, clientY: 180 });
+      fireEvent.pointerUp(card(), { pointerId: 1, clientX: 305, clientY: 180 });
+      expect(screen.getByText(/fase 1 de 4/i)).toBeInTheDocument();
+    });
   });
 });
 

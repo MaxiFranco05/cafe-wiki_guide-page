@@ -95,9 +95,12 @@ function deriveSvgDirective(
 ): SvgStageDirective {
   const vesselType = METHOD_VESSEL_MAP[methodId];
 
+  // Espresso preinfusion shows first drops (the cup has no kettle spiral); filter blooms pour in a spiral.
   const pourStream: SvgStageDirective['pourStream'] =
     phaseType === 'bloom'
-      ? 'spiral'
+      ? vesselType === 'portafilter_espresso'
+        ? 'gentle'
+        : 'spiral'
       : phaseType === 'pour' || phaseType === 'espresso_shot'
         ? 'steady'
         : 'none';
