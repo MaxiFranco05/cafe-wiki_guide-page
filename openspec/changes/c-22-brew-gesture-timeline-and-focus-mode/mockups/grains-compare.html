@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-22 Granos: hoy y optimizado — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <link rel="stylesheet" href="assets/brew-scene.css" />
+  <script src="assets/grain-frames.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px 12px 48px; display: grid; gap: 16px; }
+    @media (min-width: 1024px) { main { padding: 32px 24px 64px; } }
+    header h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    header p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); max-width: 880px; line-height: 1.5; }
+    header a { color: var(--accent-gold); font-size: 13px; font-weight: 600; }
+
+    /* Summary: what each column is, in one card each. */
+    .summary { display: grid; gap: 8px; grid-template-columns: 1fr; }
+    @media (min-width: 820px) { .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .vcard { border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-surface); padding: 12px 14px; display: grid; gap: 6px; }
+    .vcard.v-a { border-color: var(--border-strong); }
+    .vcard.v-b { border-color: var(--status-optimal); }
+    .vcard h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .vcard dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; line-height: 1.4; }
+    .vcard dt { color: var(--text-muted); font-weight: 600; }
+    .vcard dd { margin: 0; color: var(--text-secondary); }
+    .vcard dd b { color: var(--text-primary); }
+    .vcard .pick { font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--status-optimal); margin-left: auto; }
+
+    .badge { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 6px;
+      font: 800 11px var(--font-mono); letter-spacing: .06em; border: 1px solid currentColor; }
+    .badge.v-today { color: var(--status-warning); }
+    .badge.v-a { color: var(--text-secondary); }
+    .badge.v-b { color: var(--status-optimal); }
+
+    .controls { position: sticky; top: 0; z-index: 5; display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border-subtle);
+      border-radius: 14px; background: var(--bg-surface); }
+    .controls .line { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg button { font: 600 12.5px var(--font-sans); color: var(--text-secondary); background: transparent; border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+    .seg button[aria-pressed='true'] { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .seg button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+    .controls small { font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .colbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 12px; color: var(--text-secondary); }
+    .colbar div { display: flex; gap: 6px; align-items: center; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot.hot { background: var(--status-warning); }
+    .dot.step { background: var(--status-optimal); }
+    .dot.start { background: var(--accent-gold); }
+    .dot.dot-ring { background: transparent; border: 2px solid var(--text-secondary); }
+
+    .row { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px; display: grid; gap: 10px; }
+    .row h2 { margin: 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+    .row h2 small { font: 600 11px var(--font-mono); letter-spacing: .04em; color: var(--text-muted); }
+    .tag { font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .tag.is-change { color: var(--status-optimal); border-color: var(--status-optimal); }
+    .row > p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .row > p b { color: var(--text-primary); }
+
+    .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .cell { display: grid; gap: 6px; align-content: start; border-radius: 12px; }
+    .stage { position: relative; display: grid; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--border-subtle);
+      background: radial-gradient(circle at 50% 30%, var(--bg-timer-radial-top), transparent 65%), var(--bg-timer-deep); overflow: hidden; }
+    .cell.v-today .stage { border-color: color-mix(in srgb, var(--status-warning) 55%, transparent); }
+    .cell.v-b .stage { border-color: color-mix(in srgb, var(--status-optimal) 55%, transparent); }
+    .stage > * { grid-area: 1 / 1; }
+    .zoom { display: grid; transform-origin: 0 0; }
+    .zoom > * { grid-area: 1 / 1; }
+    .stage .brew-scene { width: 100%; height: 100%; }
+    .stage .brew-scene svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+    .stage .badge { position: absolute; top: 6px; left: 6px; z-index: 2; background: var(--bg-timer-deep); }
+    .ring { position: absolute; right: 6px; bottom: 6px; width: 24%; aspect-ratio: 1; z-index: 2; }
+    .ring circle { fill: none; stroke-width: 5; }
+    .ring .track { stroke: var(--border-subtle); }
+    .ring .arc { stroke: var(--text-secondary); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+    .ghost { opacity: .95; pointer-events: none; }
+    .ghost svg { visibility: hidden; }
+    .ghost [data-primitive='grains'], .ghost [data-primitive='grains'] * { visibility: visible; }
+    .ghost .scene-grain { stroke: var(--accent-gold); }
+    .marks .is-hot .scene-grain { stroke: var(--status-warning); }
+    .marks .is-step .scene-grain { stroke: var(--status-optimal); }
+    .still { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 4px 6px; font: 600 10.5px var(--font-mono); text-align: center;
+      color: var(--text-secondary); background: color-mix(in srgb, var(--bg-timer-deep) 80%, transparent); }
+
+    .cap { font-size: 12px; line-height: 1.4; color: var(--text-secondary); display: grid; gap: 4px; }
+    .cap .see b { color: var(--text-primary); }
+    .cap .inside { color: var(--text-muted); }
+    .meter { display: grid; gap: 3px; }
+    .meter .bar { height: 6px; border-radius: 999px; background: var(--border-subtle); overflow: hidden; }
+    .meter .bar i { display: block; height: 100%; border-radius: 999px; background: var(--status-warning); }
+    .cell.v-a .meter .bar i { background: var(--text-secondary); }
+    .cell.v-b .meter .bar i { background: var(--status-optimal); }
+    .meter span { font: 600 11px var(--font-mono); color: var(--text-muted); }
+    .meter span b { color: var(--text-primary); font-size: 12.5px; }
+
+    @media (max-width: 560px) {
+      .controls { position: static; }
+      .ring { width: 34%; }
+      .ring circle { stroke-width: 6; }
+      .cap .inside { display: none; }
+      .colbar .full { display: none; }
+    }
+    .notes { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; padding-left: 18px; margin: 0; }
+    .notes b { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Granos en el agua: hoy y con la optimización</h1>
+      <p>La escena real de la app (código de la v1.1.0, prensa francesa estándar), dibujada tres veces: <b>Hoy</b>, <b>A</b> y <b>B</b>. La idea es que <b>el dibujo casi no cambie</b>: lo que cambia es cuánto trabaja el teléfono, y eso se nota en la fluidez. Por eso esta página muestra tres cosas que a simple vista no se ven: qué granos se animan, cómo se mueve cada uno y a cuántos cuadros por segundo anda.</p>
+      <p><a href="focus.html">Modo foco</a> · <a href="steps-motion.html">Animación de los pasos</a> · <a href="scene-rhythm.html">Ritmo de la escena</a></p>
+    </header>
+
+    <section class="summary" aria-label="Qué es cada columna">
+      <article class="vcard v-today">
+        <h2><span class="badge v-today">HOY</span> Como está la v1.1.0</h2>
+        <dl>
+          <dt>Se ve</dt><dd>En los reposos cada grano gira <b>una vuelta por minuto</b>, suave.</dd>
+          <dt>Por dentro</dt><dd>Cada grano es <b>una animación propia</b> (hasta 175) y el teléfono redibuja toda la escena <b>60 veces por segundo</b>.</dd>
+          <dt>Inmersión</dt><dd><b>26</b> cuadros/s en un teléfono lento.</dd>
+        </dl>
+      </article>
+      <article class="vcard v-a">
+        <h2><span class="badge v-a">A</span> Quietos en reposo</h2>
+        <dl>
+          <dt>Se ve</dt><dd>En los reposos los granos <b>no giran</b>. Es el único cambio visible.</dd>
+          <dt>Por dentro</dt><dd><b>Cero</b> animaciones en reposo.</dd>
+          <dt>Inmersión</dt><dd><b>86</b> cuadros/s.</dd>
+        </dl>
+      </article>
+      <article class="vcard v-b">
+        <h2><span class="badge v-b">B</span> Giro a pasitos <span class="pick">Recomendada</span></h2>
+        <dl>
+          <dt>Se ve</dt><dd><b>Igual que hoy</b>: una vuelta por minuto. Si mirás de cerca, el grano avanza a pasitos de 2,4°.</dd>
+          <dt>Por dentro</dt><dd>Un solo giro para todos, que se actualiza <b>2 o 3 veces por segundo</b>.</dd>
+          <dt>Inmersión</dt><dd><b>91</b> cuadros/s.</dd>
+        </dl>
+      </article>
+    </section>
+
+    <div class="controls" role="group" aria-label="Controles de la comparación">
+      <div class="line">
+        <small>Estado</small>
+        <div class="seg" id="state">
+          <button type="button" data-v="idle">Sin iniciar</button>
+          <button type="button" data-v="run">En marcha</button>
+          <button type="button" data-v="paused">En pausa</button>
+          <button type="button" data-v="reduced">Movimiento reducido</button>
+          <button type="button" data-v="done">Completado</button>
+        </div>
+      </div>
+      <div class="line">
+        <small>Velocidad</small>
+        <div class="seg" id="speed">
+          <button type="button" data-v="1">×1 real</button>
+          <button type="button" data-v="10">×10</button>
+          <button type="button" data-v="60">×60 (1 min en 1 s)</button>
+        </div>
+        <small>Vista</small>
+        <div class="seg" id="zoom">
+          <button type="button" data-v="1">Lupa en granos</button>
+          <button type="button" data-v="0">Escena completa</button>
+        </div>
+      </div>
+      <div class="line">
+        <small>Mostrar</small>
+        <div class="seg" id="show">
+          <button type="button" data-v="marks">Qué se anima</button>
+          <button type="button" data-v="trail">Rastro desde el inicio</button>
+          <button type="button" data-v="plain">Como en la app</button>
+        </div>
+        <small>Fluidez</small>
+        <div class="seg" id="sim">
+          <button type="button" data-v="1">Simular teléfono lento</button>
+          <button type="button" data-v="0">Tu pantalla</button>
+        </div>
+      </div>
+      <div class="colbar" aria-hidden="true">
+        <div><span class="badge v-today">HOY</span><span class="full">v1.1.0</span></div>
+        <div><span class="badge v-a">A</span><span class="full">Quietos</span></div>
+        <div><span class="badge v-b">B</span><span class="full">A pasitos</span></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div id="rows" style="display:grid;gap:12px"></div>
+
+    <ul class="notes">
+      <li><b>Cuadros por segundo</b>: build de producción, teléfono 390×844 con el procesador 4 veces más lento (CDP), medido el 2026-12-12 en la app real con cada variante. Varía unos ±10 entre corridas.</li>
+      <li><b>Simular teléfono lento</b>: cada columna se redibuja solo a sus cuadros por segundo medidos, para que veas los saltos. El aro gris de abajo a la derecha da una vuelta cada 3 s, como el aro del temporizador: ahí es donde más se nota. Tu pantalla muestra como máximo 60 (o 120) cuadros por segundo.</li>
+      <li><b>B en la app</b>: el ángulo se calcularía en cada actualización de la escena (hasta 8 por segundo, menos en fases largas). Acá se simula con un paso cada 400 ms.</li>
+      <li><b>En pausa, movimiento reducido y completado</b> se ven igual en las tres: hoy ya se congela todo.</li>
+      <li><b>La cuchara</b> (romper costra hoy) no mejora con esto: es la optimización 2 (separar en capas lo que se mueve), que no cambia el dibujo.</li>
+    </ul>
+  </main>
+
+  <script>
+    (function () {
+      var F = window.GRAIN_FRAMES;
+      var REST = {
+        see: ['Giran 1 vuelta por minuto, suave', 'Quietos, no giran', 'Giran 1 vuelta por minuto, a pasitos'],
+        inside: ['{n} animaciones, redibujadas 60 veces/s', 'Ninguna animación', 'Un solo giro, 2 o 3 veces/s'],
+      };
+      var ROWS = [
+        { key: 'press-pour', title: 'Vertido', range: '0:00–0:30', change: false,
+          text: 'Los granos giran con el chorro, una vuelta cada 9 s. <b>No es reposo: las tres son iguales.</b>',
+          same: 'Giran con el chorro', fps: { run: [55, 55, 55] }, fpsText: { run: ['42–69', '42–69', '42–69'] } },
+        { key: 'press-steep', title: 'Inmersión', range: '0:30–4:00', change: true,
+          text: 'Reposo de 3:30, el paso más largo. <b>Acá está la diferencia:</b> mirá los granos marcados y el aro con la fluidez simulada.',
+          fps: { idle: [30, 121, 115], run: [26, 86, 91] } },
+        { key: 'press-break', title: 'Romper costra (hoy, cuchara 60 s)', range: '4:00–5:00', change: false,
+          text: 'La cuchara revuelve y los granos giran rápido. <b>No es reposo: las tres son iguales</b> (lo mejora la optimización 2).',
+          same: 'Giran rápido con la cuchara', fps: { run: [24, 24, 24] } },
+        { key: 'press-break-rest', title: 'Romper costra · reposo con C-22', range: '4:10–5:00', change: true,
+          text: 'Con C-22 la cuchara dura 10 s y los 50 s restantes son reposo, así que <b>cambia igual que la inmersión</b>. Cuadros por segundo estimados.',
+          fps: { run: [26, 86, 91] }, fpsText: { run: ['≈26', '≈86', '≈91'] } },
+        { key: 'press-plunge', title: 'Prensado', range: '5:00–5:15', change: true,
+          text: 'El émbolo baja y los granos siguen en reposo. <b>Es donde hoy más se traba</b>: 8 cuadros por segundo.',
+          fps: { run: [8, 31, 37] } },
+      ];
+      var VARIANTS = [
+        { id: 'today', badge: 'HOY' },
+        { id: 'a', badge: 'A' },
+        { id: 'b', badge: 'B' },
+      ];
+      var params = new URLSearchParams(location.search);
+      var opts = {
+        state: params.get('state') || 'run',
+        speed: +(params.get('speed') || 10),
+        zoom: params.get('zoom') !== '0',
+        show: params.get('show') || 'marks',
+        sim: params.get('sim') !== '0',
+      };
+      var capture = params.get('capture') === '1';
+      var captureT = +(params.get('t') || 15) * 1000;
+      var STEP_MS = 400, REST_MS = 60000, RING_MS = 3000;
+      var cells = [], raf = 0, t0 = 0;
+
+      function isRest(g) { return parseInt(g.style.getPropertyValue('--spin'), 10) >= REST_MS; }
+      function moving() { return opts.state === 'idle' || opts.state === 'run'; }
+      function frameFor(row) {
+        if (opts.state === 'done') return F['press-done'];
+        return F[row.key + (opts.state === 'idle' ? '-idle' : '-run')];
+      }
+      function angleAt(ms) { return (Math.floor(ms / STEP_MS) * STEP_MS / REST_MS) * 360; }
+
+      function prepare(holder, variant, ghost) {
+        var scene = holder.querySelector('.brew-scene');
+        var frozen = opts.state === 'paused' || opts.state === 'done' || ghost;
+        scene.setAttribute('data-paused', frozen ? 'true' : 'false');
+        scene.setAttribute('data-reduced-motion', opts.state === 'reduced' ? 'true' : 'false');
+        var rest = 0, steps = [];
+        scene.querySelectorAll('.scene-spin').forEach(function (g) {
+          if (!isRest(g)) return;
+          rest++;
+          if (variant === 'today') { g.classList.add('is-hot'); return; }
+          g.style.animation = 'none';
+          if (variant === 'b') { g.classList.add('is-step'); steps.push(g); }
+        });
+        if (ghost) scene.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = 0; });
+        return { rest: rest, steps: steps, scene: scene };
+      }
+
+      function ringSvg() {
+        return '<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/>' +
+          '<circle class="arc" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>';
+      }
+
+      function legend() {
+        var parts = [];
+        if (opts.show === 'marks') parts.push('<span><i class="dot hot"></i>grano con animación propia, 60 veces/s</span>',
+          '<span><i class="dot step"></i>grano que gira a pasitos, 2 o 3 veces/s</span>', '<span>sin color: quieto o no es reposo</span>');
+        if (opts.show === 'trail') parts.push('<span><i class="dot start"></i>dónde estaba cada grano al empezar</span>',
+          '<span>marrón: dónde está ahora (si giró, se ven dos puntos)</span>');
+        if (moving()) parts.push('<span><i class="dot dot-ring"></i>aro de prueba: fluidez' + (opts.sim ? ' simulada con los cuadros/s medidos' : ' de tu pantalla') + '</span>');
+        document.getElementById('legend').innerHTML = parts.join('');
+      }
+
+      function zoomTo(cell) {
+        var zoom = cell.zoomEl;
+        zoom.style.transform = '';
+        if (!opts.zoom) return;
+        var grains = cell.nowEl.querySelector("[data-primitive='grains']");
+        if (!grains) return;
+        var s = cell.stageEl.getBoundingClientRect(), g = grains.getBoundingClientRect();
+        if (g.width < 4 || g.height < 4) return;
+        var pad = 1.25;
+        var k = Math.min(3.2, s.width / (g.width * pad), s.height / (g.height * pad));
+        if (k <= 1.05) return;
+        var cx = g.left + g.width / 2 - s.left, cy = g.top + g.height / 2 - s.top;
+        zoom.style.transform = 'translate(' + (s.width / 2 - cx * k) + 'px,' + (s.height / 2 - cy * k) + 'px) scale(' + k + ')';
+      }
+
+      function paint(cell, elapsed) {
+        var ms = elapsed * opts.speed;
+        if (opts.sim || capture) cell.anims.forEach(function (a) { a.currentTime = ms; });
+        var deg = angleAt(ms).toFixed(2);
+        cell.steps.forEach(function (g) { g.style.transform = 'rotate(' + deg + 'deg)'; });
+        cell.arc.setAttribute('stroke-dashoffset', String(100 - ((elapsed % RING_MS) / RING_MS) * 100));
+      }
+
+      function loop(now) {
+        var elapsed = now - t0;
+        cells.forEach(function (c) {
+          var gap = opts.sim && c.fps ? 1000 / c.fps : 0;
+          if (now - c.last >= gap - 2) { c.last = now; paint(c, elapsed); }
+        });
+        raf = requestAnimationFrame(loop);
+      }
+
+      function build() {
+        cancelAnimationFrame(raf);
+        cells = [];
+        var rows = document.getElementById('rows');
+        rows.innerHTML = '';
+        ROWS.forEach(function (row) {
+          var el = document.createElement('section');
+          el.className = 'row';
+          var mode = opts.state === 'idle' ? 'idle' : 'run';
+          var fps = row.fps[mode];
+          var fpsText = (row.fpsText && row.fpsText[mode]) || (fps && fps.map(String));
+          var change = row.change && moving() && !!fps;
+          el.innerHTML = '<h2>' + row.title + ' <small>' + row.range + '</small>' +
+            '<span class="tag' + (change ? ' is-change' : '') + '">' + (change ? 'Cambia' : 'Igual en las tres') + '</span></h2>' +
+            '<p>' + row.text + '</p><div class="cols"></div>';
+          var cols = el.querySelector('.cols');
+          VARIANTS.forEach(function (v, i) {
+            var cell = document.createElement('div');
+            cell.className = 'cell v-' + v.id;
+            var stage = document.createElement('div');
+            stage.className = 'stage';
+            var zoom = document.createElement('div');
+            zoom.className = 'zoom' + (opts.show === 'marks' && moving() ? ' marks' : '');
+            if (opts.show === 'trail') {
+              var ghost = document.createElement('div');
+              ghost.className = 'ghost';
+              ghost.innerHTML = frameFor(row);
+              zoom.appendChild(ghost);
+              prepare(ghost, v.id, true);
+            }
+            var now = document.createElement('div');
+            now.className = 'now';
+            now.innerHTML = frameFor(row);
+            zoom.appendChild(now);
+            var info = prepare(now, v.id, false);
+            stage.appendChild(zoom);
+            stage.insertAdjacentHTML('beforeend', '<span class="badge v-' + v.id + '">' + v.badge + '</span>');
+            if (moving()) stage.insertAdjacentHTML('beforeend', ringSvg());
+            else stage.insertAdjacentHTML('beforeend', '<span class="still">Quieto · igual en las tres</span>');
+            cell.appendChild(stage);
+
+            var see, inside;
+            if (!moving()) { see = opts.state === 'reduced' ? 'Sin movimiento (preferencia del sistema)' : 'Todo congelado'; inside = 'Ninguna animación en las tres'; }
+            else if (row.change && info.rest) { see = REST.see[i]; inside = REST.inside[i].replace('{n}', info.rest); }
+            else { see = row.same || 'Igual en las tres'; inside = 'Igual en las tres'; }
+            var cap = '<div class="cap"><div class="see"><b>' + see + '</b></div><div class="inside">' + inside + '</div>';
+            if (moving() && fps) {
+              cap += '<div class="meter"><div class="bar"><i style="width:' + Math.min(100, fps[i] / 121 * 100).toFixed(0) + '%"></i></div>' +
+                '<span><b>' + fpsText[i] + '</b> cuadros/s</span></div>';
+            } else if (moving()) {
+              cap += '<div class="meter"><span>sin medir en este estado</span></div>';
+            }
+            cell.insertAdjacentHTML('beforeend', cap + '</div>');
+            cols.appendChild(cell);
+
+            cells.push({ stageEl: stage, zoomEl: zoom, nowEl: now, steps: info.steps, fps: fps ? fps[i] : 0, last: -1e9,
+              anims: info.scene.getAnimations({ subtree: true }), arc: stage.querySelector('.ring .arc') });
+          });
+          rows.appendChild(el);
+        });
+        legend();
+        requestAnimationFrame(function () {
+          cells.forEach(zoomTo);
+          if (!moving()) return;
+          if (capture) { cells.forEach(function (c) { c.anims.forEach(function (a) { a.pause(); }); paint(c, captureT / opts.speed); }); return; }
+          cells.forEach(function (c) { c.anims.forEach(function (a) { if (opts.sim) a.pause(); else { a.playbackRate = opts.speed; a.play(); } }); });
+          t0 = performance.now();
+          raf = requestAnimationFrame(loop);
+        });
+      }
+
+      function wire(id, key, parse) {
+        var group = document.getElementById(id);
+        function sync() { group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(parse(b.dataset.v) === opts[key])); }); }
+        group.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          opts[key] = parse(b.dataset.v); sync(); build();
+        });
+        sync();
+      }
+      wire('state', 'state', function (v) { return v; });
+      wire('speed', 'speed', function (v) { return +v; });
+      wire('zoom', 'zoom', function (v) { return v === '1'; });
+      wire('show', 'show', function (v) { return v; });
+      wire('sim', 'sim', function (v) { return v === '1'; });
+      var resizeT = 0;
+      addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { cells.forEach(zoomTo); }, 150); });
+      build();
+    })();
+  </script>
+</body>
+</html>

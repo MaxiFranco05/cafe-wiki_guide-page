@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-22 Animación de los pasos — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <link rel="stylesheet" href="assets/brew-timer.css" />
+  <link rel="stylesheet" href="assets/upcoming.css" />
+  <script src="assets/upcoming-motion.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    .timer-panel-surface {
+      background:
+        radial-gradient(circle at 50% 18%, var(--bg-timer-radial-top), transparent 58%),
+        linear-gradient(175deg, var(--bg-dark-card) 0%, var(--bg-timer-deep) 55%, var(--bg-canvas) 100%);
+    }
+    main { max-width: 1320px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
+    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    header p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); max-width: 820px; line-height: 1.5; }
+    header a { color: var(--accent-gold); font-size: 13px; font-weight: 600; }
+    .rules { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-secondary); line-height: 1.6; max-width: 900px; }
+    .rules b { color: var(--text-primary); }
+
+    .case { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+    .case h2 { margin: 0; font-size: 16px; }
+    .case h2 small { display: inline-block; margin-left: 8px; font: 600 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-gold); }
+    .case > p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .strip { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 1024px) { .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } main { padding: 32px 24px 64px; } }
+    .cell { display: grid; gap: 6px; align-content: start; }
+    .cell > b { font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .cell.live > b { color: var(--accent-gold); }
+
+    /* Mini focus panel: same classes as the timer, reduced to head + card + list. */
+    .mini.brew-timer { position: relative; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px; gap: 8px; }
+    .mini .brew-timer-upcoming { display: flex; }
+    .mini-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 700 10.5px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-gold); }
+    .mini-head span { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .mini .brew-timer-card { padding: 10px 12px; }
+    .mini .brew-timer-card h2 { font-size: 15px; }
+    .mini .brew-timer-card p { font-size: 12px; }
+    .mini .brew-timer-upcoming li { font-size: 12.5px; grid-template-columns: 36px 1fr auto; gap: 6px; padding: 0 6px; }
+    .mini .brew-timer-upcoming li span, .mini .brew-timer-upcoming li em { font-size: 11px; }
+    .mini .brew-timer-last { font-size: 12.5px; }
+    .mini-done { display: none; text-align: center; padding: 12px; border-radius: 14px; border: 1px solid var(--status-optimal); background: var(--status-optimal-bg); }
+    .mini-done b { display: block; font-size: 15px; }
+    .mini-done span { font-size: 12px; color: var(--text-secondary); }
+    .mini.is-done .mini-done { display: block; }
+    .mini.is-done .brew-timer-card { display: none; }
+    .note { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="focus.html?state=running&amp;focus=1&amp;demo=1">← Modo foco (con demo que avanza sola)</a>
+      <h1>Pasos siguientes: animación por estado</h1>
+      <p>La lista ya no tiene scroll: muestra solo las filas enteras que entran (44 px cada una) y, cuando termina un paso, sube. Cada fila de esta página congela la animación en 120, 180 y 240 ms; la última columna la repite en vivo.</p>
+      <ul class="rules">
+        <li><b>Duración:</b> 360 ms con <code>--ease-in-out</code>, para que la subida se lea como un solo movimiento tranquilo; la fila que sale se apaga en los primeros 216 ms. Solo <code>transform</code> y <code>opacity</code>.</li>
+        <li><b>Tarjeta:</b> cambia al paso nuevo con el destello dorado que ya usa la app (SU-02).</li>
+        <li><b>Cuántas filas:</b> las que entran en el alto libre; se recalcula al girar el teléfono o cambiar el tamaño de la ventana. Nunca se ve media fila.</li>
+        <li><b>Cuándo no se mueve:</b> en pausa (el reloj no avanza) y al deslizar la tarjeta para espiar otro paso: la lista sigue el paso activo, no la vista previa.</li>
+      </ul>
+    </header>
+    <div id="cases"></div>
+  </main>
+
+  <script>
+  (() => {
+    const PHASES = [
+      { start: 0,   title: 'Pulso 1 (Bloom)', text: 'Verté 50 g en 10 s, hacé un swirl suave y dejá reposar hasta 0:45.', cum: 50 },
+      { start: 45,  title: 'Pulso 2', text: 'Verté 50 g en espiral hasta 100 g y dejá bajar un poco el nivel.', cum: 100 },
+      { start: 70,  title: 'Pulso 3', text: 'Verté 50 g constantes hasta alcanzar 150 g.', cum: 150 },
+      { start: 90,  title: 'Pulso 4', text: 'Agregá 50 g con caudal parejo hasta 200 g.', cum: 200 },
+      { start: 110, title: 'Pulso 5 + Swirl', text: 'Verté los últimos 50 g hasta 250 g y girá suavemente el V60.', cum: 250 },
+      { start: 125, title: 'Drawdown', text: 'Esperá el drenaje completo sobre una cama nivelada alrededor de 3:00.', cum: 250 },
+    ];
+    const CASES = [
+      { title: 'En marcha: termina un paso', tag: 'running', from: 1, to: 2,
+        text: 'El reloj llega al final de Pulso 2. La tarjeta pasa a Pulso 3 y la lista sube una fila: Pulso 3 se apaga arriba y entra Drawdown abajo.' },
+      { title: 'Flecha siguiente: dos pasos adelante', tag: 'running o pausa', from: 1, to: 3,
+        text: 'Saltar varios pasos sube la lista tantas filas como pasos se saltearon, en el mismo tiempo. Igual en pausa: el reloj salta al inicio del paso y sigue en pausa.' },
+      { title: 'Flecha anterior: un paso atrás', tag: 'running o pausa', from: 2, to: 1,
+        text: 'La lista baja: el paso que vuelve a estar pendiente entra desde arriba.' },
+      { title: 'Al último paso', tag: 'running', from: 4, to: 5,
+        text: 'Sale la última fila y en su lugar aparece "Último paso".' },
+      { title: 'Preparación lista', tag: 'completed', from: 5, to: 'done',
+        text: 'Al terminar, la lista se apaga y la tarjeta se reemplaza por el resumen de "Preparación lista", como hoy.' },
+      { title: 'Sin iniciar: vista previa con flechas o deslizando', tag: 'idle', from: 0, to: 1,
+        text: 'Antes de empezar, cambiar el paso de la vista previa mueve la lista igual, para que el modo foco sirva para repasar la receta.' },
+      { title: 'Movimiento reducido', tag: 'prefers-reduced-motion', from: 1, to: 2, reduced: true, frames: [0, 40, 70, 100],
+        text: 'Sin desplazamiento ni destello: la lista y la tarjeta cambian con un fundido de 140 ms.' },
+    ];
+    const LABEL = { running: 'En curso', paused: 'Pausado', idle: '', completed: 'Lista' };
+    const FRAMES = [0, 120, 180, 240];
+
+    function mini(caseDef, phaseIndex) {
+      const p = PHASES[phaseIndex];
+      const el = document.createElement('div');
+      el.className = 'mini brew-timer timer-panel-surface';
+      el.dataset.status = caseDef.tag === 'idle' ? 'idle' : 'running';
+      el.innerHTML = `
+        <div class="mini-head"><b class="t"></b><span class="c"></span></div>
+        <div class="brew-timer-card"><h2></h2><p></p></div>
+        <div class="mini-done" aria-hidden="true"><b>Preparación lista</b><span>03:00 · 250 ml · 1:16,7</span></div>
+        <section class="brew-timer-upcoming"><h3>Pasos siguientes</h3><div class="upcoming-viewport"><ol></ol></div></section>`;
+      const list = new UpcomingMotion.List(el.querySelector('.brew-timer-upcoming'), PHASES, { reduced: !!caseDef.reduced, fixedRows: 3 });
+      const show = (i) => {
+        const ph = PHASES[i];
+        el.querySelector('.t').textContent = `Fase ${i + 1} de ${PHASES.length}`;
+        el.querySelector('.c').textContent = caseDef.tag === 'idle' ? 'Vista previa' : `${Math.floor(ph.start / 60)}:${String(ph.start % 60).padStart(2, '0')}`;
+        el.querySelector('.brew-timer-card h2').textContent = ph.title;
+        el.querySelector('.brew-timer-card p').textContent = ph.text;
+      };
+      show(phaseIndex);
+      list.set(phaseIndex);
+      return { el, list, show };
+    }
+
+    /** Starts the transition of a mini panel and returns its animations. */
+    function transition(m, caseDef) {
+      const anims = [];
+      if (caseDef.to === 'done') {
+        m.el.classList.add('is-done');
+        m.el.dataset.status = 'completed';
+        m.el.querySelector('.mini-head .t').textContent = 'Preparación lista';
+        m.el.querySelector('.mini-head .c').textContent = '03:00';
+        anims.push(m.el.querySelector('.brew-timer-upcoming').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }));
+        anims.push(m.el.querySelector('.mini-done').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }));
+        return anims;
+      }
+      anims.push(...m.list.go(caseDef.to));
+      m.show(caseDef.to);
+      const card = m.el.querySelector('.brew-timer-card');
+      if (caseDef.reduced) anims.push(card.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 140, easing: 'linear', fill: 'both' }));
+      else anims.push(UpcomingMotion.flashCard(card));
+      return anims;
+    }
+
+    const root = document.getElementById('cases');
+    for (const c of CASES) {
+      const sec = document.createElement('section');
+      sec.className = 'case';
+      sec.innerHTML = `<h2>${c.title}<small>${c.tag}</small></h2><p>${c.text}</p><div class="strip"></div>`;
+      root.append(sec);
+      const strip = sec.querySelector('.strip');
+      const add = (label, live) => {
+        const cell = document.createElement('div');
+        cell.className = `cell ${live ? 'live' : ''}`;
+        cell.innerHTML = `<b>${label}</b>`;
+        strip.append(cell);
+        return cell;
+      };
+      // Frozen frames: before, 100 ms, 200 ms, after.
+      add('Antes').append(mini(c, c.from).el);
+      for (const t of (c.frames ?? FRAMES).slice(1)) {
+        const cell = add(`${t} ms`);
+        const m = mini(c, c.from);
+        cell.append(m.el);
+        requestAnimationFrame(() => transition(m, c).forEach((a) => { a.pause(); a.currentTime = Math.min(t, (a.effect.getComputedTiming().endTime ?? t)); }));
+      }
+      const after = add('Después');
+      if (c.to === 'done') {
+        const m = mini(c, c.from); after.append(m.el);
+        requestAnimationFrame(() => transition(m, c).forEach((a) => a.finish()));
+      } else {
+        after.append(mini(c, c.to).el);
+      }
+      // Live loop.
+      const liveCell = add('En vivo (se repite)', true);
+      const run = () => {
+        liveCell.querySelector('.mini')?.remove();
+        const m = mini(c, c.from);
+        liveCell.append(m.el);
+        setTimeout(() => transition(m, c), 900);
+      };
+      run();
+      setInterval(run, 2600);
+    }
+  })();
+  </script>
+</body>
+</html>

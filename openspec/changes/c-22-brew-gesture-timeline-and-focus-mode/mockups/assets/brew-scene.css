@@ -1,0 +1,302 @@
+/*
+ * C-19 brew scene. Layered orthographic camera driven by two custom properties written by
+ * useCameraTilt: --cam-sin and --cam-cos. Only transform and opacity animate (RN-UX-04).
+ * See openspec/changes/c-19-brew-scene-camera-tilt/design.md (D-03, guide).
+ */
+
+.brew-scene {
+  --cam-sin: 0.1736;
+  --cam-cos: 0.9848;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brew-scene svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.brew-scene .scene-zoom,
+.brew-scene .scene-disc,
+.brew-scene .scene-profile,
+.brew-scene .scene-spin,
+.brew-scene .scene-flip,
+.brew-scene .scene-stream,
+.brew-scene .scene-orbit,
+.brew-scene .scene-ripple,
+.brew-scene .scene-drop {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* Framing follows the tilt: kSide in side view, kTop in top view. */
+.brew-scene .scene-zoom {
+  transform: translate(100px, 100px)
+    scale(calc(var(--k-side) + (var(--k-top) - var(--k-side)) * var(--cam-sin) * var(--cam-sin)))
+    translate(-100px, -100px);
+}
+
+/* Horizontal plane at height --z, in plane coordinates (x across, y depth). */
+.brew-scene .scene-disc {
+  transform: translate(100px, calc(100px + (var(--z-mid) - var(--z)) * var(--cam-cos) * 1px))
+    scale(1, var(--cam-sin));
+}
+
+/* Vertical plane y = 0, in profile coordinates (x, -z). */
+.brew-scene .scene-profile {
+  transform: translate(100px, calc(100px + var(--z-mid) * var(--cam-cos) * 1px)) scale(1, var(--cam-cos));
+}
+
+/* Pour impact moves on the plane: depth offset shrinks toward the side view. */
+.brew-scene .scene-stream {
+  transform: translate(calc(var(--ix) * 1px), calc(var(--iy) * var(--cam-sin) * 1px));
+  /* No transform transition: the scene now updates ~8 times per second (useLiveSceneProgress), and
+     transform transitions on SVG make Chrome rasterize the layer, which looked blurry on each step. */
+  transition: opacity 240ms ease-out;
+}
+
+.brew-scene[data-tilting='true'] .scene-stream {
+  opacity: 0.35;
+}
+
+.brew-scene .scene-top-only {
+  opacity: clamp(0, calc((var(--cam-sin) - 0.35) * 1.6), 1);
+}
+
+.brew-scene .scene-side-fade {
+  opacity: calc(0.06 + 0.86 * var(--cam-cos));
+}
+
+.brew-scene .scene-flip {
+  transform-origin: 100px calc(100px + (var(--z-mid) - var(--pivot-z)) * var(--cam-cos) * 1px);
+  transform: rotate(var(--flip-deg));
+}
+
+/* Materials (design.md D-10): grounds < slurry < brewed coffee in luminance. */
+.brew-scene .mat-glass {
+  fill: var(--svg-vessel-stroke);
+}
+.brew-scene .mat-grounds {
+  fill: color-mix(in srgb, var(--svg-coffee-bed) 68%, var(--bg-canvas));
+}
+.brew-scene .mat-grounds-top {
+  fill: color-mix(in srgb, var(--svg-coffee-bed) 86%, var(--svg-vessel-stroke));
+}
+.brew-scene .mat-slurry {
+  fill: color-mix(in srgb, var(--svg-coffee-liquid) 48%, var(--svg-coffee-bed));
+}
+.brew-scene .mat-slurry-top {
+  fill: color-mix(in srgb, var(--svg-coffee-liquid) 62%, var(--svg-coffee-bed));
+}
+.brew-scene .mat-brew {
+  fill: var(--svg-coffee-liquid);
+}
+.brew-scene .mat-brew-top {
+  fill: color-mix(in srgb, var(--svg-coffee-liquid) 84%, var(--svg-vessel-stroke));
+}
+.brew-scene .mat-crema {
+  fill: var(--svg-coffee-crema);
+  fill-opacity: 0.88;
+}
+.brew-scene .mat-dark {
+  fill: var(--bg-dark-card);
+}
+.brew-scene .mat-wood {
+  fill: var(--accent-primary);
+}
+.brew-scene .mat-wood-top {
+  fill: color-mix(in srgb, var(--accent-primary) 80%, var(--svg-vessel-stroke));
+}
+.brew-scene .mat-paper {
+  fill: var(--svg-vessel-stroke);
+  fill-opacity: 0.85;
+}
+.brew-scene .mat-spoon {
+  fill: var(--accent-gold);
+}
+.brew-scene .line {
+  fill: none;
+  stroke: var(--svg-vessel-stroke);
+  stroke-width: 1.3px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.brew-scene .line-rim {
+  stroke-width: 1.5px;
+}
+.brew-scene .line-soft {
+  stroke-opacity: 0.35;
+  stroke-width: 1px;
+}
+.brew-scene .line-handle {
+  stroke-opacity: 0.7;
+  stroke-width: 2px;
+}
+.brew-scene .line-gold {
+  stroke: var(--accent-gold);
+}
+.brew-scene .line-wood {
+  stroke: var(--accent-primary);
+  stroke-width: 4.5px;
+}
+.brew-scene .line-water {
+  stroke: var(--svg-water-stream);
+}
+.brew-scene .line-crema {
+  stroke: var(--svg-coffee-crema);
+}
+.brew-scene .dot {
+  fill: none;
+  stroke-linecap: round;
+}
+.brew-scene .dot-water {
+  stroke: var(--svg-water-stream);
+}
+.brew-scene .dot-brew {
+  stroke: var(--svg-coffee-liquid);
+}
+.brew-scene .dot-crema {
+  stroke: var(--svg-coffee-crema);
+}
+.brew-scene .dot-gold {
+  stroke: var(--accent-gold);
+}
+.brew-scene .grain-dark {
+  stroke: color-mix(in srgb, var(--svg-coffee-bed) 60%, var(--bg-canvas));
+}
+.brew-scene .grain-bed {
+  stroke: var(--svg-coffee-bed);
+}
+.brew-scene .grain-warm {
+  stroke: color-mix(in srgb, var(--svg-coffee-bed) 70%, var(--accent-primary));
+}
+.brew-scene .scene-grain {
+  opacity: calc(1 - var(--depth) * var(--cam-sin) * var(--cam-sin));
+}
+
+/* Continuous motion. Disabled by prefers-reduced-motion and data-reduced-motion. */
+.brew-scene .scene-spin {
+  animation: brewSceneSpin var(--spin, 60s) linear infinite;
+}
+.brew-scene .scene-orbit {
+  animation: brewSceneOrbit 1.63s linear infinite;
+}
+.brew-scene .scene-ripple {
+  animation: brewSceneRipple 0.7s ease-out infinite;
+}
+.brew-scene .scene-drop {
+  animation: brewSceneDrop var(--drop-ms, 520ms) cubic-bezier(0.55, 0, 1, 0.45) infinite;
+  animation-delay: var(--drop-delay, 0ms);
+}
+.brew-scene .scene-bubble {
+  animation: brewSceneBubble 1.5s ease-in-out infinite;
+  animation-delay: var(--bubble-delay, 0ms);
+}
+
+@keyframes brewSceneSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brewSceneOrbit {
+  0% {
+    transform: translate(5px, 0);
+  }
+  12.5% {
+    transform: translate(3.54px, calc(3.54px * var(--cam-sin)));
+  }
+  25% {
+    transform: translate(0, calc(5px * var(--cam-sin)));
+  }
+  37.5% {
+    transform: translate(-3.54px, calc(3.54px * var(--cam-sin)));
+  }
+  50% {
+    transform: translate(-5px, 0);
+  }
+  62.5% {
+    transform: translate(-3.54px, calc(-3.54px * var(--cam-sin)));
+  }
+  75% {
+    transform: translate(0, calc(-5px * var(--cam-sin)));
+  }
+  87.5% {
+    transform: translate(3.54px, calc(-3.54px * var(--cam-sin)));
+  }
+  100% {
+    transform: translate(5px, 0);
+  }
+}
+
+@keyframes brewSceneRipple {
+  from {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes brewSceneDrop {
+  from {
+    transform: translateY(0);
+    opacity: 0.95;
+  }
+  to {
+    transform: translateY(var(--drop-distance));
+    opacity: 0.45;
+  }
+}
+
+@keyframes brewSceneBubble {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* Paused or completed brew: freeze every loop where it is instead of resetting it. */
+.brew-scene[data-paused='true'] .scene-spin,
+.brew-scene[data-paused='true'] .scene-orbit,
+.brew-scene[data-paused='true'] .scene-ripple,
+.brew-scene[data-paused='true'] .scene-drop,
+.brew-scene[data-paused='true'] .scene-bubble {
+  animation-play-state: paused;
+}
+
+.brew-scene[data-reduced-motion='true'] .scene-spin,
+.brew-scene[data-reduced-motion='true'] .scene-orbit,
+.brew-scene[data-reduced-motion='true'] .scene-ripple,
+.brew-scene[data-reduced-motion='true'] .scene-drop,
+.brew-scene[data-reduced-motion='true'] .scene-bubble {
+  animation: none;
+}
+
+.brew-scene[data-reduced-motion='true'] .scene-grain-layer,
+.brew-scene[data-reduced-motion='true'] .scene-stream {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brew-scene .scene-spin,
+  .brew-scene .scene-orbit,
+  .brew-scene .scene-ripple,
+  .brew-scene .scene-drop,
+  .brew-scene .scene-bubble {
+    animation: none;
+  }
+
+  .brew-scene .scene-grain-layer,
+  .brew-scene .scene-stream {
+    transition: none;
+  }
+}

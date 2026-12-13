@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-22 Decisiones, tanda 2: cronograma, foco y Atrás — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px 12px 48px; display: grid; gap: 18px; }
+    @media (min-width: 1024px) { main { padding: 32px 24px 64px; } }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    header p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); max-width: 880px; line-height: 1.55; }
+    header p b, .q p b, .opt li b { color: var(--text-primary); }
+    .batches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .batches span { font: 600 12px var(--font-sans); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .batches span.is-now { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .batches span.is-done { color: var(--status-optimal); border-color: var(--status-optimal); }
+
+    .controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+      padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-surface); }
+    .controls small { font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg button, .btn { font: 600 12.5px var(--font-sans); color: var(--text-secondary); background: transparent; border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+    .seg button[aria-pressed='true'] { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .btn { color: var(--text-primary); background: var(--bg-elevated); min-height: 36px; }
+    .btn.is-primary { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .seg button:focus-visible, .btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+    .q { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+    .q[hidden] { display: none; }
+    .q h2 { margin: 0; font-size: 18px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .q h2 small { font: 700 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-gold); }
+    .q p { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.55; max-width: 900px; }
+    .ask { border-left: 3px solid var(--accent-gold); padding: 6px 12px; font-size: 14.5px; color: var(--text-primary); font-weight: 600; }
+    .demo-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .demo-bar small { font: 600 12px var(--font-mono); color: var(--text-muted); }
+
+    .opts { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 820px) { .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .opt { border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; background: var(--bg-elevated); }
+    .opt.is-rec { border-color: var(--status-optimal); }
+    .opt h3 { margin: 0; font-size: 14.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border-strong);
+      font: 800 12px var(--font-mono); color: var(--text-primary); }
+    .rec { font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--status-optimal); margin-left: auto; }
+    .opt ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); display: grid; gap: 2px; }
+    .opt li.con { color: var(--text-muted); }
+    .opt li.con::marker { content: '–  '; }
+    .opt li.pro::marker { content: '+  '; color: var(--status-optimal); }
+
+    /* Q1: cronograma */
+    .tl { border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 10px; }
+    .tl h4 { margin: 0; padding: 0 4px 8px; display: flex; justify-content: space-between; font: 600 11px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); }
+    .tl h4 span { font: 600 12px var(--font-mono); color: var(--text-primary); text-transform: none; }
+    .tl .done { height: 36px; display: flex; align-items: center; padding: 0 8px; font: 600 12.5px var(--font-sans); color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); }
+    .tl .done[data-n='0'] { visibility: hidden; }
+    .tl .view { height: calc(48px * 4); overflow: hidden; }
+    .tl ol { list-style: none; margin: 0; padding: 0; }
+    .tl li { height: 48px; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 0 8px;
+      font-size: 13.5px; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+    .tl li span { font: 600 12px var(--font-mono); color: var(--accent-gold); }
+    .tl li em { font: 600 12px var(--font-mono); font-style: normal; color: var(--svg-water-stream); }
+    .tl li:first-child { color: var(--text-primary); box-shadow: inset 3px 0 0 var(--accent-gold); }
+
+    /* Q2: estación detrás del foco */
+    .phone { position: relative; width: 100%; max-width: 260px; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 22px; border: 1px solid var(--border-strong);
+      background: var(--bg-canvas); overflow: hidden; }
+    .phone .page { position: absolute; inset: 0; padding: 12px 10px; display: grid; gap: 8px; align-content: start; }
+    .blk { border-radius: 10px; background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 8px; font-size: 11px; color: var(--text-muted); }
+    .blk b { display: block; color: var(--text-secondary); font-size: 11.5px; margin-bottom: 4px; }
+    .blk .row { height: 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); font: 600 10.5px var(--font-mono); color: var(--text-secondary); }
+    .blk .row.is-active { color: var(--accent-gold); }
+    .blk .row.is-gone { opacity: 0; transform: translateX(14px); transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+    .phone .focus { position: absolute; inset: 0; background: var(--bg-canvas); display: grid; align-content: center; justify-items: center; gap: 10px;
+      padding: 14px; transition: opacity 200ms var(--ease-out); }
+    .phone .focus[hidden] { display: none; }
+    .phone .focus .ring { width: 110px; height: 110px; border-radius: 50%; border: 6px solid var(--bg-elevated); border-top-color: var(--accent-gold);
+      display: grid; place-items: center; font: 700 18px var(--font-mono); color: var(--text-primary); }
+    .phone .focus small { font: 600 11px var(--font-mono); color: var(--text-muted); text-align: center; }
+    .phone.is-xray .focus { opacity: .18; }
+    .phone .hidden-note { position: absolute; inset: 0; display: none; place-items: center; padding: 20px; text-align: center; font: 700 12px var(--font-mono);
+      color: var(--text-secondary); background: repeating-linear-gradient(45deg, var(--bg-surface) 0 8px, var(--bg-canvas) 8px 16px); }
+    .phone.is-xray.is-unpainted .hidden-note { display: grid; }
+    .work { font: 600 11.5px var(--font-mono); color: var(--text-muted); text-align: center; }
+    .work b { color: var(--text-primary); }
+
+    /* Q3: historial */
+    .hist { display: grid; gap: 8px; }
+    .screen { border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface); padding: 10px; min-height: 64px; display: grid; gap: 4px; align-content: center; }
+    .screen b { font-size: 14px; }
+    .screen small { font: 600 11px var(--font-mono); color: var(--text-muted); }
+    .screen.is-focus { border-color: var(--accent-gold); }
+    .screen.is-home { border-color: var(--border-strong); }
+    .stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .stack li { font: 600 11.5px var(--font-mono); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border-subtle); color: var(--text-muted); display: flex; justify-content: space-between; gap: 6px; }
+    .stack li.is-current { border-color: var(--accent-gold); color: var(--text-primary); }
+    .stack li i { font-style: normal; color: var(--accent-gold); }
+    .toast { min-height: 20px; font: 600 12px var(--font-sans); color: var(--status-warning); }
+    .toast.is-ok { color: var(--status-optimal); }
+    .keys { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pager { display: flex; justify-content: space-between; gap: 8px; }
+    .pager button { font: 600 13px var(--font-sans); color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+    .pager button:disabled { opacity: .4; cursor: default; }
+    .notes { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; padding-left: 18px; margin: 0; }
+    .notes b { color: var(--text-secondary); }
+    @media (prefers-reduced-motion: reduce) { .blk .row.is-gone { transform: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Decisiones pendientes · tanda 2: cronograma, estación detrás del foco y botón Atrás</h1>
+      <p>Tres detalles del modo foco y de la lista de pasos que quedaron a interpretación. Cada pregunta tiene una demo que podés manejar. Se muestra una pregunta por vez.</p>
+      <div class="batches"><span class="is-done">1 · Giro de los granos (cerrada)</span><span class="is-now">2 · Cronograma, foco y Atrás</span><span>3 · Cuchara y mínimos de rendimiento</span></div>
+    </header>
+
+    <div class="controls" role="group" aria-label="Controles">
+      <small>Pregunta</small>
+      <div class="seg" id="qsel">
+        <button type="button" data-v="q1">1 · Cronograma</button>
+        <button type="button" data-v="q2">2 · Estación detrás del foco</button>
+        <button type="button" data-v="q3">3 · Botón Atrás</button>
+      </div>
+      <small>Movimiento</small>
+      <div class="seg" id="motion">
+        <button type="button" data-v="full">Normal</button>
+        <button type="button" data-v="reduced">Reducido</button>
+      </div>
+    </div>
+
+    <!-- Pregunta 1 -->
+    <section class="q" id="q1">
+      <h2><small>Pregunta 1</small> Cómo sale un paso terminado del cronograma (fuera del foco)</h2>
+      <p>En la vista normal, el cronograma de la estación descarta los pasos que terminan. <b>Hoy</b> la fila se desliza a la derecha y se apaga (220 ms), y después la lista sube (200 ms). En el modo foco aprobaste que la lista suba de una sola vez (360 ms) mientras la fila de arriba se apaga en el lugar. La pregunta es si el cronograma usa la misma animación que el foco.</p>
+      <div class="ask">¿Qué animación usa el cronograma cuando termina un paso?</div>
+      <div class="demo-bar">
+        <button type="button" class="btn is-primary" id="q1next">Terminar paso</button>
+        <button type="button" class="btn" id="q1auto">Automático cada 2 s</button>
+        <button type="button" class="btn" id="q1reset">Reiniciar</button>
+        <small id="q1state">Paso 1 de 6</small>
+      </div>
+      <div class="opts">
+        <article class="opt" data-anim="today">
+          <h3><span class="letter">a</span> Como hoy</h3>
+          <div class="tl"><h4>Cronograma <span>5:15</span></h4><div class="done" data-n="0">Completados (0)</div><div class="view"><ol></ol></div></div>
+          <ul>
+            <li class="pro">No cambia nada fuera del foco.</li>
+            <li class="con">Dos animaciones distintas para lo mismo: en el foco sube de una vez, acá se desliza y después sube.</li>
+            <li class="con">Movimiento en dos tiempos (420 ms en total).</li>
+          </ul>
+        </article>
+        <article class="opt is-rec" data-anim="unified">
+          <h3><span class="letter">b</span> Igual que en el foco <span class="rec">Recomendada</span></h3>
+          <div class="tl"><h4>Cronograma <span>5:15</span></h4><div class="done" data-n="0">Completados (0)</div><div class="view"><ol></ol></div></div>
+          <ul>
+            <li class="pro">Una sola animación en toda la estación: la fila se apaga y la lista sube en 360 ms.</li>
+            <li class="pro">Un solo movimiento, sin pausa en el medio.</li>
+            <li class="con">Se pierde el deslizamiento a la derecha que tiene hoy.</li>
+          </ul>
+        </article>
+        <article class="opt" data-anim="hybrid">
+          <h3><span class="letter">c</span> Mezcla: se desliza mientras sube</h3>
+          <div class="tl"><h4>Cronograma <span>5:15</span></h4><div class="done" data-n="0">Completados (0)</div><div class="view"><ol></ol></div></div>
+          <ul>
+            <li class="pro">Conserva el deslizamiento a la derecha, en un solo movimiento de 360 ms.</li>
+            <li class="con">Distinta del foco: la lista del foco no se desliza.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pregunta 2 -->
+    <section class="q" id="q2" hidden>
+      <h2><small>Pregunta 2</small> Qué hace la estación que queda detrás del modo foco</h2>
+      <p>El modo foco tapa la página completa, pero la estación sigue debajo: calculadora, selector de receta y cronograma. Mientras el foco está abierto, nadie la ve. La pregunta es si se sigue dibujando y qué pasa al salir. <b>Rayos X</b> deja ver lo que hay detrás del foco en cada opción.</p>
+      <div class="ask">¿Qué hace la estación detrás del foco, y cómo se ve al salir?</div>
+      <div class="demo-bar">
+        <button type="button" class="btn is-primary" id="q2focus">Entrar al foco</button>
+        <button type="button" class="btn" id="q2xray" aria-pressed="false">Rayos X: no</button>
+        <button type="button" class="btn" id="q2reset">Reiniciar</button>
+        <small id="q2state">Termina un paso cada 3 s</small>
+      </div>
+      <div class="opts">
+        <article class="opt is-rec" data-bg="hidden">
+          <h3><span class="letter">a</span> Inactiva y sin dibujar <span class="rec">Recomendada</span></h3>
+          <div class="phone"></div>
+          <div class="work">Trabajo detrás del foco: <b>0</b> redibujos</div>
+          <ul>
+            <li class="pro">La estación no se dibuja ni recibe toques ni lectores de pantalla (<b>inert</b> y <b>content-visibility</b>).</li>
+            <li class="pro">El teléfono solo trabaja para lo que se ve.</li>
+            <li class="con">Al salir, el cronograma aparece ya al día, sin animar los pasos que terminaron en el foco.</li>
+          </ul>
+        </article>
+        <article class="opt" data-bg="inert">
+          <h3><span class="letter">b</span> Inactiva, pero se sigue dibujando</h3>
+          <div class="phone"></div>
+          <div class="work">Trabajo detrás del foco: <b>0</b> redibujos</div>
+          <ul>
+            <li class="pro">Igual de accesible que la a.</li>
+            <li class="con">El cronograma anima detrás aunque nadie lo vea: trabajo de más en el teléfono.</li>
+          </ul>
+        </article>
+        <article class="opt" data-bg="replay">
+          <h3><span class="letter">c</span> Sin dibujar, y al salir anima lo que cambió</h3>
+          <div class="phone"></div>
+          <div class="work">Trabajo detrás del foco: <b>0</b> redibujos</div>
+          <ul>
+            <li class="pro">Mismo ahorro que la a.</li>
+            <li class="con">Al salir, todas las filas que terminaron se van juntas de golpe: más movimiento justo cuando volvés.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pregunta 3 -->
+    <section class="q" id="q3" hidden>
+      <h2><small>Pregunta 3</small> Qué hace Atrás después de recargar con el foco abierto</h2>
+      <p>Aprobaste que el botón Atrás del teléfono cierre el modo foco. Para eso, al entrar al foco se agrega una entrada al historial con la misma dirección. La X y Escape la descartan, así Atrás no queda "muerto". Queda un caso raro: <b>recargar la página con el foco abierto</b>. La página vuelve a la vista normal, pero la entrada extra sigue en el historial, y el primer Atrás no haría nada visible.</p>
+      <div class="ask">Si recargás con el foco abierto, ¿qué hace después el primer Atrás?</div>
+      <div class="demo-bar"><small>Probá: Entrar al foco → Recargar → Atrás. En cada opción la secuencia es la misma.</small></div>
+      <div class="opts">
+        <article class="opt" data-hist="dead">
+          <h3><span class="letter">a</span> Dejarlo así</h3>
+          <div class="hist"></div>
+          <ul>
+            <li class="pro">Lo más simple.</li>
+            <li class="con">Después de recargar, el primer Atrás no hace nada visible; recién el segundo vuelve al inicio.</li>
+          </ul>
+        </article>
+        <article class="opt is-rec" data-hist="skip">
+          <h3><span class="letter">b</span> Saltar la entrada vacía <span class="rec">Recomendada</span></h3>
+          <div class="hist"></div>
+          <ul>
+            <li class="pro">La entrada queda marcada. Si después de recargar caés en ella con Atrás, la app sigue de largo una vez más.</li>
+            <li class="pro">Atrás funciona como esperás: vuelve al inicio con un solo toque.</li>
+            <li class="con">Un poco más de lógica con el historial.</li>
+          </ul>
+        </article>
+        <article class="opt" data-hist="restore">
+          <h3><span class="letter">c</span> Recargar vuelve al foco</h3>
+          <div class="hist"></div>
+          <ul>
+            <li class="pro">Atrás siempre cierra el foco, también después de recargar.</li>
+            <li class="con">Cambia lo aprobado: hoy recargar vuelve a la vista normal y el foco no se recuerda.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Cambiar de pregunta">
+      <button type="button" id="prev">Pregunta anterior</button>
+      <button type="button" id="next">Pregunta siguiente</button>
+    </nav>
+
+    <ul class="notes">
+      <li><b>Pregunta 1</b>: tiempos reales de hoy (`BrewTimer.css`, `useFlipList`: 220 ms + 200 ms) y de la lista del foco aprobada (`mockups/steps-motion.html`: 360 ms, la fila se apaga en los primeros 216 ms). Con movimiento reducido: hoy un fundido de 200 ms; con la animación del foco, uno de 140 ms.</li>
+      <li><b>Pregunta 2</b>: demo simplificada de la estación del teléfono. El contador de redibujos cuenta los cambios que el navegador tiene que dibujar detrás del foco.</li>
+      <li><b>Pregunta 3</b>: historial simulado; no toca el del navegador.</li>
+    </ul>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var reduced = params.get('motion') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)', EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+      var ROW_H = 48;
+      var PHASES = [['0:00', 'Vertido', '300 g'], ['0:30', 'Inmersión', '300 g'], ['4:00', 'Romper costra', '300 g'], ['5:00', 'Prensado', '300 g'], ['5:15', 'Servir', '—'], ['5:30', 'Limpiar', '—']];
+
+      /* ---------- Pregunta 1 ---------- */
+      var q1 = { step: 0, busy: false, auto: 0 };
+      function fillList(ol, from) {
+        ol.innerHTML = PHASES.slice(from).map(function (p) { return '<li><span>' + p[0] + '</span><b>' + p[1] + '</b><em>' + p[2] + '</em></li>'; }).join('');
+        ol.style.transform = '';
+      }
+      function q1Reset() {
+        q1.step = 0;
+        document.querySelectorAll('#q1 .opt').forEach(function (o) { fillList(o.querySelector('ol'), 0); setDone(o, 0); });
+        q1State();
+      }
+      function setDone(o, n) { var d = o.querySelector('.done'); d.dataset.n = n; d.textContent = 'Completados (' + n + ')'; }
+      function q1State() { document.getElementById('q1state').textContent = q1.step >= PHASES.length - 1 ? 'Último paso' : 'Paso ' + (q1.step + 1) + ' de ' + PHASES.length; }
+      function leave(o, n) {
+        var kind = o.dataset.anim, ol = o.querySelector('ol'), first = ol.firstElementChild;
+        if (!first) return Promise.resolve();
+        var done = function () { first.remove(); ol.style.transform = ''; setDone(o, n); };
+        if (reduced) {
+          var ms = kind === 'today' ? 200 : 140;
+          return first.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' }).finished.then(done);
+        }
+        if (kind === 'today') {
+          return first.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(24px)', opacity: 0 }], { duration: 220, easing: EASE_OUT, fill: 'forwards' }).finished.then(function () {
+            done();
+            return Promise.all(Array.from(ol.children).map(function (li) { return li.animate([{ transform: 'translateY(' + ROW_H + 'px)' }, { transform: 'none' }], { duration: 200, easing: EASE_OUT }).finished; }));
+          });
+        }
+        var slide = kind === 'hybrid' ? 'translateX(24px)' : 'none';
+        first.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: slide }], { duration: 216, easing: 'ease-out', fill: 'forwards' });
+        return ol.animate([{ transform: 'none' }, { transform: 'translateY(-' + ROW_H + 'px)' }], { duration: 360, easing: EASE_IN_OUT, fill: 'forwards' }).finished.then(function (anim) {
+          done(); ol.getAnimations().forEach(function (a) { a.cancel(); });
+        });
+      }
+      function q1Next() {
+        if (q1.busy) return;
+        if (q1.step >= PHASES.length - 1) { q1Reset(); return; }
+        q1.busy = true; q1.step++;
+        Promise.all(Array.from(document.querySelectorAll('#q1 .opt')).map(function (o) { return leave(o, q1.step); })).then(function () { q1.busy = false; q1State(); });
+      }
+      function q1Auto(on) {
+        clearInterval(q1.auto); q1.auto = 0;
+        var b = document.getElementById('q1auto');
+        if (on) { q1.auto = setInterval(q1Next, 2000); b.textContent = 'Detener automático'; } else b.textContent = 'Automático cada 2 s';
+      }
+      document.getElementById('q1next').addEventListener('click', q1Next);
+      document.getElementById('q1reset').addEventListener('click', function () { q1Auto(false); q1Reset(); });
+      document.getElementById('q1auto').addEventListener('click', function () { q1Auto(!q1.auto); });
+
+      /* ---------- Pregunta 2 ---------- */
+      var q2 = { focus: false, xray: false, step: 0, timer: 0, work: { hidden: 0, inert: 0, replay: 0 }, pending: {} };
+      function stationHtml() {
+        return '<div class="page"><div class="blk"><b>Calculadora</b>18 g · 300 ml · 1:16,7</div><div class="blk"><b>Receta</b>Prensa francesa estándar</div>' +
+          '<div class="blk tl2"><b>Cronograma</b>' + PHASES.map(function (p, i) { return '<div class="row" data-i="' + i + '"><span>' + p[0] + '</span><span>' + p[1] + '</span></div>'; }).join('') + '</div></div>' +
+          '<div class="hidden-note">No se dibuja: content-visibility: hidden</div>' +
+          '<div class="focus" hidden><div class="ring">0:00</div><small>Modo foco · paso <span class="fstep">1</span> de 6</small></div>';
+      }
+      function q2Mount() {
+        document.querySelectorAll('#q2 .opt').forEach(function (o) {
+          var ph = o.querySelector('.phone');
+          ph.innerHTML = stationHtml();
+          ph.classList.toggle('is-unpainted', o.dataset.bg !== 'inert');
+        });
+      }
+      function rows(o) { return Array.from(o.querySelectorAll('.row')); }
+      function markActive(o) { rows(o).forEach(function (r) { r.classList.toggle('is-active', +r.dataset.i === q2.step); }); }
+      function q2Tick() {
+        if (q2.step >= PHASES.length - 1) { clearInterval(q2.timer); return; }
+        var gone = q2.step; q2.step++;
+        document.querySelectorAll('#q2 .opt').forEach(function (o) {
+          var bg = o.dataset.bg, row = o.querySelector('.row[data-i="' + gone + '"]');
+          o.querySelector('.fstep').textContent = q2.step + 1;
+          if (!q2.focus || bg === 'inert') { row.classList.add('is-gone'); setTimeout(function () { row.style.display = 'none'; }, reduced ? 0 : 230); markActive(o); }
+          else if (bg === 'hidden') { row.style.display = 'none'; markActive(o); }
+          else { (q2.pending[bg] = q2.pending[bg] || []).push(row); }
+          if (q2.focus && bg === 'inert') { q2.work.inert++; }
+          var w = o.querySelector('.work b'); w.textContent = q2.work[bg];
+        });
+        var mm = Math.floor(q2.step * 45 / 60), ss = (q2.step * 45) % 60;
+        document.querySelectorAll('#q2 .ring').forEach(function (r) { r.textContent = mm + ':' + (ss < 10 ? '0' : '') + ss; });
+      }
+      function q2SetFocus(on) {
+        q2.focus = on;
+        document.getElementById('q2focus').textContent = on ? 'Salir del foco' : 'Entrar al foco';
+        document.querySelectorAll('#q2 .opt').forEach(function (o) {
+          o.querySelector('.focus').hidden = !on;
+          if (!on && o.dataset.bg === 'replay' && q2.pending.replay) {
+            var list = q2.pending.replay; q2.pending.replay = [];
+            list.forEach(function (row) { row.classList.add('is-gone'); setTimeout(function () { row.style.display = 'none'; }, reduced ? 0 : 230); });
+            markActive(o);
+          }
+        });
+        if (on && !q2.timer) q2.timer = setInterval(q2Tick, 3000);
+      }
+      function q2Reset() {
+        clearInterval(q2.timer); q2.timer = 0; q2.step = 0; q2.focus = false; q2.pending = {}; q2.work = { hidden: 0, inert: 0, replay: 0 };
+        q2Mount(); document.querySelectorAll('#q2 .opt').forEach(markActive);
+        document.querySelectorAll('#q2 .work b').forEach(function (b) { b.textContent = '0'; });
+        document.getElementById('q2focus').textContent = 'Entrar al foco';
+        q2Xray(q2.xray);
+      }
+      function q2Xray(on) {
+        q2.xray = on;
+        var b = document.getElementById('q2xray'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Rayos X: sí' : 'Rayos X: no';
+        document.querySelectorAll('#q2 .phone').forEach(function (p) { p.classList.toggle('is-xray', on); });
+      }
+      document.getElementById('q2focus').addEventListener('click', function () { q2SetFocus(!q2.focus); });
+      document.getElementById('q2xray').addEventListener('click', function () { q2Xray(!q2.xray); });
+      document.getElementById('q2reset').addEventListener('click', q2Reset);
+
+      /* ---------- Pregunta 3 ---------- */
+      function histMount(o) {
+        var kind = o.dataset.hist;
+        var st = { kind: kind, stack: [{ url: '/', label: 'Inicio' }, { url: '/brew/french-press', label: 'Estación' }], at: 1, focus: false, skipOnce: false };
+        var host = o.querySelector('.hist');
+        host.innerHTML = '<div class="screen"></div><div class="keys">' +
+          '<button type="button" class="btn" data-k="enter">Entrar al foco</button><button type="button" class="btn" data-k="x">X</button>' +
+          '<button type="button" class="btn" data-k="reload">Recargar</button><button type="button" class="btn" data-k="back">Atrás del teléfono</button>' +
+          '<button type="button" class="btn" data-k="reset">Reiniciar</button></div><div class="toast" role="status"></div><small style="font:600 10.5px var(--font-mono);color:var(--text-muted)">Historial (abajo, el actual)</small><ol class="stack"></ol>';
+        function say(t, ok) { var e = host.querySelector('.toast'); e.textContent = t; e.classList.toggle('is-ok', !!ok); }
+        function cur() { return st.stack[st.at]; }
+        function render() {
+          var c = cur(), sc = host.querySelector('.screen');
+          var onStation = c.url !== '/';
+          sc.className = 'screen' + (st.focus ? ' is-focus' : '') + (onStation ? '' : ' is-home');
+          sc.innerHTML = onStation ? (st.focus ? '<b>Modo foco</b><small>Prensa francesa estándar · en marcha</small>' : '<b>Estación</b><small>Vista normal · en marcha</small>') : '<b>Inicio</b><small>Saliste de la estación</small>';
+          host.querySelector('.stack').innerHTML = st.stack.map(function (e, i) {
+            return '<li class="' + (i === st.at ? 'is-current' : '') + '"><span>' + e.url + '</span>' + (e.focusEntry ? '<i>entrada del foco</i>' : '<span>' + e.label + '</span>') + '</li>';
+          }).join('');
+          host.querySelector('[data-k="enter"]').disabled = st.focus || !onStation;
+          host.querySelector('[data-k="x"]').disabled = !st.focus;
+          host.querySelector('[data-k="back"]').disabled = st.at === 0;
+        }
+        function back() {
+          if (st.at === 0) return;
+          var leaving = cur(); st.at--;
+          if (st.focus && leaving.focusEntry) { st.focus = false; st.stack = st.stack.slice(0, st.at + 1); say('Atrás cerró el modo foco.', true); render(); return; }
+          if (leaving.focusEntry && !st.focus) {
+            if (kind === 'skip') { say('La app saltó la entrada vacía: un solo Atrás.', true); st.stack = st.stack.slice(0, st.at + 1); render(); setTimeout(function () { back(); say('Atrás volvió al inicio con un solo toque.', true); }, 450); return; }
+            say('Atrás no hizo nada visible: era la entrada del foco.'); st.stack = st.stack.slice(0, st.at + 1); render(); return;
+          }
+          say(cur().url === '/' ? 'Volviste al inicio.' : '', true); render();
+        }
+        host.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          var k = b.dataset.k;
+          if (k === 'enter') { st.stack = st.stack.slice(0, st.at + 1); st.stack.push({ url: '/brew/french-press', label: 'Estación', focusEntry: true }); st.at++; st.focus = true; say('Se agregó la entrada del foco.', true); }
+          if (k === 'x') { st.focus = false; st.stack.splice(st.at, 1); st.at--; say('La X descartó la entrada del foco.', true); }
+          if (k === 'reload') {
+            if (st.focus && kind === 'restore') say('Recargaste: el foco vuelve a abrirse.', true);
+            else { st.focus = false; say(cur().focusEntry ? 'Recargaste: vista normal, pero la entrada del foco quedó en el historial.' : 'Recargaste.'); }
+            if (kind === 'restore' && cur().focusEntry) st.focus = true;
+          }
+          if (k === 'back') { back(); return; }
+          if (k === 'reset') { histMount(o); return; }
+          render();
+        });
+        say('');
+        render();
+      }
+
+      /* ---------- Navegación ---------- */
+      var ORDER = ['q1', 'q2', 'q3'];
+      var current = Math.max(0, ORDER.indexOf(params.get('q') || 'q1'));
+      function syncSeg(id, v) { document.getElementById(id).querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+      function show(i) {
+        q1Auto(false); clearInterval(q2.timer); q2.timer = 0;
+        current = Math.max(0, Math.min(ORDER.length - 1, i));
+        ORDER.forEach(function (id, j) { document.getElementById(id).hidden = j !== current; });
+        if (current === 0) q1Reset();
+        if (current === 1) q2Reset();
+        if (current === 2) document.querySelectorAll('#q3 .opt').forEach(histMount);
+        document.getElementById('prev').disabled = current === 0;
+        document.getElementById('next').disabled = current === ORDER.length - 1;
+        syncSeg('qsel', ORDER[current]);
+      }
+      document.getElementById('qsel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(ORDER.indexOf(b.dataset.v)); });
+      document.getElementById('prev').addEventListener('click', function () { show(current - 1); scrollTo({ top: 0 }); });
+      document.getElementById('next').addEventListener('click', function () { show(current + 1); scrollTo({ top: 0 }); });
+      document.getElementById('motion').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; reduced = b.dataset.v === 'reduced'; syncSeg('motion', b.dataset.v); show(current); });
+      syncSeg('motion', reduced ? 'reduced' : 'full');
+      show(current);
+      if (params.get('capture') === '1' && current === 0) { q1Next(); }
+      if (params.get('capture') === '1' && current === 1) { q2Xray(true); q2SetFocus(true); q2Tick(); q2Tick(); }
+    })();
+  </script>
+</body>
+</html>

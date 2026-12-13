@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>C-22 Modo foco — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <!-- Snapshots of the app CSS (2026-12-12), so the panel and the scene look exactly like today. -->
+  <link rel="stylesheet" href="assets/brew-timer.css" />
+  <link rel="stylesheet" href="assets/brew-scene.css" />
+  <link rel="stylesheet" href="assets/upcoming.css" />
+  <script src="assets/scene-frames.js"></script>
+  <script src="assets/upcoming-motion.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+    button { font: inherit; color: inherit; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .pressable { transition: transform 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+    .pressable:active { transform: scale(0.97); }
+    .timer-panel-surface {
+      background:
+        radial-gradient(circle at 50% 18%, var(--bg-timer-radial-top), transparent 58%),
+        radial-gradient(circle at 82% 84%, var(--bg-timer-radial-bottom), transparent 52%),
+        linear-gradient(175deg, var(--bg-dark-card) 0%, var(--bg-timer-deep) 55%, var(--bg-canvas) 100%);
+    }
+    .brew-scene svg { width: 100%; height: 100%; }
+
+    /* ---------- Simplified station shell (unchanged in C-22) ---------- */
+    .nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 16px;
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-dark-card); border: 1px solid var(--border-strong); color: var(--accent-gold); }
+    .nav-links { display: none; gap: 6px; margin-left: auto; }
+    .nav-links span { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+    .nav-links span.on { background: var(--accent-primary); color: var(--text-on-accent); border-color: transparent; }
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; height: 64px; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-glass); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); }
+    .tabbar span { display: grid; place-items: center; align-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+    .tabbar span.on { color: var(--accent-gold); }
+    .tabbar i { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid currentColor; }
+    main { max-width: 1140px; margin: 0 auto; padding: 16px 16px 96px; display: grid; gap: 18px; }
+    .back { font-size: 14px; font-weight: 600; color: var(--accent-gold); }
+    .head h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .head p { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+    .layout { display: grid; gap: 18px; }
+    .panel { position: relative; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+    .cap { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+    .lock { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border-strong); font-size: 13px; color: var(--text-secondary); }
+    .rows { display: grid; gap: 2px; }
+    .rows div { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; padding: 10px 8px; border-radius: 10px; font-size: 13.5px; }
+    .rows div span { font: 500 12px var(--font-mono); color: var(--text-muted); }
+    .rows div em { font: 600 12px var(--font-mono); font-style: normal; color: var(--svg-water-stream); }
+    .rows div.live { box-shadow: inset 3px 0 0 var(--status-optimal); background: color-mix(in srgb, var(--status-optimal) 8%, transparent); }
+    .rows div.done { opacity: .45; }
+    .brew-timer { position: relative; }
+    @media (min-width: 1024px) {
+      .nav-links { display: flex; }
+      .tabbar { display: none; }
+      main { padding: 24px 24px 48px; }
+      .layout { grid-template-columns: 1.08fr 0.92fr; align-items: start; gap: 24px; }
+      .layout > .brew-timer { grid-column: 2; grid-row: 1; position: sticky; top: 96px; }
+      .layout > .panel { grid-column: 1; grid-row: 1; }
+    }
+
+    /* =====================================================================
+       NEW (C-22 D-06): focus mode entry button and full-page layout.
+       Same <aside class="brew-timer">: only data-focus changes.
+       ===================================================================== */
+    .brew-timer-tools { display: flex; gap: 8px; }
+    .brew-timer-focus-btn,
+    .brew-timer-exit {
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--accent-gold);
+    }
+    .brew-timer-focus-btn:hover, .brew-timer-exit:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .brew-timer-exit { color: var(--text-primary); }
+    .brew-timer-exit, .brew-timer-focus-title, .brew-timer-upcoming { display: none; }
+    .is-callout { box-shadow: 0 0 0 2px var(--accent-gold), 0 0 0 6px var(--accent-gold-soft); }
+
+    .brew-timer[data-focus='true'] {
+      position: fixed; inset: 0; z-index: 60; height: 100dvh; margin: 0; border: 0; border-radius: 0;
+      display: grid; overflow: hidden;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: 'kbar' 'stage' 'nav' 'card' 'list' 'actions';
+      gap: 10px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      animation: focus-in var(--duration-normal) var(--ease-out);
+    }
+    .brew-timer[data-focus='true']::before { border-radius: 0; }
+    @keyframes focus-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+    .brew-timer[data-focus='true'] .brew-timer-kbar { grid-area: kbar; }
+    .brew-timer[data-focus='true'] .brew-timer-stage { grid-area: stage; }
+    .brew-timer[data-focus='true'] .brew-timer-phasenav { grid-area: nav; }
+    .brew-timer[data-focus='true'] .brew-timer-card-viewport { grid-area: card; }
+    .brew-timer[data-focus='true'] .brew-timer-upcoming { grid-area: list; display: flex; }
+    .brew-timer[data-focus='true'] .brew-timer-actions { grid-area: actions; flex-direction: row; }
+    .brew-timer[data-focus='true'] .brew-timer-actions .brew-timer-btn { flex: 1; }
+    .brew-timer[data-focus='true'] .brew-timer-focus-btn { display: none; }
+    .brew-timer[data-focus='true'] .brew-timer-exit { display: grid; }
+    .brew-timer[data-focus='true'] .brew-timer-next,
+    .brew-timer[data-focus='true'] .brew-timer-swipe-hint,
+    .brew-timer[data-focus='true'] .brew-timer-dots,
+    .brew-timer[data-focus='true'] .brew-timer-steps { display: none; }
+    .brew-timer[data-focus='true'] .brew-timer-dial-hint { display: none; }
+    html.focus-open, html.focus-open body { overflow: hidden; }
+
+    /* Phase head with the arrows at both ends (saves the 48 px arrow row in focus). */
+    .brew-timer-phasenav { display: none; align-items: center; gap: 8px; }
+    .brew-timer[data-focus='true'] .brew-timer-phasenav { display: flex; }
+    .brew-timer-phasenav .brew-timer-step { width: 44px; min-height: 44px; flex: none; }
+    .brew-timer-phasenav .brew-timer-phasehead { flex: 1; min-width: 0; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+    .brew-timer-phasenav .brew-timer-phasehead b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .brew-timer[data-focus='true'] > .brew-timer-phasehead { display: none; }
+
+    /* Upcoming steps list */
+
+    /* Phone: smaller ring and scene so the list keeps room. */
+    @media (max-width: 1023px) {
+      .brew-timer[data-focus='true'] .brew-timer-stage { padding: 8px 6px; }
+      .brew-timer[data-focus='true'] .brew-timer-ring { width: 156px; height: 156px; }
+      .brew-timer[data-focus='true'] .brew-timer-scene { width: 160px; height: 166px; }
+      .brew-timer[data-focus='true'] .brew-timer-card { padding: 12px 14px; }
+      .brew-timer[data-focus='true'] .brew-timer-grams b { font-size: 24px; }
+      .brew-timer[data-focus='true']:not([data-status='idle']) .brew-timer-actions { position: static; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+      .brew-timer[data-focus='true']:not([data-status='idle']) .brew-timer-btn { min-height: 52px; }
+    }
+
+    /* Desktop (>= 1024 px): two columns, ring and scene left; card, list and buttons right. */
+    @media (min-width: 1024px) {
+      .brew-timer[data-focus='true'] {
+        grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+          'kbar kbar'
+          'stage nav'
+          'stage card'
+          'stage list'
+          'stage actions';
+        column-gap: 28px; row-gap: 14px; padding: 20px max(28px, calc((100vw - 1280px) / 2)) 28px;
+      }
+      .brew-timer[data-focus='true'] .brew-timer-focus-title { display: block; }
+      .brew-timer[data-focus='true'] .brew-timer-stage { justify-content: center; padding: 24px; }
+      .brew-timer[data-focus='true'] .brew-timer-ring { width: 340px; height: 340px; }
+      .brew-timer[data-focus='true'] .brew-timer-clock small { max-width: 180px; font-size: 12px; }
+      .brew-timer[data-focus='true'] .brew-timer-clock b { font-size: 4.5rem; }
+      .brew-timer[data-focus='true'] .brew-timer-total { font-size: 14px; }
+      .brew-timer[data-focus='true'] .brew-timer-scene { width: 320px; height: 334px; }
+      .brew-timer[data-focus='true'] .brew-timer-stage-row { flex-direction: row; gap: 48px; }
+      .brew-timer[data-focus='true'] .brew-timer-card h2 { font-size: 24px; }
+      .brew-timer[data-focus='true'] .brew-timer-card p { font-size: 15.5px; }
+      .brew-timer[data-focus='true'] .brew-timer-grams b { font-size: 34px; }
+      .brew-timer[data-focus='true'] .brew-timer-phasenav .brew-timer-phasehead { font-size: 12px; }
+    }
+    .brew-timer-focus-title { margin-right: auto; margin-left: 14px; font-size: 14px; color: var(--text-secondary); }
+    .brew-timer-focus-title b { color: var(--text-primary); }
+    .brew-timer-focus-title span { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted); margin-left: 8px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brew-timer[data-focus='true'] { animation: none; }
+    }
+
+    /* Mockup-only option panel */
+    .opts { position: fixed; right: 12px; bottom: 76px; z-index: 90; max-width: 300px; padding: 12px 14px; border-radius: 14px; font-size: 12px;
+      background: var(--bg-tooltip); border: 1px solid var(--border-strong); box-shadow: var(--shadow-card); color: var(--text-secondary); display: grid; gap: 6px; }
+    .opts a { color: var(--accent-gold); }
+    .opts b { color: var(--text-primary); }
+    body.capture .opts { display: none; }
+    body.capture .brew-timer[data-focus='true'] { animation: none; }
+    @media (min-width: 1024px) { .opts { bottom: 12px; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 9v5h-4v-5z"/></svg></span><span data-brand-name>Atelier Brew</span></span>
+    <nav class="nav-links" aria-label="Secciones"><span>Métodos</span><span class="on">Estación de Preparación</span><span>Wiki &amp; Orígenes</span><span>Rueda SCA</span></nav>
+  </header>
+
+  <main>
+    <span class="back">← Volver al catálogo</span>
+    <div class="head"><h1>Hario V60</h1><p>V60 Hoffmann (1 taza) · 15 g · 250 ml · 1:16,7</p></div>
+
+    <div class="layout">
+      <section class="panel" aria-label="Calculadora (sin cambios en C-22)">
+        <div class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Receta bloqueada mientras preparás</div>
+        <div class="cap">Fases · 3:00 · 250 g agua</div>
+        <div class="rows" id="rows"></div>
+      </section>
+
+      <aside id="timer" class="brew-timer timer-panel-surface border rounded shadow" aria-label="Temporizador de preparación" data-status="running" data-focus="false"
+        style="border:1px solid var(--border-subtle); border-radius:18px; box-shadow: var(--shadow-card);">
+        <div class="brew-timer-kbar">
+          <div class="brew-timer-badges" id="badges"></div>
+          <p class="brew-timer-focus-title" id="focus-title"><b>V60 Hoffmann (1 taza)</b><span>15 g · 250 ml · 1:16,7 · 95 °C</span></p>
+          <div class="brew-timer-tools">
+            <button type="button" class="brew-timer-mute pressable" aria-pressed="false" aria-label="Silenciar alertas">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+            </button>
+            <button type="button" class="brew-timer-focus-btn pressable" id="focus-enter" aria-label="Modo foco" title="Modo foco">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M15 4h4a1 1 0 0 1 1 1v4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
+            </button>
+            <button type="button" class="brew-timer-exit pressable" id="focus-exit" aria-label="Salir del modo foco" title="Salir del modo foco">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="brew-timer-stage" role="group" aria-label="Escena de la preparación en curso">
+          <div class="brew-timer-stage-row">
+            <div class="brew-timer-dial">
+              <button type="button" class="brew-timer-ring brew-timer-dial-button" id="dial" aria-label="Reloj">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="is-track" cx="100" cy="100" r="92" stroke-width="5" />
+                  <circle class="is-total" cx="100" cy="100" r="92" stroke-width="5" pathLength="100" stroke-dasharray="100" id="ring-total" />
+                  <circle class="is-track" cx="100" cy="100" r="78" stroke-width="10" />
+                  <circle class="is-phase" cx="100" cy="100" r="78" stroke-width="10" pathLength="100" stroke-dasharray="100" id="ring-phase" />
+                </svg>
+                <span class="brew-timer-clock"><small id="clock-label">Resta en esta fase</small><b id="clock">00:12</b></span>
+              </button>
+              <span class="brew-timer-dial-hint" id="dial-hint">Tocá para pausar</span>
+              <div class="brew-timer-total"><span>Total</span><b id="total">00:58</b><span>/ 03:00</span></div>
+            </div>
+            <div class="brew-timer-scene" id="scene"></div>
+          </div>
+        </div>
+
+        <div class="brew-timer-phasehead"><b id="phasehead-title">Fase 2 de 6 · Pulso 2</b><span id="phasehead-range">0:45–1:10</span></div>
+
+        <div class="brew-timer-phasenav">
+          <button type="button" class="brew-timer-step pressable" id="nav-prev" aria-label="Fase anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
+          <div class="brew-timer-phasehead"><b id="nav-title">Fase 2 de 6 · Pulso 2</b><span id="nav-range">0:45–1:10</span></div>
+          <button type="button" class="brew-timer-step pressable" id="nav-next" aria-label="Siguiente fase"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
+        </div>
+
+        <div class="brew-timer-steps">
+          <button type="button" class="brew-timer-step pressable" aria-label="Fase anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
+          <button type="button" class="brew-timer-step pressable" aria-label="Siguiente fase"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
+        </div>
+        <div class="brew-timer-dots" id="dots" aria-label="Fases de la receta"></div>
+
+        <div class="brew-timer-card-viewport">
+          <div class="brew-timer-card">
+            <h2 id="card-title">Pulso 2</h2>
+            <p id="card-text">Verté 50 g en espiral hasta 100 g y dejá bajar un poco el nivel.</p>
+            <div class="brew-timer-grams">
+              <div class="is-water"><small>Este paso</small><b id="card-step">+50<em>g</em></b></div>
+              <div><small>En balanza</small><b id="card-scale">100<em>g</em></b></div>
+            </div>
+          </div>
+        </div>
+        <p class="brew-timer-swipe-hint" aria-hidden="true">Deslizá la tarjeta para ver otros pasos</p>
+        <div class="brew-timer-next" id="next"></div>
+
+        <section class="brew-timer-upcoming" aria-labelledby="upcoming-title">
+          <h3 id="upcoming-title">Pasos siguientes</h3>
+          <div class="upcoming-viewport"><ol id="upcoming"></ol></div>
+        </section>
+
+        <div class="brew-timer-actions" id="actions"></div>
+      </aside>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación"><span><i></i>Métodos</span><span class="on"><i></i>Preparar</span><span><i></i>Wiki</span><span><i></i>Rueda SCA</span></nav>
+
+  <div class="opts" role="note">
+    <b>C-22 · Modo foco (mockup)</b>
+    <span>Estado: <a href="?state=running">en marcha</a> · <a href="?state=paused">en pausa</a> · <a href="?state=last">último paso</a> · <a href="?state=idle">sin iniciar</a></span>
+    <span>Agregá <code>&amp;focus=1</code> para abrirlo. X o Escape para salir. Pausar / Reanudar cambia el estado. Las flechas cambian de paso con la animación; <code>&amp;demo=1</code> avanza solo.</span>
+    <a href="steps-motion.html">Animaciones de la lista por estado →</a>
+    <a href="scene-rhythm.html">Ritmo de la escena y tabla D-03 →</a>
+    <a href="#" id="toggle-capture">Ocultar este panel</a>
+  </div>
+
+  <script>
+  (() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get('capture') === '1') document.body.classList.add('capture');
+    document.getElementById('toggle-capture').onclick = (e) => { e.preventDefault(); document.body.classList.add('capture'); };
+
+    // V60 Hoffmann (1 taza), 15 g · 250 g, from src/data/recipes/v60.ts and recipes.json.
+    const PHASES = [
+      { start: 0,   end: 45,  title: 'Pulso 1 (Bloom)', text: 'Verté 50 g en 10 s, hacé un swirl suave y dejá reposar hasta 0:45.', step: 50, cum: 50 },
+      { start: 45,  end: 70,  title: 'Pulso 2', text: 'Verté 50 g en espiral hasta 100 g y dejá bajar un poco el nivel.', step: 50, cum: 100 },
+      { start: 70,  end: 90,  title: 'Pulso 3', text: 'Verté 50 g constantes hasta alcanzar 150 g.', step: 50, cum: 150 },
+      { start: 90,  end: 110, title: 'Pulso 4', text: 'Agregá 50 g con caudal parejo hasta 200 g.', step: 50, cum: 200 },
+      { start: 110, end: 125, title: 'Pulso 5 + Swirl', text: 'Verté los últimos 50 g hasta 250 g y girá suavemente el V60.', step: 50, cum: 250 },
+      { start: 125, end: 180, title: 'Drawdown', text: 'Esperá el drenaje completo sobre una cama nivelada alrededor de 3:00.', step: 0, cum: 250 },
+    ];
+    const TOTAL = 180;
+    const STATES = {
+      running: { status: 'running', phase: 1, elapsed: 58, frame: 'focus-pulse2' },
+      paused:  { status: 'paused',  phase: 1, elapsed: 58, frame: 'focus-pulse2' },
+      last:    { status: 'running', phase: 5, elapsed: 150, frame: 'focus-drawdown' },
+      idle:    { status: 'idle',    phase: 0, elapsed: 0, frame: 'hoff-0' },
+    };
+    let state = { ...(STATES[q.get('state')] ?? STATES.running) };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || q.get('reduced') === '1';
+
+    const $ = (id) => document.getElementById(id);
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const pad = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const ICON = {
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>',
+      pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>',
+      reset: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>',
+      check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><polyline points="8 12.5 11 15.5 16 9.5" /></svg>',
+    };
+
+    function render() {
+      const timer = $('timer');
+      const p = PHASES[state.phase];
+      const idle = state.status === 'idle';
+      const elapsed = idle ? 0 : state.elapsed;
+      const phaseDur = p.end - p.start;
+      const remaining = idle ? phaseDur : p.end - elapsed;
+      const phaseProgress = idle ? 0 : (elapsed - p.start) / phaseDur;
+      timer.dataset.status = state.status;
+
+      $('badges').innerHTML = idle
+        ? '<span class="brew-timer-pill brew-timer-pill--hint">Pantalla activa y avisos al iniciar</span>'
+        : `<span class="brew-timer-pill brew-timer-pill--status"><i aria-hidden="true"></i>${state.status === 'paused' ? 'Pausado' : 'En curso'}</span>` +
+          (state.status === 'running' ? '<span class="brew-timer-pill brew-timer-pill--wake" role="status">Pantalla activa</span>' : '');
+      $('clock-label').textContent = state.status === 'paused' ? 'Pausado · resta' : 'Resta en esta fase';
+      $('clock').textContent = pad(remaining);
+      $('total').textContent = pad(elapsed);
+      $('dial-hint').textContent = idle ? 'Tocá para empezar' : state.status === 'paused' ? 'Tocá para seguir' : 'Tocá para pausar';
+      $('ring-total').setAttribute('stroke-dashoffset', String(100 - (elapsed / TOTAL) * 100));
+      $('ring-phase').setAttribute('stroke-dashoffset', String(100 - phaseProgress * 100));
+
+      const head = `Fase ${state.phase + 1} de ${PHASES.length} · ${p.title}`;
+      const range = `${mmss(p.start)}–${mmss(p.end)}`;
+      $('phasehead-title').textContent = head; $('nav-title').textContent = head;
+      $('phasehead-range').textContent = range; $('nav-range').textContent = range;
+      $('nav-next').disabled = state.phase === PHASES.length - 1;
+
+      $('dots').innerHTML = PHASES.map((_, i) =>
+        `<button type="button" class="${i === state.phase ? 'is-current' : !idle && i < state.phase ? 'is-past' : ''}" aria-label="Ir a la fase ${i + 1}"></button>`).join('');
+
+      $('card-title').textContent = p.title;
+      $('card-text').textContent = p.text;
+      $('card-step').innerHTML = p.step ? `+${p.step}<em>g</em>` : '—';
+      $('card-scale').innerHTML = `${p.cum}<em>g</em>`;
+
+      const next = PHASES[state.phase + 1];
+      $('next').innerHTML = next
+        ? `<div><small>Siguiente</small><b>${next.title}</b></div><span>${mmss(next.start)} · → ${next.cum} g</span>`
+        : '<div><small>Siguiente</small><b>Último paso</b></div>';
+
+
+      const primary = state.status === 'running' ? [ICON.pause, 'Pausar'] : state.status === 'paused' ? [ICON.play, 'Reanudar'] : [ICON.play, 'Iniciar extracción'];
+      $('actions').innerHTML =
+        `<button type="button" class="brew-timer-btn brew-timer-btn--primary" id="primary">${primary[0]}<span>${primary[1]}</span></button>` +
+        (idle ? '' : `<button type="button" class="brew-timer-btn brew-timer-btn--secondary">${ICON.reset}<span>Reiniciar a 00:00</span></button>`);
+      $('primary').onclick = togglePause;
+
+      $('scene').innerHTML = (window.C22_FRAMES ?? {})[state.frame] ?? '';
+      if (state.status === 'paused') $('scene').querySelector('.brew-scene')?.setAttribute('data-paused', 'true');
+
+      $('rows').innerHTML = PHASES.map((r, i) => {
+        const cls = idle ? '' : i === state.phase ? 'live' : i < state.phase ? 'done' : '';
+        return `<div class="${cls}"><span>${mmss(r.start)}</span><b>${r.title}</b><em>${r.step ? '+' + r.step + ' g' : '+0 g'}</em></div>`;
+      }).join('');
+    }
+
+    function togglePause() {
+      if (state.status === 'running') state.status = 'paused';
+      else if (state.status === 'paused') state.status = 'running';
+      else state.status = 'running', state.elapsed = 0;
+      render();
+    }
+
+    // Focus mode: same <aside>, role=dialog, Tab trap, Escape / X exit, scroll lock (D-06).
+    const timer = $('timer');
+    function setFocus(on) {
+      timer.dataset.focus = on ? 'true' : 'false';
+      document.documentElement.classList.toggle('focus-open', on);
+      if (on) {
+        timer.setAttribute('role', 'dialog');
+        timer.setAttribute('aria-modal', 'true');
+        timer.setAttribute('aria-label', 'Preparación en modo foco');
+        $('focus-exit').focus();
+      } else {
+        timer.removeAttribute('role');
+        timer.removeAttribute('aria-modal');
+        timer.setAttribute('aria-label', 'Temporizador de preparación');
+        $('focus-enter').focus();
+      }
+    }
+    // Back button / Android back gesture closes focus mode instead of leaving the station (rev 2 proposal 8).
+    // Same URL: the entry only carries state, so a reload still lands on the normal station.
+    function openFocus() { setFocus(true); history.pushState({ c22Focus: true }, ''); }
+    function closeFocus() { if (history.state?.c22Focus) history.back(); else setFocus(false); }
+    window.addEventListener('popstate', () => { if (timer.dataset.focus === 'true') setFocus(false); });
+    $('focus-enter').onclick = openFocus;
+    $('focus-exit').onclick = closeFocus;
+    document.addEventListener('keydown', (e) => {
+      if (timer.dataset.focus !== 'true') return;
+      if (e.key === 'Escape') { e.preventDefault(); closeFocus(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...timer.querySelectorAll('button:not([disabled])')].filter((b) => b.offsetParent !== null);
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    const list = new UpcomingMotion.List(document.querySelector('.brew-timer-upcoming'), PHASES, { reduced });
+    list.set(state.phase);
+
+    function goToPhase(target) {
+      const bounded = Math.max(0, Math.min(target, PHASES.length - 1));
+      if (bounded === state.phase) return;
+      list.go(bounded);
+      if (!reduced) UpcomingMotion.flashCard(document.querySelector('.brew-timer-card'));
+      state.phase = bounded;
+      if (state.status !== 'idle') state.elapsed = PHASES[bounded].start;
+      state.frame = `hoff-${bounded}`;
+      render();
+    }
+    $('nav-prev').onclick = () => goToPhase(state.phase - 1);
+    $('nav-next').onclick = () => goToPhase(state.phase + 1);
+    const [prevBtn, nextBtn] = document.querySelectorAll('.brew-timer-steps .brew-timer-step');
+    prevBtn.onclick = () => goToPhase(state.phase - 1);
+    nextBtn.onclick = () => goToPhase(state.phase + 1);
+    $('dots').addEventListener('click', (e) => {
+      const i = [...$('dots').children].indexOf(e.target.closest('button'));
+      if (i >= 0) goToPhase(i);
+    });
+    if (q.get('demo') === '1') {
+      setInterval(() => {
+        if (state.status === 'paused') return;
+        if (state.phase >= PHASES.length - 1) { list.set(0); state.phase = 0; state.frame = 'hoff-0'; state.elapsed = 0; render(); return; }
+        goToPhase(state.phase + 1);
+      }, 3200);
+    }
+
+    render();
+    if (q.get('focus') === '1') { setFocus(true); if (q.get('capture') === '1') document.activeElement.blur(); }
+    if (q.get('callout') === '1') {
+      $('focus-enter').classList.add('is-callout');
+      if (matchMedia('(max-width: 1023px)').matches) requestAnimationFrame(() => timer.scrollIntoView({ block: 'start' }));
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-22 Decisiones, tanda 1: giro de los granos — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <link rel="stylesheet" href="assets/brew-scene.css" />
+  <script src="assets/grain-frames.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px 12px 48px; display: grid; gap: 18px; }
+    @media (min-width: 1024px) { main { padding: 32px 24px 64px; } }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    header p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); max-width: 880px; line-height: 1.55; }
+    header p b, .q p b, .opt li b { color: var(--text-primary); }
+    .batches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .batches span { font: 600 12px var(--font-sans); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .batches span.is-now { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+
+    .controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+      padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-surface); }
+    .controls small { font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg button { font: 600 12.5px var(--font-sans); color: var(--text-secondary); background: transparent; border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+    .seg button[aria-pressed='true'] { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .seg button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+    .dot.hot { background: var(--status-warning); }
+    .dot.step { background: var(--status-optimal); }
+
+    .q { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+    .q h2 { margin: 0; font-size: 18px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .q h2 small { font: 700 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-gold); }
+    .q p { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.55; max-width: 900px; }
+    .ask { border-left: 3px solid var(--accent-gold); padding: 6px 12px; font-size: 14.5px; color: var(--text-primary); font-weight: 600; }
+
+    .opts { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 1100px) { .opts.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 640px) and (max-width: 1099px) { .opts.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    main.is-phone .stage { width: 170px; max-width: 100%; justify-self: center; }
+    @media (min-width: 760px) { .opts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .opts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .opt { border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; background: var(--bg-elevated); }
+    .opt.is-rec { border-color: var(--status-optimal); }
+    .opt h3 { margin: 0; font-size: 14.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border-strong);
+      font: 800 12px var(--font-mono); color: var(--text-primary); }
+    .rec { font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--status-optimal); margin-left: auto; }
+    .opt ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); display: grid; gap: 2px; }
+    .opt li.con { color: var(--text-muted); }
+    .opt li.con::marker { content: '–  '; }
+    .opt li.pro::marker { content: '+  '; color: var(--status-optimal); }
+
+    .stage { position: relative; display: grid; aspect-ratio: 4 / 3; border-radius: 12px; border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at 50% 30%, var(--bg-timer-radial-top), transparent 65%), var(--bg-timer-deep); overflow: hidden; }
+    .stage > * { grid-area: 1 / 1; }
+    .zoom { display: grid; transform-origin: 0 0; }
+    .zoom > * { grid-area: 1 / 1; }
+    .stage .brew-scene, .stage .brew-scene svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+    .hud { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 2; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+    .hud span { font: 700 11px var(--font-mono); padding: 3px 7px; border-radius: 6px; background: color-mix(in srgb, var(--bg-timer-deep) 85%, transparent); color: var(--text-secondary); }
+    .hud .jump { color: var(--status-danger); visibility: hidden; }
+    .hud .jump.is-on { visibility: visible; }
+    main.is-marked .hot .scene-grain { stroke: var(--status-warning); }
+    main.is-marked .step .scene-grain { stroke: var(--status-optimal); }
+    main:not(.is-marked) .legend { display: none; }
+    .q[hidden] { display: none; }
+    .pager { display: flex; justify-content: space-between; gap: 8px; }
+    .pager button { font: 600 13px var(--font-sans); color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+    .pager button:disabled { opacity: .4; cursor: default; }
+    .pager button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+    .fps { font: 600 11.5px var(--font-mono); color: var(--text-muted); }
+    .fps b { color: var(--text-primary); }
+
+    .figure { border: 1px dashed var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+    .figure h4 { margin: 0; font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+    .figure svg { width: 100%; max-width: 760px; height: auto; display: block; }
+    .chart text { font: 600 10px var(--font-mono); fill: var(--text-muted); }
+    .chart .axis { stroke: var(--border-strong); stroke-width: 1; }
+    .chart .grid { stroke: var(--border-subtle); stroke-width: 1; stroke-dasharray: 3 4; }
+    .chart .la { fill: none; stroke: var(--status-danger); stroke-width: 2.5; }
+    .chart .lb { fill: none; stroke: var(--status-optimal); stroke-width: 2.5; }
+    .chart .bound { stroke: var(--accent-gold); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .chart .head { stroke: var(--text-primary); stroke-width: 1.5; }
+    .chart .tick-a { fill: var(--status-danger); }
+    .chart .tick-b { fill: var(--status-optimal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+    th { font: 700 10.5px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    td b { color: var(--text-primary); }
+    td.bad { color: var(--status-danger); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .notes { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; padding-left: 18px; margin: 0; }
+    .notes b { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Decisiones pendientes · tanda 1: el giro de los granos (variante B)</h1>
+      <p>B está aprobada: en los reposos los granos giran una vuelta por minuto, todos juntos y a pasitos, en vez de llevar cada uno su propia animación. Quedan tres detalles de <b>cómo</b> se implementa. Cada pregunta muestra las opciones en movimiento con la escena real de la app. Se muestra una pregunta por vez, para que solo se animen sus opciones. Con <b>Color</b> podés ver los granos marrones, como en la app, o marcados para distinguir cómo gira cada uno.</p>
+      <div class="batches"><span class="is-now">1 · Giro de los granos</span><span>2 · Modo foco, Atrás y cronograma</span><span>3 · Cuchara y mínimos de rendimiento</span></div>
+    </header>
+
+    <div class="controls" role="group" aria-label="Controles">
+      <small>Pregunta</small>
+      <div class="seg" id="qsel">
+        <button type="button" data-v="q1">1 · Saltos por segundo</button>
+        <button type="button" data-v="q2">2 · Cambio de paso</button>
+        <button type="button" data-v="q3">3 · Pasos largos</button>
+      </div>
+      <small>Color</small>
+      <div class="seg" id="color">
+        <button type="button" data-v="plain">Como en la app</button>
+        <button type="button" data-v="marked">Marcar granos</button>
+      </div>
+      <small>Tamaño</small>
+      <div class="seg" id="size">
+        <button type="button" data-v="phone">Tamaño del teléfono</button>
+        <button type="button" data-v="big">Ampliado</button>
+      </div>
+      <small>Velocidad</small>
+      <div class="seg" id="speed">
+        <button type="button" data-v="1">×1 real</button>
+        <button type="button" data-v="10">×10</button>
+        <button type="button" data-v="60">×60</button>
+      </div>
+      <span class="legend"><span><i class="dot step"></i>a pasitos (B)</span><span><i class="dot hot"></i>animación de hoy</span><span>sin color: quietos</span></span>
+    </div>
+
+    <!-- Pregunta 1 -->
+    <section class="q" id="q1">
+      <h2><small>Pregunta 1</small> Cuántas veces por segundo se mueven los granos en reposo</h2>
+      <p>El giro suave de hoy redibuja la escena en cada cuadro y traba el teléfono; 2,5 saltos por segundo te pareció trabado. El punto medio está entre los dos: <b>4 o 6 saltos por segundo</b>. Lo medí en la app real, en la misma corrida para las cuatro opciones (build de producción, 390×844, procesador 4 veces más lento). Con un contador propio de los granos, el mismo ritmo vale antes de iniciar, en marcha y en pasos largos, así que también resuelve la pregunta 3.</p>
+      <p>Para juzgarlo, usá <b>Tamaño del teléfono</b> y <b>×1 real</b>: con la escena ampliada o acelerada, cada salto se ve más grande que en la app.</p>
+      <div class="ask">¿A cuántos saltos por segundo giran los granos en reposo?</div>
+      <div class="opts n4">
+        <article class="opt">
+          <h3><span class="letter">a</span> Hoy, suave</h3>
+          <div class="stage" data-frame="press-steep-idle" data-mode="today"><div class="hud"><span>Suave · 60 por segundo</span></div></div>
+          <div class="fps">Sin iniciar <b>12</b> · en marcha <b>12</b> cuadros/s</div>
+          <ul>
+            <li class="pro">Giro continuo.</li>
+            <li class="con">La escena se redibuja 60 veces por segundo: es lo que traba hoy el teléfono.</li>
+          </ul>
+        </article>
+        <article class="opt">
+          <h3><span class="letter">b</span> Punto medio · 6 por segundo</h3>
+          <div class="stage" data-frame="press-steep-idle" data-mode="rate" data-rate="6"><div class="hud"><span>6 saltos/s · 1° cada uno</span></div></div>
+          <div class="fps">Sin iniciar <b>59</b> · en marcha <b>22</b> cuadros/s</div>
+          <ul>
+            <li class="pro">Casi continuo: salta 1° cada 170 ms.</li>
+            <li class="con">Se pierde parte de la mejora en marcha.</li>
+          </ul>
+        </article>
+        <article class="opt is-rec">
+          <h3><span class="letter">c</span> Punto medio · 4 por segundo <span class="rec">Recomendada</span></h3>
+          <div class="stage" data-frame="press-steep-idle" data-mode="rate" data-rate="4"><div class="hud"><span>4 saltos/s · 1,5° cada uno</span></div></div>
+          <div class="fps">Sin iniciar <b>79</b> · en marcha <b>30</b> cuadros/s</div>
+          <ul>
+            <li class="pro">Salto de 1,5° cada 250 ms, la mitad del que viste.</li>
+            <li class="pro">Rinde casi como 2,5 por segundo.</li>
+          </ul>
+        </article>
+        <article class="opt">
+          <h3><span class="letter">d</span> 2,5 por segundo (lo que viste)</h3>
+          <div class="stage" data-frame="press-steep-idle" data-mode="rate" data-rate="2.5"><div class="hud"><span>2,5 saltos/s · 2,4° cada uno</span></div></div>
+          <div class="fps">Sin iniciar <b>99</b> · en marcha <b>32</b> cuadros/s</div>
+          <ul>
+            <li class="pro">El más liviano.</li>
+            <li class="con">Te pareció trabado.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pregunta 2 -->
+    <section class="q" id="q2">
+      <h2><small>Pregunta 2</small> Qué pasa con el giro al cambiar de paso</h2>
+      <p>El ángulo sale de un tiempo, pero ¿de cuál? Si sale del <b>tiempo del paso</b>, vuelve a 0° cada vez que empieza un paso, y los granos saltan de golpe a otra posición. Si sale del <b>tiempo total</b> de la preparación, el giro sigue de un paso al otro sin cortes. El ejemplo es la AeroPress estándar: la infusión dura 25 s (con C-22: 15 s de vertido, 5 de cuchara y 5 de reposo) y sigue el reposo con el émbolo puesto. Al pasar de un paso al otro, con el tiempo del paso los granos saltan 150°.</p>
+      <div class="ask">¿El ángulo de los granos sale del tiempo del paso o del tiempo total de la preparación?</div>
+      <div class="opts n2">
+        <article class="opt" data-opt="phase">
+          <h3><span class="letter">a</span> Tiempo del paso</h3>
+          <div class="stage" data-frame="aero-steep-run" data-mode="phase"><div class="hud"><span class="clock">—</span><span class="jump">Salto de 150°</span></div></div>
+          <ul>
+            <li class="con">Salto visible en cada cambio entre dos reposos: en este caso, 150°.</li>
+            <li class="con">El tamaño del salto depende del largo de cada paso: no se puede predecir.</li>
+          </ul>
+        </article>
+        <article class="opt is-rec" data-opt="total">
+          <h3><span class="letter">b</span> Tiempo total <span class="rec">Recomendada</span></h3>
+          <div class="stage" data-frame="aero-steep-run" data-mode="total"><div class="hud"><span class="clock">—</span></div></div>
+          <ul>
+            <li class="pro">El giro sigue de un paso al otro sin cortes.</li>
+            <li class="pro">Mismo costo: el tiempo total ya está en la escena.</li>
+            <li class="con">Igual que hoy, sigue habiendo un cambio brusco cuando arranca o termina la cuchara, porque esa es otra animación más rápida. La cuchara gira tan rápido que casi no se nota.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="figure">
+        <h4>Ángulo de los granos entre 0:15 y 0:35 (AeroPress estándar)</h4>
+        <svg class="chart" id="chart2" viewBox="0 0 640 190" role="img" aria-label="Ángulo de los granos en el tiempo: con el tiempo del paso cae de 150 a 0 grados a los 25 segundos; con el tiempo total sigue subiendo."></svg>
+      </div>
+    </section>
+
+    <!-- Pregunta 3 -->
+    <section class="q" id="q3">
+      <h2><small>Pregunta 3</small> Pasos muy largos</h2>
+      <p>En marcha, la escena se actualiza cuando el paso avanza un 0,2 %, y como máximo 8 veces por segundo. En un paso corto eso alcanza, pero en uno largo los pasitos se espacian y se agrandan. Hoy ninguna receta del catálogo tiene pasos de más de 3:30, pero una <b>receta propia</b> sí puede, por ejemplo un reposo de 10 minutos.</p>
+      <div class="ask">¿El giro de los granos se actualiza solo cuando avanza la escena, o como mínimo 2 veces por segundo?</div>
+      <div class="opts n2">
+        <article class="opt" data-opt="progress">
+          <h3><span class="letter">a</span> Solo cuando avanza la escena</h3>
+          <div class="stage" data-frame="press-steep-run" data-mode="slow"><div class="hud"><span>Reposo de 10 min</span><span>1 salto cada 1,2 s · 7,2°</span></div></div>
+          <ul>
+            <li class="pro">Sin nada extra.</li>
+            <li class="con">En un paso de 10 min los granos saltan 7,2° cada 1,2 s: se ve a los tirones. En uno de 20 min, 14,4° cada 2,4 s.</li>
+          </ul>
+        </article>
+        <article class="opt is-rec" data-opt="floor">
+          <h3><span class="letter">b</span> Mínimo 2 veces por segundo <span class="rec">Recomendada</span></h3>
+          <div class="stage" data-frame="press-steep-run" data-mode="floor"><div class="hud"><span>Reposo de 10 min</span><span>1 salto cada 0,5 s · 3°</span></div></div>
+          <ul>
+            <li class="pro">Se ve igual en un paso de 1 minuto y en uno de 20.</li>
+            <li class="pro">Solo agrega trabajo en pasos de más de 4 min, y apenas: 2 actualizaciones por segundo, solo de los granos.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="figure">
+        <h4>Cada cuánto salta el grano según el largo del paso</h4>
+        <div class="scroll"><table>
+          <thead><tr><th>Paso</th><th>Ejemplo</th><th>a · solo con la escena</th><th>b · mínimo 2 por segundo</th></tr></thead>
+          <tbody>
+            <tr><td>1 min</td><td>Romper costra, prensa estándar</td><td>cada 0,13 s · 0,8°</td><td>cada 0,13 s · 0,8°</td></tr>
+            <tr><td>3:30</td><td>Inmersión, prensa estándar</td><td>cada 0,42 s · 2,5°</td><td>cada 0,42 s · 2,5°</td></tr>
+            <tr><td>10 min</td><td>Reposo largo de una receta propia</td><td class="bad">cada 1,2 s · 7,2°</td><td><b>cada 0,5 s · 3°</b></td></tr>
+            <tr><td>20 min</td><td>Reposo largo de una receta propia</td><td class="bad">cada 2,4 s · 14,4°</td><td><b>cada 0,5 s · 3°</b></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Cambiar de pregunta">
+      <button type="button" id="prev">Pregunta anterior</button>
+      <button type="button" id="next">Pregunta siguiente</button>
+    </nav>
+
+    <ul class="notes">
+      <li><b>Cuadros por segundo</b> de la pregunta 1: build de producción, 390×844, procesador 4 veces más lento, medidos en la app real el 2026-12-12 (sin iniciar: hoy 30, quietos 121, a pasitos 115). Varían unos ±10.</li>
+      <li><b>Escenas</b>: marcado real de la v1.1.0 (`assets/grain-frames.js`). En la pregunta 2 se usa el reposo de la AeroPress a ambos lados del cambio, para que se vea solo el giro.</li>
+      <li>En pausa, con movimiento reducido y al terminar, los granos quedan quietos en todas las opciones.</li>
+    </ul>
+  </main>
+
+  <script>
+    (function () {
+      var F = window.GRAIN_FRAMES;
+      var REST_MS = 60000, STEP_MS = 400;
+      var params = new URLSearchParams(location.search);
+      var speed = +(params.get('speed') || 1);
+      var capture = params.get('capture') === '1';
+      var captureT = +(params.get('t') || 8) * 1000;
+      var stages = [];
+      var ORDER = ['q1', 'q2', 'q3'];
+      var current = ORDER.indexOf(params.get('q') || 'q1'); if (current < 0) current = 0;
+      var marked = params.get('color') === 'marked';
+      var phone = params.get('size') !== 'big';
+
+      function isRest(g) { return parseInt(g.style.getPropertyValue('--spin'), 10) >= REST_MS; }
+      function deg(ms) { return ((ms / REST_MS) * 360) % 360; }
+      function quant(ms, step) { return Math.floor(ms / step) * step; }
+      function fmt(s) { s = Math.max(0, s); var m = Math.floor(s / 60); var r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
+
+      function mount(stage) {
+        var zoom = document.createElement('div');
+        zoom.className = 'zoom';
+        zoom.innerHTML = F[stage.dataset.frame];
+        stage.insertBefore(zoom, stage.firstChild);
+        var mode = stage.dataset.mode;
+        var scene = zoom.querySelector('.brew-scene');
+        scene.setAttribute('data-paused', 'false');
+        scene.setAttribute('data-reduced-motion', 'false');
+        var rest = [];
+        scene.querySelectorAll('.scene-spin').forEach(function (g) {
+          if (!isRest(g)) return;
+          if (mode === 'today') { g.classList.add('hot'); return; }
+          g.style.animation = 'none';
+          if (mode !== 'still') { g.classList.add('step'); rest.push(g); }
+        });
+        var s = { el: stage, zoom: zoom, mode: mode, rate: +(stage.dataset.rate || 0), rest: rest, anims: scene.getAnimations({ subtree: true }),
+          clock: stage.querySelector('.clock'), jump: stage.querySelector('.jump'), last: '' };
+        stages.push(s);
+        return s;
+      }
+
+      function zoomTo(s) {
+        s.zoom.style.transform = '';
+        if (phone) return;
+        var grains = s.zoom.querySelector("[data-primitive='grains']");
+        if (!grains) return;
+        var r = s.el.getBoundingClientRect(), g = grains.getBoundingClientRect();
+        if (g.width < 4) return;
+        var k = Math.min(3, r.width / (g.width * 1.2), r.height / (g.height * 1.2));
+        if (k <= 1.05) return;
+        var cx = g.left + g.width / 2 - r.left, cy = g.top + g.height / 2 - r.top;
+        s.zoom.style.transform = 'translate(' + (r.width / 2 - cx * k) + 'px,' + (r.height / 2 - cy * k) + 'px) scale(' + k + ')';
+      }
+
+      // Q2 timeline: total time loops 0:15 -> 0:35; the AeroPress infusion ends at 0:25.
+      var Q2_FROM = 15000, Q2_SPAN = 20000, Q2_BOUND = 25000;
+      function q2Total(ms) { return Q2_FROM + (ms % Q2_SPAN); }
+      function angleFor(s, ms) {
+        switch (s.mode) {
+          case 'step': return deg(quant(ms, STEP_MS));
+          case 'rate': return deg(quant(ms, 1000 / s.rate));
+          case 'slow': return deg(quant(ms, 1200));
+          case 'floor': return deg(quant(ms, 500));
+          case 'phase': { var t = q2Total(ms); return deg(quant(t < Q2_BOUND ? t : t - Q2_BOUND, 1000 / 6)); }
+          case 'total': return deg(quant(q2Total(ms), 1000 / 6));
+        }
+        return null;
+      }
+      function paint(ms) {
+        stages.forEach(function (s) {
+          var a = angleFor(s, ms);
+          if (a !== null) {
+            var v = 'rotate(' + a.toFixed(2) + 'deg)';
+            if (v !== s.last) { s.last = v; s.rest.forEach(function (g) { g.style.transform = v; }); }
+          }
+          if (s.clock) {
+            var t = q2Total(ms);
+            s.clock.textContent = t < Q2_BOUND ? 'Infusión ' + fmt((t) / 1000) + ' / 0:25' : 'Reposo ' + fmt((t - Q2_BOUND) / 1000) + ' / 1:05';
+            if (s.jump) s.jump.classList.toggle('is-on', t >= Q2_BOUND && t < Q2_BOUND + 1500);
+          }
+        });
+        paintHead(ms);
+      }
+
+      // Q2 chart
+      var chart = document.getElementById('chart2'), head = null;
+      var X0 = 46, X1 = 620, Y0 = 160, Y1 = 14;
+      function xAt(t) { return X0 + ((t - Q2_FROM) / Q2_SPAN) * (X1 - X0); }
+      function yAt(d) { return Y0 - (d / 360) * (Y0 - Y1); }
+      function drawChart() {
+        var out = '';
+        [0, 90, 180, 270, 360].forEach(function (d) {
+          out += '<line class="grid" x1="' + X0 + '" x2="' + X1 + '" y1="' + yAt(d) + '" y2="' + yAt(d) + '"/><text x="8" y="' + (yAt(d) + 3) + '">' + d + '°</text>';
+        });
+        [15, 20, 25, 30, 35].forEach(function (s) { out += '<text x="' + (xAt(s * 1000) - 12) + '" y="178">0:' + s + '</text>'; });
+        out += '<line class="axis" x1="' + X0 + '" x2="' + X1 + '" y1="' + Y0 + '" y2="' + Y0 + '"/>';
+        out += '<line class="bound" x1="' + xAt(Q2_BOUND) + '" x2="' + xAt(Q2_BOUND) + '" y1="' + Y1 + '" y2="' + Y0 + '"/>';
+        out += '<text x="' + (xAt(Q2_BOUND) + 6) + '" y="24">cambio de paso</text>';
+        var pa = [], pb = [];
+        for (var t = Q2_FROM; t <= Q2_FROM + Q2_SPAN; t += 250) {
+          var ph = t < Q2_BOUND ? t : t - Q2_BOUND;
+          if (t === Q2_BOUND) pa.push(xAt(t) + ',' + yAt(deg(Q2_BOUND - 1)));
+          pa.push(xAt(t) + ',' + yAt(deg(ph)));
+          pb.push(xAt(t) + ',' + yAt(deg(t)));
+        }
+        out += '<polyline class="la" points="' + pa.join(' ') + '"/><polyline class="lb" points="' + pb.join(' ') + '"/>';
+        out += '<text x="' + (xAt(Q2_BOUND) + 8) + '" y="' + (yAt(40) + 4) + '" style="fill:var(--status-danger)">a · salta de 150° a 0°</text>';
+        out += '<text x="' + (xAt(31000)) + '" y="' + (yAt(222) - 8) + '" style="fill:var(--status-optimal)">b · sigue</text>';
+        out += '<line class="head" id="head2" x1="0" x2="0" y1="' + Y1 + '" y2="' + Y0 + '"/>';
+        chart.innerHTML = out;
+        head = document.getElementById('head2');
+      }
+      function paintHead(ms) { if (!head) return; var x = xAt(q2Total(ms)); head.setAttribute('x1', x); head.setAttribute('x2', x); }
+
+      var t0 = 0, raf = 0;
+      function loop(now) { paint((now - t0) * speed); raf = requestAnimationFrame(loop); }
+      function start() {
+        cancelAnimationFrame(raf);
+        stages.forEach(function (s) { s.anims.forEach(function (a) { a.playbackRate = speed; a.currentTime = 0; if (capture) a.pause(); else a.play(); }); });
+        if (capture) { stages.forEach(function (s) { s.anims.forEach(function (a) { a.currentTime = captureT; }); }); paint(captureT); return; }
+        t0 = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+
+      function unmountAll() {
+        cancelAnimationFrame(raf);
+        stages.forEach(function (s) { s.anims.forEach(function (a) { a.cancel(); }); s.zoom.remove(); });
+        stages = [];
+      }
+      function show(index) {
+        unmountAll();
+        current = Math.max(0, Math.min(ORDER.length - 1, index));
+        ORDER.forEach(function (id, i) { document.getElementById(id).hidden = i !== current; });
+        document.querySelectorAll('#' + ORDER[current] + ' .stage[data-frame]').forEach(mount);
+        document.getElementById('prev').disabled = current === 0;
+        document.getElementById('next').disabled = current === ORDER.length - 1;
+        syncSeg('qsel', ORDER[current]);
+        requestAnimationFrame(function () { stages.forEach(zoomTo); start(); });
+      }
+      function syncSeg(id, v) { document.getElementById(id).querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+      function setColor(m) { marked = m; document.querySelector('main').classList.toggle('is-marked', m); syncSeg('color', m ? 'marked' : 'plain'); }
+      document.getElementById('qsel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(ORDER.indexOf(b.dataset.v)); });
+      document.getElementById('color').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setColor(b.dataset.v === 'marked'); });
+      document.getElementById('prev').addEventListener('click', function () { show(current - 1); scrollTo({ top: 0 }); });
+      document.getElementById('next').addEventListener('click', function () { show(current + 1); scrollTo({ top: 0 }); });
+      drawChart();
+      function setSize(p) { phone = p; document.querySelector('main').classList.toggle('is-phone', p); syncSeg('size', p ? 'phone' : 'big'); requestAnimationFrame(function () { stages.forEach(zoomTo); }); }
+      document.getElementById('size').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSize(b.dataset.v === 'phone'); });
+      setColor(marked);
+      setSize(phone);
+      show(current);
+      var rt = 0;
+      addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { stages.forEach(zoomTo); }, 150); });
+
+      var seg = document.getElementById('speed');
+      function sync() { seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === speed)); }); }
+      seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; speed = +b.dataset.v; sync(); start(); });
+      sync();
+    })();
+  </script>
+</body>
+</html>

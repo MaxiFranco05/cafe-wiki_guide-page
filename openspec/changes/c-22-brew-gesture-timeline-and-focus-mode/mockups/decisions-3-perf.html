@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-22 Decisiones, tanda 3: cuchara y mínimos de rendimiento — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <link rel="stylesheet" href="assets/brew-scene.css" />
+  <script src="assets/grain-frames.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px 12px 48px; display: grid; gap: 18px; }
+    @media (min-width: 1024px) { main { padding: 32px 24px 64px; } }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    header p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); max-width: 880px; line-height: 1.55; }
+    header p b, .q p b, .opt li b { color: var(--text-primary); }
+    .batches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .batches span { font: 600 12px var(--font-sans); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .batches span.is-now { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .batches span.is-done { color: var(--status-optimal); border-color: var(--status-optimal); }
+    .controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+      padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-surface); }
+    .controls small { font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg button { font: 600 12.5px var(--font-sans); color: var(--text-secondary); background: transparent; border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+    .seg button[aria-pressed='true'] { color: var(--bg-canvas); background: var(--accent-gold); border-color: var(--accent-gold); }
+    .seg button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+    .q { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+    .q[hidden] { display: none; }
+    .q h2 { margin: 0; font-size: 18px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .q h2 small { font: 700 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-gold); }
+    .q p { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.55; max-width: 900px; }
+    .ask { border-left: 3px solid var(--accent-gold); padding: 6px 12px; font-size: 14.5px; color: var(--text-primary); font-weight: 600; }
+    .opts { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 820px) { .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .opt { border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; background: var(--bg-elevated); }
+    .opt.is-rec { border-color: var(--status-optimal); }
+    .opt h3 { margin: 0; font-size: 14.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border-strong); font: 800 12px var(--font-mono); }
+    .rec { font: 700 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--status-optimal); margin-left: auto; }
+    .opt ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); display: grid; gap: 2px; }
+    .opt li.con { color: var(--text-muted); }
+    .opt li.con::marker { content: '–  '; }
+    .opt li.pro::marker { content: '+  '; color: var(--status-optimal); }
+    .stage { position: relative; display: grid; width: 170px; max-width: 100%; aspect-ratio: 1; justify-self: center; border-radius: 12px; border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at 50% 30%, var(--bg-timer-radial-top), transparent 65%), var(--bg-timer-deep); overflow: hidden; }
+    .stage > * { grid-area: 1 / 1; }
+    .stage .brew-scene, .stage .brew-scene svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+    .hud { position: absolute; left: 6px; top: 6px; z-index: 2; font: 700 10.5px var(--font-mono); padding: 3px 6px; border-radius: 6px;
+      background: color-mix(in srgb, var(--bg-timer-deep) 85%, transparent); color: var(--text-secondary); }
+    .plan { border: 1px dashed var(--border-subtle); border-radius: 12px; padding: 10px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; display: grid; gap: 4px; }
+    .plan b { color: var(--text-primary); }
+    .plan .tag { font: 700 10px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-gold); }
+    .chart text { font: 600 11px var(--font-mono); fill: var(--text-muted); }
+    .chart .lbl { fill: var(--text-secondary); }
+    .chart .bar-today { fill: var(--status-warning); }
+    .chart .bar-new { fill: var(--status-optimal); }
+    .chart .val { fill: var(--text-primary); }
+    .chart .axis { stroke: var(--border-strong); }
+    .chart .th { stroke: var(--status-danger); stroke-width: 2; stroke-dasharray: 5 4; }
+    .chart .th-rel { stroke: var(--accent-gold); stroke-width: 2; stroke-dasharray: 5 4; }
+    .chart .ok { fill: var(--status-optimal); } .chart .ko { fill: var(--status-danger); }
+    .figure { border: 1px dashed var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+    .figure svg { width: 100%; max-width: 720px; height: auto; }
+    .pager { display: flex; justify-content: space-between; gap: 8px; }
+    .pager button { font: 600 13px var(--font-sans); color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+    .pager button:disabled { opacity: .4; cursor: default; }
+    .notes { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; padding-left: 18px; margin: 0; }
+    .notes b { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Decisiones pendientes · tanda 3: la cuchara y los mínimos de rendimiento</h1>
+      <p>Las dos últimas preguntas. Las dos salen de lo que medí en la app: <b>cualquier cambio en la escena obliga a recalcular el dibujo entero</b>. Con la cuchara la escena cambia en cada cuadro, y con el temporizador en marcha la escena se actualiza 8 veces por segundo aunque los granos estén quietos.</p>
+      <div class="batches"><span class="is-done">1 · Giro de los granos (cerrada)</span><span class="is-done">2 · Cronograma, foco y Atrás (cerrada)</span><span class="is-now">3 · Cuchara y mínimos de rendimiento</span></div>
+    </header>
+
+    <div class="controls" role="group" aria-label="Controles">
+      <small>Pregunta</small>
+      <div class="seg" id="qsel">
+        <button type="button" data-v="q1">1 · La cuchara</button>
+        <button type="button" data-v="q2">2 · Mínimos de rendimiento</button>
+      </div>
+    </div>
+
+    <section class="q" id="q1">
+      <h2><small>Pregunta 1</small> Qué hacemos con la cuchara</h2>
+      <p>Con C-22 la cuchara de la prensa estándar dura 10 s en lugar de 60, pero mientras gira la escena sigue igual de pesada: la cuchara, el remolino y los granos que giran rápido son animaciones que cambian en cada cuadro. Con lo medido, la solución de fondo no es una capa aparte (no alcanzó): es que cada cambio de la escena sea barato, y eso toca toda la escena, no solo la cuchara.</p>
+      <div class="ask">¿La mejora de la cuchara entra en C-22?</div>
+      <div class="opts">
+        <article class="opt">
+          <h3><span class="letter">a</span> Probarla dentro de C-22</h3>
+          <div class="plan"><span class="tag">Alcance</span>Una prueba acotada en la escena; se queda solo si suma al menos <b>10 cuadros/s</b> en la cuchara sin cambiar el dibujo. Si no, se descarta y queda anotado.</div>
+          <ul>
+            <li class="pro">Si funciona, la mejora llega con C-22.</li>
+            <li class="con">C-22 ya es grande (línea de tiempo, modo foco, granos). Mezclar una reforma de la escena lo hace más largo y más difícil de revisar.</li>
+            <li class="con">Lo medido dice que una mejora chica no alcanza.</li>
+          </ul>
+        </article>
+        <article class="opt is-rec">
+          <h3><span class="letter">b</span> Un change propio de rendimiento <span class="rec">Recomendada</span></h3>
+          <div class="plan"><span class="tag">Alcance</span>C-22 cierra con los granos a 6 saltos por segundo y la estación sin dibujar detrás del foco. Un change nuevo (por ejemplo, C-23) ataca la causa: que la escena actualice solo lo que cambia y no recalcule todo el dibujo. Eso mejora la cuchara, el vertido y la escena en marcha.</div>
+          <ul>
+            <li class="pro">Ataca la causa para todas las fases, no solo la cuchara.</li>
+            <li class="pro">C-22 sale antes y con menos riesgo.</li>
+            <li class="con">La cuchara sigue igual que hoy hasta ese change (con C-22 dura 10 s en vez de 60).</li>
+          </ul>
+        </article>
+        <article class="opt">
+          <h3><span class="letter">c</span> Cuchara a saltos, como los granos</h3>
+          <div class="stage" data-frame="press-break-run" data-rate="12"><span class="hud">12 saltos/s</span></div>
+          <ul>
+            <li class="pro">Mejora seguro: menos cambios por segundo.</li>
+            <li class="con">La cuchara gira rápido (una vuelta cada 1,6 s): a saltos se ve trabada, como lo que no te gustó de los granos.</li>
+            <li class="con">Sin medir todavía.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="opts" style="grid-template-columns: repeat(auto-fit, minmax(180px, 220px)); justify-content: center;">
+        <div style="display:grid;gap:6px;justify-items:center"><div class="stage" data-frame="press-break-run" data-rate="0"><span class="hud">Hoy, suave</span></div><small style="font:600 11px var(--font-mono);color:var(--text-muted)">Referencia: la cuchara de hoy</small></div>
+      </div>
+    </section>
+
+    <section class="q" id="q2" hidden>
+      <h2><small>Pregunta 2</small> Qué mínimo de cuadros por segundo pide la spec</h2>
+      <p>La spec de C-22 iba a pedir mínimos fijos: inmersión de al menos 60 cuadros/s y prensado de al menos 30, con el procesador 4 veces más lento. Esos números salían de una medición de ayer. Hoy, en esta misma máquina, la app de hoy midió 12 en lugar de 26: <b>los valores absolutos cambian mucho de una sesión a otra</b>. Con 6 saltos por segundo, en marcha da 22: no llegaría a 60 aunque la mejora sea real.</p>
+      <div class="ask">¿Cómo se mide si C-22 mejoró el rendimiento?</div>
+      <div class="figure">
+        <svg class="chart" id="chart" viewBox="0 0 720 250" role="img" aria-label="Cuadros por segundo de hoy y con 6 saltos por segundo, sin iniciar y en marcha, con la línea del mínimo fijo y la del mínimo relativo."></svg>
+      </div>
+      <div class="opts">
+        <article class="opt is-rec">
+          <h3><span class="letter">a</span> Mínimo relativo, en la misma corrida <span class="rec">Recomendada</span></h3>
+          <ul>
+            <li class="pro">Se mide hoy y C-22 en la misma corrida. En los reposos (vista previa, inmersión, prensado) C-22 tiene que dar <b>al menos 1,5 veces</b> los cuadros/s de hoy, y en el resto <b>no menos que hoy</b>.</li>
+            <li class="pro">No depende de cómo ande la máquina ese día.</li>
+            <li class="con">Hay que medir las dos versiones cada vez.</li>
+          </ul>
+        </article>
+        <article class="opt">
+          <h3><span class="letter">b</span> Mínimos fijos (60 y 30)</h3>
+          <ul>
+            <li class="pro">Un número claro.</li>
+            <li class="con">Con lo medido hoy no se cumpliría (22 en marcha), aunque la mejora sea real. Y mañana puede dar otro valor.</li>
+          </ul>
+        </article>
+        <article class="opt">
+          <h3><span class="letter">c</span> Sin mínimo: solo registrar</h3>
+          <ul>
+            <li class="pro">Lo más simple.</li>
+            <li class="con">Nada impide que un cambio futuro vuelva a empeorar la escena sin que nadie lo note.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Cambiar de pregunta">
+      <button type="button" id="prev">Pregunta anterior</button>
+      <button type="button" id="next">Pregunta siguiente</button>
+    </nav>
+
+    <ul class="notes">
+      <li><b>Mediciones</b>: build de producción, 390×844, procesador 4 veces más lento, corrida del 2026-12-13 (`.playwright-mcp/perf10.js`). Las del 2026-12-12 daban valores más altos en la misma máquina.</li>
+      <li><b>Escenas</b>: marcado real de la v1.1.0, prensa estándar, romper costra con cuchara, a tamaño de teléfono (170 px).</li>
+    </ul>
+  </main>
+
+  <script>
+    (function () {
+      var F = window.GRAIN_FRAMES;
+      var params = new URLSearchParams(location.search);
+      var stages = [], raf = 0, t0 = 0;
+      function mount(stage) {
+        var wrap = document.createElement('div');
+        wrap.innerHTML = F[stage.dataset.frame];
+        stage.insertBefore(wrap, stage.firstChild);
+        var scene = wrap.querySelector('.brew-scene');
+        scene.setAttribute('data-paused', 'false');
+        scene.setAttribute('data-reduced-motion', 'false');
+        var s = { wrap: wrap, rate: +stage.dataset.rate, anims: scene.getAnimations({ subtree: true }), last: -1 };
+        if (s.rate) s.anims.forEach(function (a) { a.pause(); });
+        stages.push(s);
+      }
+      function loop(now) {
+        var ms = now - t0;
+        stages.forEach(function (s) {
+          if (!s.rate) return;
+          var q = Math.floor(ms / (1000 / s.rate));
+          if (q === s.last) return;
+          s.last = q;
+          var t = q * (1000 / s.rate);
+          s.anims.forEach(function (a) { a.currentTime = t; });
+        });
+        raf = requestAnimationFrame(loop);
+      }
+      function unmount() { cancelAnimationFrame(raf); stages.forEach(function (s) { s.anims.forEach(function (a) { a.cancel(); }); s.wrap.remove(); }); stages = []; }
+
+      // Chart (perf10, 2026-12-13)
+      var DATA = [['Sin iniciar · inmersión', 12, 59], ['En marcha · inmersión', 12, 22]];
+      var chart = document.getElementById('chart');
+      var X0 = 190, X1 = 690, MAX = 70;
+      function x(v) { return X0 + (v / MAX) * (X1 - X0); }
+      var out = '';
+      [0, 10, 20, 30, 40, 50, 60, 70].forEach(function (v) { out += '<line class="axis" x1="' + x(v) + '" x2="' + x(v) + '" y1="20" y2="210" style="opacity:.25"/><text x="' + (x(v) - 6) + '" y="232">' + v + '</text>'; });
+      DATA.forEach(function (d, i) {
+        var y = 30 + i * 95;
+        out += '<text class="lbl" x="0" y="' + (y + 22) + '">' + d[0] + '</text>';
+        out += '<rect class="bar-today" x="' + X0 + '" y="' + y + '" width="' + (x(d[1]) - X0) + '" height="22" rx="4"/><text class="val" x="' + (x(d[1]) + 6) + '" y="' + (y + 16) + '">hoy ' + d[1] + '</text>';
+        out += '<rect class="bar-new" x="' + X0 + '" y="' + (y + 28) + '" width="' + (x(d[2]) - X0) + '" height="22" rx="4"/><text class="val" x="' + (x(d[2]) + 6) + '" y="' + (y + 44) + '">6 saltos/s ' + d[2] + '</text>';
+        var rel = d[1] * 1.5;
+        out += '<line class="th-rel" x1="' + x(rel) + '" x2="' + x(rel) + '" y1="' + (y - 4) + '" y2="' + (y + 54) + '"/>';
+        out += '<text x="' + (x(rel) + 4) + '" y="' + (y + 66) + '" style="fill:var(--accent-gold)">a · 1,5 × hoy = ' + rel + ' ' + (d[2] >= rel ? '✓' : '') + '</text>';
+      });
+      out += '<line class="th" x1="' + x(60) + '" x2="' + x(60) + '" y1="20" y2="210"/><text x="' + (x(60) - 92) + '" y="16" style="fill:var(--status-danger)">b · mínimo fijo 60</text>';
+      chart.innerHTML = out.replace(/ ✓/g, '');
+
+      var ORDER = ['q1', 'q2'];
+      var current = Math.max(0, ORDER.indexOf(params.get('q') || 'q1'));
+      function syncSeg(v) { document.querySelectorAll('#qsel button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+      function show(i) {
+        unmount();
+        current = Math.max(0, Math.min(ORDER.length - 1, i));
+        ORDER.forEach(function (id, j) { document.getElementById(id).hidden = j !== current; });
+        if (current === 0) { document.querySelectorAll('#q1 .stage[data-frame]').forEach(mount); t0 = performance.now(); raf = requestAnimationFrame(loop); }
+        document.getElementById('prev').disabled = current === 0;
+        document.getElementById('next').disabled = current === ORDER.length - 1;
+        syncSeg(ORDER[current]);
+      }
+      document.getElementById('qsel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(ORDER.indexOf(b.dataset.v)); });
+      document.getElementById('prev').addEventListener('click', function () { show(current - 1); scrollTo({ top: 0 }); });
+      document.getElementById('next').addEventListener('click', function () { show(current + 1); scrollTo({ top: 0 }); });
+      show(current);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C-22 Ritmo de la escena — Mockup</title>
+  <!-- Approved design system (Rev 8). Tokens only: no loose hex in this mockup. -->
+  <link rel="stylesheet" href="../../../../design-system/tokens.css" />
+  <script src="../../../../design-system/brand.js" defer></script>
+  <link rel="stylesheet" href="assets/brew-scene.css" />
+  <script src="assets/scene-frames.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: radial-gradient(1100px 600px at 85% -10%, var(--bg-backdrop-glow-1), transparent 60%), var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 22px; }
+    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    header p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); max-width: 760px; line-height: 1.5; }
+    header a { color: var(--accent-gold); font-size: 13px; font-weight: 600; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 14px; height: 8px; border-radius: 4px; }
+    .k-pour { background: var(--svg-water-stream); }
+    .k-agit { background: var(--accent-gold); }
+    .k-rest { background: color-mix(in srgb, var(--text-muted) 45%, transparent); }
+
+    .cases { display: grid; gap: 18px; }
+    @media (min-width: 1024px) { .cases { grid-template-columns: 1fr 1fr; } }
+    .case { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+    .case h2 { margin: 0; font-size: 17px; }
+    .case h2 small { display: block; margin-top: 2px; font: 500 12px var(--font-mono); color: var(--text-muted); }
+    .case blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent-gold); background: var(--bg-elevated); border-radius: 0 10px 10px 0; font-size: 13.5px; color: var(--text-secondary); }
+
+    .track { display: grid; gap: 6px; }
+    .track-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .track-head b { font: 700 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+    .track-head .is-new { color: var(--accent-gold); }
+    .track-head span { color: var(--text-muted); }
+    .bar { position: relative; display: flex; height: 22px; border-radius: 7px; overflow: hidden; border: 1px solid var(--border-subtle); }
+    .bar > div { height: 100%; display: grid; place-items: center start; padding-left: 6px; font: 600 10.5px var(--font-mono); color: var(--text-on-accent); white-space: nowrap; overflow: hidden; }
+    .bar > div.k-rest { color: var(--text-secondary); }
+    .ticks { position: relative; height: 14px; font: 500 10.5px var(--font-mono); color: var(--text-muted); }
+    .ticks span { position: absolute; transform: translateX(-50%); }
+    .ticks span:first-child { transform: none; }
+    .ticks span:last-child { transform: translateX(-100%); }
+    .marker { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text-primary); opacity: .8; }
+
+    .frames { display: grid; gap: 8px; }
+    .frames-row { display: grid; grid-template-columns: 54px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+    .frames-row.two { grid-template-columns: 54px repeat(2, minmax(0, 1fr)); }
+    .frames-row > b { align-self: center; font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .frames-row > b.is-new { color: var(--accent-gold); }
+    .frame { border-radius: 12px; background: color-mix(in srgb, var(--bg-canvas) 55%, transparent); border: 1px solid var(--border-subtle); padding: 6px 6px 8px; display: grid; gap: 4px; justify-items: center; }
+    .frame.is-wrong { border-color: var(--status-warning-border); }
+    .frame.is-fixed { border-color: color-mix(in srgb, var(--accent-gold) 60%, transparent); }
+    .frame .shot { width: 100%; max-width: 150px; aspect-ratio: 1 / 1.04; }
+    .frame .brew-scene svg { width: 100%; height: 100%; }
+    .frame small { font: 600 11px var(--font-mono); color: var(--text-primary); }
+    .frame em { font-style: normal; font-size: 11.5px; color: var(--text-secondary); text-align: center; line-height: 1.3; }
+    .frame.is-wrong em { color: var(--status-warning); }
+
+    .table { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 16px; display: grid; gap: 10px; }
+    .table h2 { margin: 0; font-size: 17px; }
+    .table > p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .trow { display: grid; gap: 6px 14px; padding: 10px 6px; border-top: 1px solid var(--border-subtle); grid-template-columns: 1fr auto; }
+    .trow .name { font-size: 13.5px; font-weight: 600; }
+    .trow .name small { display: block; font: 500 11.5px var(--font-mono); color: var(--text-muted); }
+    .trow .text { grid-column: 1 / -1; font-size: 12.5px; color: var(--text-secondary); }
+    .trow .bar { grid-column: 1 / -1; height: 18px; }
+    .trow .nums { font: 600 12px var(--font-mono); color: var(--text-secondary); text-align: right; white-space: nowrap; align-self: start; }
+    .trow .nums .p { color: var(--svg-water-stream); }
+    .trow .nums .a { color: var(--accent-gold); }
+    .trow.is-focus { background: var(--accent-primary-soft); border-radius: 10px; }
+    .thead { display: none; }
+    @media (min-width: 1024px) {
+      main { padding: 32px 24px 64px; }
+      .trow, .thead { grid-template-columns: 260px 1fr 300px 150px; align-items: center; }
+      .trow .text, .trow .bar { grid-column: auto; }
+      .thead { display: grid; gap: 14px; padding: 0 6px 4px; font: 700 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+      .thead span:last-child { text-align: right; }
+    }
+    .note { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="focus.html">← Modo foco</a>
+      <h1>Ritmo de la escena: vertido, agitación y reposo</h1>
+      <p>Cada gesto dura lo que dice la receta. La barra de arriba es el reparto de hoy (vierte el 60 % y agita el resto, o agita todo el paso); la de abajo, la línea de tiempo de C-22. Los cuadros son la escena real de la app en ese segundo.</p>
+    </header>
+
+    <div class="legend" aria-label="Referencias">
+      <span><i class="k-pour"></i>Vertido</span>
+      <span><i class="k-agit"></i>Agitación (cuchara o giro)</span>
+      <span><i class="k-rest"></i>Reposo: cámara de costado, sin gesto</span>
+    </div>
+
+    <div class="cases">
+      <section class="case" aria-labelledby="c1">
+        <h2 id="c1">Prensa francesa estándar · Romper costra y reposo<small>Fase 3 de 4 · 4:00–5:00 · 60 s</small></h2>
+        <blockquote>Rompé la costra superficial con una cuchara y dejá decantar 1 minuto.</blockquote>
+        <div class="track" data-dur="60" data-segs="a60" data-marks="5,30" data-label="Hoy"></div>
+        <div class="track" data-dur="60" data-segs="a10,r50" data-marks="5,30" data-label="C-22" data-new></div>
+        <div class="frames">
+          <div class="frames-row two"><b>Hoy</b>
+            <div class="frame"><div class="shot" data-frame="press-today-05"></div><small>0:05</small><em>Cuchara</em></div>
+            <div class="frame is-wrong"><div class="shot" data-frame="press-today-30"></div><small>0:30</small><em>Sigue revolviendo</em></div>
+          </div>
+          <div class="frames-row two"><b class="is-new">C-22</b>
+            <div class="frame"><div class="shot" data-frame="press-c22-05"></div><small>0:05</small><em>Cuchara</em></div>
+            <div class="frame is-fixed"><div class="shot" data-frame="press-c22-30"></div><small>0:30</small><em>Reposo de costado, la cama baja</em></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="case" aria-labelledby="c2">
+        <h2 id="c2">V60 Hoffmann (1 taza) · Pulso 1 (Bloom)<small>Fase 1 de 6 · 0:00–0:45 · 45 s</small></h2>
+        <blockquote>Verté 50 g en 10 s, hacé un swirl suave y dejá reposar hasta 0:45.</blockquote>
+        <div class="track" data-dur="45" data-segs="p27,a18" data-marks="5,12,30" data-label="Hoy"></div>
+        <div class="track" data-dur="45" data-segs="p10,a5,r30" data-marks="5,12,30" data-label="C-22" data-new></div>
+        <div class="frames">
+          <div class="frames-row"><b>Hoy</b>
+            <div class="frame"><div class="shot" data-frame="v60-today-05"></div><small>0:05</small><em>Vierte</em></div>
+            <div class="frame is-wrong"><div class="shot" data-frame="v60-today-12"></div><small>0:12</small><em>Sigue vertiendo</em></div>
+            <div class="frame is-wrong"><div class="shot" data-frame="v60-today-30"></div><small>0:30</small><em>Gira en el reposo</em></div>
+          </div>
+          <div class="frames-row"><b class="is-new">C-22</b>
+            <div class="frame"><div class="shot" data-frame="v60-c22-05"></div><small>0:05</small><em>Vierte</em></div>
+            <div class="frame is-fixed"><div class="shot" data-frame="v60-c22-12"></div><small>0:12</small><em>Swirl</em></div>
+            <div class="frame is-fixed"><div class="shot" data-frame="v60-c22-30"></div><small>0:30</small><em>Reposo de costado, el agua baja</em></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="table" aria-labelledby="t1">
+      <h2 id="t1">Tabla D-03: tiempos del catálogo (21 fases)</h2>
+      <p>Para aprobar junto con el mockup. Las fases que no figuran (vertidos comunes, esperas, prensados) quedan con el reparto de hoy. La marca blanca muestra dónde corta hoy el vertido (60 %).</p>
+      <div class="thead"><span>Receta · fase</span><span>Texto</span><span>Línea de tiempo</span><span>Vertido · agit. · reposo</span></div>
+      <div id="rows"></div>
+      <p class="note">Recetas propias (D-04): "Revolver" anima 10 s de cuchara y "Girar" 5 s, acotados a la duración del paso; el resto del paso es reposo. Sin dibujo propio todavía: "sellá con el émbolo" (AeroPress estándar) y "retirá la espuma" (prensa Hoffmann) se ven como reposo.</p>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const F = window.C22_FRAMES ?? {};
+    document.querySelectorAll('[data-frame]').forEach((el) => { el.innerHTML = F[el.dataset.frame] ?? ''; });
+
+    const KIND = { p: ['k-pour', 'Vertido'], a: ['k-agit', 'Agitación'], r: ['k-rest', 'Reposo'] };
+    const mmss = (s) => `0:${String(s).padStart(2, '0')}`;
+    function bar(dur, segs, opts = {}) {
+      const parts = segs.map(([k, s]) => `<div class="${KIND[k][0]}" style="width:${(s / dur) * 100}%">${opts.labels && s / dur > 0.14 ? s + ' s' : ''}</div>`).join('');
+      const marks = (opts.marks ?? []).map((m) => `<span class="marker" style="left:calc(${(m / dur) * 100}% - 1px)" aria-hidden="true"></span>`).join('');
+      return `<div class="bar" role="img" aria-label="${segs.map(([k, s]) => `${KIND[k][1]} ${s} s`).join(', ')}">${parts}${marks}</div>`;
+    }
+    const parse = (str) => str.split(',').map((x) => [x[0], Number(x.slice(1))]);
+
+    document.querySelectorAll('.track').forEach((t) => {
+      const dur = Number(t.dataset.dur);
+      const marks = t.dataset.marks.split(',').map(Number);
+      t.innerHTML =
+        `<div class="track-head"><b class="${t.hasAttribute('data-new') ? 'is-new' : ''}">${t.dataset.label}</b><span>marcas: ${marks.map(mmss).join(' · ')}</span></div>` +
+        bar(dur, parse(t.dataset.segs), { labels: true, marks }) +
+        `<div class="ticks"><span style="left:0">0:00</span>${marks.map((m) => `<span style="left:${(m / dur) * 100}%">${mmss(m)}</span>`).join('')}<span style="left:100%">${mmss(dur)}</span></div>`;
+    });
+
+    // design.md D-03 (recipe · phase, duration, text, pour, agitate).
+    const D03 = [
+      ['french-press-standard', 'break_settle', 60, 'romper la costra y decantar 1 min', 0, 10, true],
+      ['french-press-hoffmann', 'skim_crust', 30, 'revolver la costra y retirar espuma', 0, 10],
+      ['french-press-classic-quick', 'pour_stir', 30, 'verter y revolver 3 s', 20, 3],
+      ['aeropress-standard', 'infusion', 25, 'verter, revolver 3 veces y sellar', 15, 5],
+      ['aeropress-hoffmann-ultimate', 'swirl_settle', 30, 'un giro y esperar 30 s', 0, 5],
+      ['aeropress-alan-adler', 'stir', 10, 'revolver 10 s', 0, 10],
+      ['aeropress-inverted', 'bloom_stir', 30, 'verter y revolver suave', 15, 10],
+      ['v60-standard', 'bloom', 45, 'verter, agitar el cono y desgasificar', 15, 5],
+      ['v60-standard', 'pour2', 40, 'verter suave y swirl leve', 25, 5],
+      ['v60-hoffmann-1cup', 'bloom', 45, 'verter en 10 s, swirl y reposar', 10, 5, true],
+      ['v60-hoffmann-1cup', 'pulse5', 15, 'verter y girar suave', 10, 3],
+      ['v60-scott-rao', 'bloom', 45, 'verter y remover con cuchara', 15, 10],
+      ['v60-scott-rao', 'rao_spin', 10, 'una vuelta y Rao Spin', 0, 5],
+      ['chemex-standard', 'bloom', 45, 'verter y agitar la jarra', 15, 5],
+      ['chemex-hoffmann', 'bloom', 45, 'verter, swirl y esperar', 15, 5],
+      ['chemex-hoffmann', 'stir', 15, 'vuelta horaria y antihoraria', 0, 6],
+      ['chemex-hoffmann', 'swirl', 10, 'girar para aplanar', 0, 5],
+      ['chemex-four-pulse', 'bloom', 45, 'verter y desgasificar 45 s', 15, 0],
+      ['melitta-standard', 'bloom', 45, 'humedecer y reposar 45 s', 15, 0],
+      ['melitta-controlled-pulses', 'bloom', 45, 'verter en espiral y esperar 45 s', 15, 0],
+      ['v60-kasuya-4-6', 'pour1', 45, 'verter y dejar drenar por completo', 15, 0],
+    ];
+    document.getElementById('rows').innerHTML = D03.map(([recipe, phase, dur, text, pour, agit, focus]) => {
+      const rest = dur - pour - agit;
+      const segs = [['p', pour], ['a', agit], ['r', rest]].filter(([, s]) => s > 0);
+      const todaySplit = pour > 0 ? [Math.round(dur * 0.6)] : [];
+      const fmt = (v, cls) => (v ? `<span class="${cls}">${v} s</span>` : '—');
+      return `<div class="trow ${focus ? 'is-focus' : ''}"><div class="name">${recipe}<small>${phase} · ${dur} s</small></div>` +
+        `<div class="text">${text}</div>${bar(dur, segs, { marks: todaySplit })}` +
+        `<div class="nums">${fmt(pour, 'p')} · ${fmt(agit, 'a')} · ${rest ? rest + ' s' : '0'}</div></div>`;
+    }).join('');
+  })();
+  </script>
+</body>
+</html>
