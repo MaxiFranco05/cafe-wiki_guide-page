@@ -28,6 +28,7 @@ export const CHEMEX_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 15, agitateSeconds: 5 },
           vesselType: 'hourglass_chemex',
           pourStream: 'spiral',
           agitator: 'vessel_swirl',
@@ -123,6 +124,7 @@ export const CHEMEX_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.15,
         svgDirective: {
+          gestures: { pourSeconds: 15, agitateSeconds: 5 },
           vesselType: 'hourglass_chemex',
           pourStream: 'spiral',
           agitator: 'vessel_swirl',
@@ -180,6 +182,7 @@ export const CHEMEX_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 120,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 6 },
           vesselType: 'hourglass_chemex',
           pourStream: 'none',
           agitator: 'spoon_stir',
@@ -199,6 +202,7 @@ export const CHEMEX_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 130,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 5 },
           vesselType: 'hourglass_chemex',
           pourStream: 'none',
           agitator: 'vessel_swirl',
@@ -256,6 +260,7 @@ export const CHEMEX_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 15 },
           vesselType: 'hourglass_chemex',
           pourStream: 'spiral',
           agitator: 'none',

@@ -248,3 +248,74 @@ describe('Multi-Recipe & Custom Recipe Zod Schemas (Block 1)', () => {
     expect(BrewRecipeSchema.safeParse(delayedStart).success).toBe(false);
   });
 });
+
+describe('C-22 D-01: optional gesture timeline per phase', () => {
+  const withBloomGestures = (gestures: Record<string, number>) => ({
+    ...validCatalogRecipe,
+    phases: validCatalogRecipe.phases.map((p, i) =>
+      i === 0 ? { ...p, svgDirective: { ...p.svgDirective, gestures } } : p
+    ),
+  });
+
+  it('accepts a phase whose pour and agitation fit in its duration', () => {
+    // Bloom of 45 s with spiral pour and vessel swirl: 10 s pour + 5 s swirl + 30 s rest.
+    const result = BrewRecipeSchema.safeParse(withBloomGestures({ pourSeconds: 10, agitateSeconds: 5 }));
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.phases[0]?.svgDirective.gestures).toEqual({ pourSeconds: 10, agitateSeconds: 5 });
+    }
+  });
+
+  it('rejects a timeline that does not fit in the phase', () => {
+    const result = BrewRecipeSchema.safeParse(withBloomGestures({ pourSeconds: 40, agitateSeconds: 10 }));
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.path.join('.') === 'phases.0.svgDirective.gestures')).toBe(true);
+    }
+  });
+
+  it('rejects negative seconds', () => {
+    expect(BrewRecipeSchema.safeParse(withBloomGestures({ pourSeconds: -1 })).success).toBe(false);
+  });
+
+  it('rejects pour seconds when the directive does not pour, and agitation without an agitator', () => {
+    const noPour = {
+      ...validCatalogRecipe,
+      phases: validCatalogRecipe.phases.map((p, i) =>
+        i === 2 ? { ...p, svgDirective: { ...p.svgDirective, pourStream: 'none' as const, agitator: 'none' as const, gestures: { pourSeconds: 5 } } } : p
+      ),
+    };
+    expect(BrewRecipeSchema.safeParse(noPour).success).toBe(false);
+
+    const noAgitator = {
+      ...validCatalogRecipe,
+      phases: validCatalogRecipe.phases.map((p, i) =>
+        i === 1 ? { ...p, svgDirective: { ...p.svgDirective, gestures: { agitateSeconds: 5 } } } : p
+      ),
+    };
+    expect(BrewRecipeSchema.safeParse(noAgitator).success).toBe(false);
+  });
+
+  it('validates the same rules for custom recipes', () => {
+    const tooLong = {
+      ...validCustomRecipe,
+      phases: validCustomRecipe.phases.map((p, i) =>
+        i === 0 ? { ...p, svgDirective: { ...p.svgDirective, gestures: { pourSeconds: 50 } } } : p
+      ),
+    };
+    expect(CustomBrewRecipeSchema.safeParse(tooLong).success).toBe(false);
+  });
+
+  it('still imports an older custom recipe without gestures', () => {
+    const envelope: CustomRecipeExportEnvelope = {
+      schemaVersion: 1,
+      exportedAtIso: '2026-11-20T10:00:00.000Z',
+      recipe: validCustomRecipe,
+    };
+    const result = CustomRecipeExportEnvelopeSchema.safeParse(envelope);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.recipe.phases.every((p) => p.svgDirective.gestures === undefined)).toBe(true);
+    }
+  });
+});

@@ -28,6 +28,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 15, agitateSeconds: 5 },
           vesselType: 'cone_v60',
           pourStream: 'spiral',
           agitator: 'vessel_swirl',
@@ -66,6 +67,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 145,
         waterShare: 0.35,
         svgDirective: {
+          gestures: { pourSeconds: 25, agitateSeconds: 5 },
           vesselType: 'cone_v60',
           pourStream: 'gentle',
           agitator: 'vessel_swirl',
@@ -123,6 +125,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 10, agitateSeconds: 5 },
           vesselType: 'cone_v60',
           pourStream: 'spiral',
           agitator: 'vessel_swirl',
@@ -199,6 +202,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 125,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 10, agitateSeconds: 3 },
           vesselType: 'cone_v60',
           pourStream: 'gentle',
           agitator: 'vessel_swirl',
@@ -256,6 +260,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 15 },
           vesselType: 'cone_v60',
           pourStream: 'spiral',
           agitator: 'none',
@@ -370,6 +375,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.18,
         svgDirective: {
+          gestures: { pourSeconds: 15, agitateSeconds: 10 },
           vesselType: 'cone_v60',
           pourStream: 'spiral',
           agitator: 'spoon_stir',
@@ -408,6 +414,7 @@ export const V60_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 105,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 5 },
           vesselType: 'cone_v60',
           pourStream: 'none',
           agitator: 'vessel_swirl',

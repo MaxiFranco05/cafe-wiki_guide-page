@@ -1,6 +1,7 @@
 export {
   RangeThresholdSchema,
   SvgStageDirectiveSchema,
+  GestureTimelineSchema,
   BrewPhaseSchema,
   RecipeProfileBaseSchema,
   RecipeProfileSchema,
@@ -8,6 +9,7 @@ export {
   BrewMethodSchema,
   type RangeThreshold,
   type SvgStageDirective,
+  type GestureTimeline,
   type BrewPhase,
   type RecipeProfile,
   type BrewMethod,

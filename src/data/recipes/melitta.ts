@@ -28,6 +28,7 @@ export const MELITTA_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 15 },
           vesselType: 'wedge_melitta',
           pourStream: 'spiral',
           agitator: 'none',
@@ -123,6 +124,7 @@ export const MELITTA_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 45,
         waterShare: 0.2,
         svgDirective: {
+          gestures: { pourSeconds: 15 },
           vesselType: 'wedge_melitta',
           pourStream: 'spiral',
           agitator: 'none',
