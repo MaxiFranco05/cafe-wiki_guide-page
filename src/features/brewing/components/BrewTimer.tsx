@@ -16,7 +16,7 @@ import { BELOW_LG_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQue
 import { useIsInView } from '../hooks/useIsInView';
 import { useSwipeCard } from '../hooks/useSwipeCard';
 import { clamp01 } from '../scene/projection';
-import { IDLE_PREVIEW_PROGRESS } from '../scene/scene-state';
+import { idlePreviewProgress } from '../scene/scene-state';
 import './BrewTimer.css';
 
 export interface BrewTimerHandle {
@@ -137,7 +137,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
   const nextPhase = phases[activeIndex + 1] ?? null;
   const phaseDuration = Math.max(0, phase.endTimeSeconds - phase.startTimeSeconds);
   // Idle previews show each phase mid-way: pouring, half-drained or half-settled (C-19).
-  const sceneProgress = isIdle ? IDLE_PREVIEW_PROGRESS : Math.round(snapshot.phaseProgress * 100) / 100;
+  const sceneProgress = isIdle ? idlePreviewProgress(phase) : Math.round(snapshot.phaseProgress * 100) / 100;
   const ringProgress = isIdle ? 0 : snapshot.phaseProgress;
   const elapsed = isIdle ? 0 : snapshot.elapsedSeconds;
   const remaining = isIdle

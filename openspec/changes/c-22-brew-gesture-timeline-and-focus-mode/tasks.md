@@ -18,11 +18,11 @@
 
 ## 2. Escena (TDD)
 
-- [ ] 2.1 `deriveSceneState` con la duración de la fase: ventanas de vertido, agitación y reposo en segundos, cámara de costado en el reposo, y cama y filtro que bajan desde el fin de la agitación. Tests de los escenarios del spec (romper la costra en los segundos 5 y 30, bloom en los segundos 5, 12 y 30, agitación corta en los segundos 21 y 27).
-- [ ] 2.2 Sin `gestures`, el reparto 60/40 de siempre. Los tests actuales de la escena pasan sin cambios.
-- [ ] 2.3 Vista previa en `idle` en el centro del gesto principal (D-05), con test.
-- [ ] 2.4 `ProceduralBrewScene` y `LiveBrewScene` pasan la duración de la fase a la escena, sin re-renderizar el temporizador por tick (`RN-UX-04`). Test de `data-agitator-active` y `data-camera` con el reloj en vivo.
-- [ ] 2.5 Granos en reposo a saltos (D-08): función pura del ángulo (tiempo total → grados, 6 saltos por segundo) con tests de los escenarios del spec (63° a los 10,50 s, 180° a los 90 s sin volver a 0°). `GrainField` deja de poner animación CSS en los granos de reposo; un contador propio de la escena aplica el ángulo sin re-renderizar el temporizador, en `idle` y en marcha, y se detiene en pausa, al completar y con movimiento reducido. Tests de componente.
+- [x] 2.1 `deriveSceneState` con la duración de la fase: ventanas de vertido, agitación y reposo en segundos, cámara de costado en el reposo, y cama y filtro que bajan desde el fin de la agitación. Tests de los escenarios del spec (romper la costra en los segundos 5 y 30, bloom en los segundos 5, 12 y 30, agitación corta en los segundos 21 y 27).
+- [x] 2.2 Sin `gestures`, el reparto 60/40 de siempre. Los tests actuales de la escena pasan sin cambios.
+- [x] 2.3 Vista previa en `idle` en el centro del gesto principal (D-05), con test.
+- [x] 2.4 `ProceduralBrewScene` y `LiveBrewScene` pasan la duración de la fase a la escena, sin re-renderizar el temporizador por tick (`RN-UX-04`). Test de `data-agitator-active` y `data-camera` con el reloj en vivo.
+- [x] 2.5 Granos en reposo a saltos (D-08): función pura del ángulo (tiempo total → grados, 6 saltos por segundo) con tests de los escenarios del spec (63° a los 10,50 s, 180° a los 90 s sin volver a 0°). `GrainField` deja de poner animación CSS en los granos de reposo; un contador propio de la escena aplica el ángulo sin re-renderizar el temporizador, en `idle` y en marcha, y se detiene en pausa, al completar y con movimiento reducido. Tests de componente.
 - [ ] 2.6 Prueba acotada para la cuchara (D-10): medir romper costra antes y después. Se queda solo si suma al menos 10 cuadros/s sin cambiar el dibujo; si no, se revierte y se anota el resultado en D-10.
 
 ## 3. Modo foco y cronograma
