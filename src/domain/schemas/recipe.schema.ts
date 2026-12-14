@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   BrewMethodBaseSchema,
   BrewPhaseSchema,
+  validatePhaseGestures,
   type BrewMethod,
   type BrewPhase,
 } from './brewing.schema';
@@ -151,6 +152,7 @@ function validateRecipeInvariants(val: RecipeInvariantTarget, ctx: z.RefinementC
           message: `Phase "${current.id}" endTimeSeconds must be greater than startTimeSeconds`,
         });
       }
+      validatePhaseGestures(current, i, ctx);
 
       if (i < val.phases.length - 1) {
         const next = val.phases[i + 1];

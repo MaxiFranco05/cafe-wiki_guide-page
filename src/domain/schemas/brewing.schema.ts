@@ -41,6 +41,18 @@ export const RangeThresholdSchema = z
 
 export type RangeThreshold = z.infer<typeof RangeThresholdSchema>;
 
+/**
+ * C-22 D-01: optional gesture timeline, in seconds from the start of the phase. The order is
+ * fixed: pour, then agitation, then rest until the end of the phase. Omitted means the scene
+ * keeps the previous fixed split (pour in the first 60 %), so stored recipes stay valid.
+ */
+export const GestureTimelineSchema = z.object({
+  pourSeconds: z.number().nonnegative().optional(),
+  agitateSeconds: z.number().nonnegative().optional(),
+});
+
+export type GestureTimeline = z.infer<typeof GestureTimelineSchema>;
+
 export const SvgStageDirectiveSchema = z.object({
   vesselType: z.enum([
     'cone_v60',
@@ -58,6 +70,7 @@ export const SvgStageDirectiveSchema = z.object({
   coffeeBedTurbulence: z.enum(['calm', 'bubbling_bloom', 'active_slurry', 'settled']),
   /** Optional (C-19): omitted means `upright`, so existing recipes stay valid unchanged. */
   vesselOrientation: z.enum(['upright', 'inverted', 'flipping']).optional(),
+  gestures: GestureTimelineSchema.optional(),
 });
 
 export type SvgStageDirective = z.infer<typeof SvgStageDirectiveSchema>;
@@ -84,6 +97,44 @@ export const BrewPhaseSchema = z.object({
 });
 
 export type BrewPhase = z.infer<typeof BrewPhaseSchema>;
+
+/**
+ * C-22 D-01: checks that need the phase duration. Called from every recipe-level refinement,
+ * since the phase object alone is validated before its neighbours are known.
+ */
+export function validatePhaseGestures(
+  phase: Pick<BrewPhase, 'id' | 'startTimeSeconds' | 'endTimeSeconds' | 'svgDirective'>,
+  index: number,
+  ctx: z.RefinementCtx
+): void {
+  const { gestures, pourStream, agitator } = phase.svgDirective;
+  if (!gestures) return;
+  const path = ['phases', index, 'svgDirective', 'gestures'];
+  const pour = gestures.pourSeconds ?? 0;
+  const agitate = gestures.agitateSeconds ?? 0;
+  if (gestures.pourSeconds !== undefined && pourStream === 'none') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path,
+      message: `Phase "${phase.id}" declares pourSeconds but its pourStream is none`,
+    });
+  }
+  if (gestures.agitateSeconds !== undefined && agitator === 'none') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path,
+      message: `Phase "${phase.id}" declares agitateSeconds but its agitator is none`,
+    });
+  }
+  const duration = phase.endTimeSeconds - phase.startTimeSeconds;
+  if (pour + agitate > duration) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path,
+      message: `Phase "${phase.id}" gestures (${pour + agitate} s) exceed its duration (${duration} s)`,
+    });
+  }
+}
 
 export const RecipeProfileBaseSchema = z.object({
   id: z.enum(['light', 'normal', 'strong', 'ristretto', 'normale', 'lungo']),
@@ -118,6 +169,7 @@ export const RecipeProfileSchema = RecipeProfileBaseSchema.superRefine((val, ctx
           message: `Phase ${current.id} endTimeSeconds must be greater than startTimeSeconds`,
         });
       }
+      validatePhaseGestures(current, i, ctx);
 
       if (i < val.phases.length - 1) {
         const next = val.phases[i + 1];

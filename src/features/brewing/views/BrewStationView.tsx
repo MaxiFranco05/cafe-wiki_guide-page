@@ -105,6 +105,13 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
   // Low-frequency live-run state only (status + phase index); per-tick state stays inside BrewTimer.
   const [timerStatus, setTimerStatus] = useState<BrewTimerStatus>('idle');
   const [livePhaseIndex, setLivePhaseIndex] = useState(0);
+  // C-22 D-09: while focus mode is open the rest of the station is inert and not painted.
+  const [isFocusOpen, setFocusOpen] = useState(false);
+  const behindFocus = (className: string) => ({
+    'data-behind-focus': '',
+    inert: isFocusOpen,
+    className: isFocusOpen ? `${className} is-behind-focus` : className,
+  });
   const timerRef = useRef<BrewTimerHandle>(null);
 
   const isEspresso = method.scalingMode === 'espresso_yield_ratio';
@@ -248,7 +255,7 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
   return (
     <div className="space-y-6">
       {/* Clean Editorial Header */}
-      <header className="space-y-2">
+      <header {...behindFocus('space-y-2')}>
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:text-text-primary transition-colors pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded-md py-1"
@@ -298,7 +305,11 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
 
       {/* Mobile order: Controls (1) -> Live timer (2) -> Grind & text timeline (3); unified sheet + sticky timer on lg+ */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] lg:items-start gap-5 lg:gap-6">
-        <div className="contents lg:col-start-1 lg:row-start-1 lg:block lg:bg-surface lg:border lg:border-border-subtle lg:rounded-[18px] lg:p-6 lg:space-y-5 lg:shadow-lg">
+        <div
+          {...behindFocus(
+            'contents lg:col-start-1 lg:row-start-1 lg:block lg:bg-surface lg:border lg:border-border-subtle lg:rounded-[18px] lg:p-6 lg:space-y-5 lg:shadow-lg',
+          )}
+        >
           {/* Kitchen mode (C-17 D-07): below lg the locked controls collapse into a one-line summary */}
           {isRecipeLocked && (
             <BrewSessionSummary
@@ -397,6 +408,15 @@ const BrewStationSession: React.FC<BrewStationSessionProps> = ({
           onPreviewPhaseChange={handleSelectPhase}
           onStatusChange={setTimerStatus}
           onActivePhaseChange={setLivePhaseIndex}
+          onFocusModeChange={setFocusOpen}
+          recipeTitle={resolveRecipeTitle(recipe)}
+          recipeSummary={t('brew.kitchen.summary', {
+            coffee: formatBrewNumber(activeRecipe.coffeeGrams),
+            water: formatBrewNumber(activeRecipe.totalWaterMl),
+            unit: isEspresso ? t('brew.unitGrams') : t('brew.unitMl'),
+            ratio: formatBrewNumber(activeRecipe.ratio),
+            temp: activeRecipe.waterTempCelsius.recommended,
+          })}
         />
       </div>
     </div>

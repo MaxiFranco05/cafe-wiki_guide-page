@@ -87,11 +87,15 @@ function deriveIntensityRatios(
   };
 }
 
+/** C-22 D-04: seconds of agitation a custom step animates before resting. */
+const CUSTOM_AGITATE_SECONDS: Partial<Record<BrewPhase['type'], number>> = { stir: 10, swirl: 5 };
+
 function deriveSvgDirective(
   methodId: BrewMethod['id'],
   phaseType: BrewPhase['type'],
   fillStart: number,
-  fillEnd: number
+  fillEnd: number,
+  durationSeconds: number
 ): SvgStageDirective {
   const vesselType = METHOD_VESSEL_MAP[methodId];
 
@@ -130,6 +134,12 @@ function deriveSvgDirective(
   const adjustedEnd =
     vesselType === 'cylinder_aeropress' && phaseType === 'plunge' ? 0 : fillEnd;
 
+  const agitateSeconds = CUSTOM_AGITATE_SECONDS[phaseType];
+  const gestures =
+    agitateSeconds !== undefined && agitator !== 'none'
+      ? { agitateSeconds: Math.min(agitateSeconds, durationSeconds) }
+      : undefined;
+
   return {
     vesselType,
     pourStream,
@@ -138,6 +148,7 @@ function deriveSvgDirective(
     liquidFillStartRatio: clampUnit(fillStart),
     liquidFillEndRatio: clampUnit(adjustedEnd),
     coffeeBedTurbulence,
+    ...(gestures ? { gestures } : {}),
   };
 }
 
@@ -235,7 +246,13 @@ export function buildCustomRecipe(
       startTimeSeconds,
       endTimeSeconds,
       waterShare,
-      svgDirective: deriveSvgDirective(method.id, draftPhase.type, fillStart, fillEnd),
+      svgDirective: deriveSvgDirective(
+        method.id,
+        draftPhase.type,
+        fillStart,
+        fillEnd,
+        endTimeSeconds - startTimeSeconds
+      ),
     };
   });
 

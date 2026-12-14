@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Propuestas — Rueda SCA en móvil</title>
+<link rel="stylesheet" href="../../tokens.css" />
+<script src="../../brand.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); }
+  header.doc { max-width: 1320px; margin: 0 auto; padding: 32px 20px 8px; }
+  header.doc h1 { font-size: var(--text-2xl); margin: 0 0 6px; letter-spacing: var(--tracking-tight); }
+  header.doc p, header.doc li { color: var(--text-secondary); max-width: 860px; line-height: 1.55; font-size: var(--text-sm); }
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-strong); color: var(--accent-gold); margin-right: 6px; }
+  .grid { max-width: 1320px; margin: 0 auto; padding: 16px 20px 56px; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .option h2 { font-size: var(--text-lg); margin: 0 0 4px; }
+  .option .meta { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px; min-height: 72px; }
+  .option.recommended h2::after { content: 'Recomendada'; margin-left: 8px; font-size: 11px; font-family: var(--font-mono); color: var(--text-on-accent); background: var(--accent-gold); padding: 2px 7px; border-radius: 6px; vertical-align: middle; }
+
+  .phone { position: relative; width: 100%; max-width: 390px; height: 760px; border-radius: 28px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-canvas); box-shadow: var(--shadow-card); display: flex; flex-direction: column; }
+  .appbar { height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-glass); }
+  .appbar .logo { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border-strong); }
+  .screen { flex: 1; overflow-y: auto; padding: 14px; }
+  .tabbar { height: 56px; flex: none; border-top: 1px solid var(--border-subtle); background: var(--bg-glass); display: grid; grid-template-columns: repeat(4, 1fr); font-size: 10px; color: var(--text-secondary); place-items: center; }
+  .tabbar .on { color: var(--accent-primary); font-weight: 700; }
+  h3 { margin: 0; font-size: 20px; letter-spacing: var(--tracking-tight); }
+  .sub { color: var(--text-secondary); font-size: 12px; margin: 4px 0 12px; line-height: 1.45; }
+  .tip { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--border-strong); margin-bottom: 12px; }
+  .tip b { color: var(--text-primary); }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; margin-bottom: 12px; }
+  .crumbs button { font: inherit; color: var(--text-secondary); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+  .crumbs button[aria-current] { color: var(--text-primary); font-weight: 700; }
+  .crumbs span { color: var(--text-muted); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { position: relative; text-align: left; font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 12px 10px 16px; min-height: 72px; cursor: pointer; overflow: hidden; transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+  .tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+  .tile b { display: block; font-size: 14px; }
+  .tile small { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary); }
+  .tile:active, .chip:active, .row:active, .seg button:active { transform: scale(0.97); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); padding: 8px 12px; min-height: 40px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 160ms var(--ease-out); }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .detail { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-strong); }
+  .detail small { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-gold); letter-spacing: var(--tracking-wide); }
+  .detail p { margin: 6px 0 10px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .detail .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .detail .links span { font-size: 12px; padding: 6px 10px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+  .wheel { display: block; width: 100%; max-width: 330px; margin: 0 auto 10px; }
+  .wheel path { cursor: pointer; transition: opacity 160ms var(--ease-out); }
+  .wheel path.dim { opacity: 0.25; }
+  .mini { position: absolute; right: 14px; top: 64px; width: 56px; height: 56px; }
+  .rows { display: grid; gap: 6px; }
+  .row { display: grid; grid-template-columns: 6px 1fr auto; align-items: center; gap: 12px; font: inherit; text-align: left; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 0 12px 0 0; min-height: 52px; cursor: pointer; overflow: hidden; transition: transform 160ms var(--ease-out); }
+  .row::before { content: ''; align-self: stretch; background: var(--c); }
+  .row small { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary); }
+  .bar { display: flex; height: 4px; border-radius: 4px; overflow: hidden; margin-top: 4px; gap: 2px; }
+  .bar i { flex: var(--n); background: var(--c); opacity: 0.75; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); margin-bottom: 12px; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text-secondary); background: none; border: 0; border-radius: 9px; min-height: 38px; cursor: pointer; transition: transform 160ms var(--ease-out); }
+  .seg button[aria-pressed='true'] { background: var(--bg-elevated); color: var(--text-primary); }
+  @media (prefers-reduced-motion: reduce) {
+    .tile, .chip, .row, .seg button, .wheel path { transition: none; }
+    .tile:active, .chip:active, .row:active, .seg button:active { transform: none; }
+  }
+  section.notes { max-width: 1320px; margin: 0 auto; padding: 0 20px 56px; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+  section.notes h2 { color: var(--text-primary); font-size: var(--text-lg); }
+</style>
+</head>
+<body>
+<header class="doc">
+  <span class="tag">Exploración · pendiente de aprobación</span><span class="tag">Design system rev. 8</span>
+  <h1>Rueda SCA en móvil: tres propuestas</h1>
+  <p>Lo que se ve hoy en 390×844:</p>
+  <ul>
+    <li>No hay rueda: el móvil muestra solo una lista de familias, así que se pierde la idea de "rueda" y la comparación visual entre familias.</li>
+    <li>La guía "¿Qué sentís en la taza?" ocupa casi toda la primera pantalla; las familias empiezan debajo del pliegue.</li>
+    <li>Al tocar una familia, la lista se expande y además sube una hoja inferior que tapa la lista y la barra; hay dos lugares que muestran lo mismo.</li>
+    <li>Al tocar, la página se desplaza sola y se pierde el punto donde estaba la persona.</li>
+  </ul>
+  <p>Los marcos son interactivos (tocá familias, subfamilias y descriptores). Datos reales del catálogo; colores de <code>--flavor-*</code>.</p>
+</header>
+
+<div class="grid">
+  <article class="option recommended">
+    <h2>A · Explorar por niveles</h2>
+    <p class="meta">Mosaico de familias en 2 columnas arriba del pliegue, guía reducida a una línea. Tocar entra un nivel (subfamilias) con migas de pan para volver; el descriptor muestra su ficha en el lugar, sin hoja que tape. Una mini rueda arriba a la derecha marca dónde estás.</p>
+    <div class="phone" id="optA"></div>
+  </article>
+
+  <article class="option">
+    <h2>B · Rueda compacta + detalle abajo</h2>
+    <p class="meta">Rueda de dos anillos (familias y subfamilias) de 330 px: tocar un sector atenúa el resto y lista sus descriptores debajo. Conserva la forma SCA, pero los sectores chicos (Té negro) quedan justos para tocar con el dedo.</p>
+    <div class="phone" id="optB"></div>
+  </article>
+
+  <article class="option">
+    <h2>C · Lista mejorada con selector Rueda / Lista</h2>
+    <p class="meta">Mantiene la lista actual (cambio mínimo), pero con una barra de proporción por familia, la guía en una línea y un selector para ver la rueda. El detalle se abre dentro de la fila en vez de en una hoja.</p>
+    <div class="phone" id="optC"></div>
+  </article>
+</div>
+
+<section class="notes">
+  <h2>Comunes a las tres</h2>
+  <ul>
+    <li>Ningún cambio de selección mueve el scroll de la página (ya corregido: cambiar <code>?node=</code> no vuelve arriba).</li>
+    <li>Objetivos táctiles de al menos 40 px y feedback de presión con <code>transform: scale(0.97)</code>, sin <code>transition: all</code>, y sin animación con reduced-motion.</li>
+    <li>En 1440×900 se mantiene la rueda grande actual con el panel lateral; las propuestas son solo para menos de 768 px.</li>
+  </ul>
+</section>
+
+<script>
+  const TREE = [{"id":"fruity","label":"Frutal","subs":[{"label":"Frutos rojos","d":["Mora","Frambuesa","Arándano","Frutilla"]},{"label":"Fruta deshidratada","d":["Pasa de uva","Ciruela pasa"]},{"label":"Cítrico","d":["Pomelo","Naranja","Limón","Lima"]},{"label":"Carozo y tropical","d":["Durazno","Cereza","Mango","Manzana"]}]},{"id":"floral","label":"Floral","subs":[{"label":"Té negro","d":["Té negro"]},{"label":"Flores blancas","d":["Jazmín","Rosa","Manzanilla","Bergamota"]}]},{"id":"sweet","label":"Dulce","subs":[{"label":"Azúcar morena","d":["Panela","Caramelo","Miel","Melaza"]},{"label":"Vainilla y jarabes","d":["Vainilla","Jarabe de arce"]}]},{"id":"nutty-cocoa","label":"Nueces y cacao","subs":[{"label":"Frutos secos","d":["Almendra","Avellana","Maní tostado","Nuez"]},{"label":"Cacao","d":["Chocolate amargo","Chocolate con leche","Nibs de cacao"]}]},{"id":"spiced","label":"Especiado","subs":[{"label":"Especias dulces","d":["Canela","Clavo de olor","Nuez moscada","Anís"]},{"label":"Picante y aromático","d":["Pimienta negra","Cardamomo"]}]},{"id":"roasted","label":"Tostado","subs":[{"label":"Cereal y grano","d":["Malta","Grano tostado"]},{"label":"Ahumado y tueste intenso","d":["Ahumado","Pan tostado","Tabaco dulce"]}]},{"id":"green-vegetative","label":"Vegetal y herbal","subs":[{"label":"Herbal fresco","d":["Hierba fresca","Té verde","Menta"]},{"label":"Vegetal","d":["Herbal maduro","Heno seco"]}]},{"id":"sour-fermented","label":"Ácido y fermentado","subs":[{"label":"Ácidos orgánicos","d":["Acidez cítrica","Acidez málica","Acidez fosfórica"]},{"label":"Fermentado y licoroso","d":["Vinoso","Licoroso / ron","Fruta sobremadura"]}]},{"id":"other","label":"Otros","subs":[{"label":"Amaderado y terroso","d":["Cedro","Terroso húmedo","Madera seca"]},{"label":"Mineral y papel","d":["Mineral","Papel / cartón"]}]}];
+  const COLOR = { fruity: '--flavor-fruity', floral: '--flavor-floral', sweet: '--flavor-sweet', 'nutty-cocoa': '--flavor-nutty-cocoa', spiced: '--flavor-spices', roasted: '--flavor-roasted', 'green-vegetative': '--flavor-green-vegetative', 'sour-fermented': '--flavor-sour-fermented', other: '--flavor-other' };
+  const color = (f) => `var(${COLOR[f.id]})`;
+  const count = (f) => f.subs.reduce((n, s) => n + s.d.length, 0);
+  const NOTE = 'Ficha de ejemplo: dónde aparece este descriptor y con qué orígenes, varietales y procesos se relaciona.';
+  const LINKS = ['Etiopía · Yirgacheffe', 'Natural', 'SL28'];
+  const shell = (body) => `<div class="appbar"><span class="logo"></span><b data-brand-name>Atelier Brew</b></div><div class="screen">${body}</div><div class="tabbar"><span>Métodos</span><span>Preparar</span><span>Wiki</span><span class="on">Rueda SCA</span></div>`;
+  const detail = (label, c) => `<div class="detail" style="--c:${c}"><small>DESCRIPTOR</small><h3 style="font-size:17px;margin-top:2px">${label}</h3><p>${NOTE}</p><div class="links">${LINKS.map((l) => `<span>${l}</span>`).join('')}</div></div>`;
+
+  function arc(cx, cy, r0, r1, a0, a1) {
+    const p = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+    return `M${x0} ${y0}A${r1} ${r1} 0 ${large} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${large} 0 ${x3} ${y3}Z`;
+  }
+  function wheelSvg({ size = 330, rings = 2, focus = null, cls = 'wheel' } = {}) {
+    const c = size / 2, total = TREE.reduce((n, f) => n + count(f), 0);
+    let a = -Math.PI / 2, out = '';
+    TREE.forEach((f, fi) => {
+      const span = (count(f) / total) * Math.PI * 2;
+      const dim = focus && focus.f !== fi ? ' dim' : '';
+      out += `<path class="${dim}" data-f="${fi}" d="${arc(c, c, c * 0.28, c * (rings === 2 ? 0.62 : 0.96), a + 0.004, a + span - 0.004)}" fill="${color(f)}"/>`;
+      if (rings === 2) {
+        let sa = a;
+        f.subs.forEach((s, si) => {
+          const ss = (s.d.length / count(f)) * span;
+          const sdim = focus && (focus.f !== fi || (focus.s != null && focus.s !== si)) ? ' dim' : '';
+          out += `<path class="${sdim}" data-f="${fi}" data-s="${si}" d="${arc(c, c, c * 0.64, c * 0.98, sa + 0.004, sa + ss - 0.004)}" fill="${color(f)}" opacity="0.72"/>`;
+          sa += ss;
+        });
+      }
+      a += span;
+    });
+    return `<svg class="${cls}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Rueda de sabores">${out}<circle cx="${c}" cy="${c}" r="${c * 0.26}" fill="var(--bg-canvas)"/></svg>`;
+  }
+
+  // ---------- A: drill-down by levels ----------
+  const A = { f: null, s: null, d: null };
+  function renderA() {
+    const root = document.getElementById('optA');
+    const crumbs = [`<button ${A.f == null ? 'aria-current="page"' : ''} data-go="root">Rueda</button>`];
+    if (A.f != null) crumbs.push('<span>›</span>', `<button ${A.s == null ? 'aria-current="page"' : ''} data-go="f">${TREE[A.f].label}</button>`);
+    if (A.s != null) crumbs.push('<span>›</span>', `<button aria-current="page" data-go="s">${TREE[A.f].subs[A.s].label}</button>`);
+    let body = `<h3>Rueda de Sabores SCA</h3><p class="sub">9 familias · 20 subfamilias · 59 descriptores</p>`;
+    body += `<div class="tip"><b>¿Qué sentís en la taza?</b> Empezá por lo más general.</div>`;
+    body += `<nav class="crumbs" aria-label="Nivel">${crumbs.join('')}</nav>`;
+    if (A.f == null) {
+      body += `<div class="tiles">${TREE.map((f, i) => `<button class="tile" style="--c:${color(f)}" data-f="${i}"><b>${f.label}</b><small>${count(f)} descriptores</small></button>`).join('')}</div>`;
+    } else if (A.s == null) {
+      const f = TREE[A.f];
+      body += `<div class="tiles">${f.subs.map((s, i) => `<button class="tile" style="--c:${color(f)}" data-s="${i}"><b>${s.label}</b><small>${s.d.length} descriptores</small></button>`).join('')}</div>`;
+    } else {
+      const f = TREE[A.f], s = f.subs[A.s];
+      body += `<div class="chips">${s.d.map((d, i) => `<button class="chip" style="--c:${color(f)}" data-d="${i}" aria-pressed="${A.d === i}"><i></i>${d}</button>`).join('')}</div>`;
+      if (A.d != null) body += detail(s.d[A.d], color(f));
+    }
+    root.innerHTML = shell(body) + wheelSvg({ size: 120, rings: 2, focus: A.f == null ? null : { f: A.f, s: A.s }, cls: 'mini' });
+  }
+  document.getElementById('optA').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.go === 'root') Object.assign(A, { f: null, s: null, d: null });
+    else if (b.dataset.go === 'f') Object.assign(A, { s: null, d: null });
+    else if (b.dataset.f != null) Object.assign(A, { f: +b.dataset.f, s: null, d: null });
+    else if (b.dataset.s != null) Object.assign(A, { s: +b.dataset.s, d: null });
+    else if (b.dataset.d != null) A.d = +b.dataset.d;
+    renderA();
+  });
+
+  // ---------- B: compact two-ring wheel ----------
+  const B = { f: 0, s: 0, d: null };
+  function renderB() {
+    const f = TREE[B.f], s = f.subs[B.s];
+    let body = `<h3>Rueda de Sabores SCA</h3><p class="sub">Tocá un sector de la rueda.</p>${wheelSvg({ focus: { f: B.f, s: B.s } })}`;
+    body += `<p class="sub" style="margin-top:0"><b style="color:var(--text-primary)">${f.label}</b> › ${s.label}</p>`;
+    body += `<div class="chips">${s.d.map((d, i) => `<button class="chip" style="--c:${color(f)}" data-d="${i}" aria-pressed="${B.d === i}"><i></i>${d}</button>`).join('')}</div>`;
+    if (B.d != null) body += detail(s.d[B.d], color(f));
+    document.getElementById('optB').innerHTML = shell(body);
+  }
+  document.getElementById('optB').addEventListener('click', (e) => {
+    const p = e.target.closest('path'), b = e.target.closest('button');
+    if (p) { B.f = +p.dataset.f; B.s = p.dataset.s != null ? +p.dataset.s : 0; B.d = null; renderB(); }
+    else if (b && b.dataset.d != null) { B.d = +b.dataset.d; renderB(); }
+  });
+
+  // ---------- C: improved list + Wheel/List toggle ----------
+  const C = { view: 'list', open: 0, d: null };
+  function renderC() {
+    let body = `<h3>Rueda de Sabores SCA</h3><p class="sub">9 familias · 59 descriptores</p>`;
+    body += `<div class="seg" role="group" aria-label="Vista"><button data-view="list" aria-pressed="${C.view === 'list'}">Lista</button><button data-view="wheel" aria-pressed="${C.view === 'wheel'}">Rueda</button></div>`;
+    body += `<div class="tip"><b>Tip:</b> empezá por la familia más general que reconozcas.</div>`;
+    if (C.view === 'wheel') body += wheelSvg();
+    else body += `<div class="rows">${TREE.map((f, i) => {
+      let row = `<button class="row" style="--c:${color(f)}" data-open="${i}" aria-expanded="${C.open === i}"><span><b style="font-size:14px">${f.label}</b><span class="bar">${f.subs.map((s) => `<i style="--n:${s.d.length};--c:${color(f)}"></i>`).join('')}</span></span><small>${count(f)}</small></button>`;
+      if (C.open === i) row += `<div class="detail" style="margin:2px 0 6px"><div class="chips">${f.subs.flatMap((s) => s.d).map((d, di) => `<button class="chip" style="--c:${color(f)}" data-d="${di}" aria-pressed="${C.d === di}"><i></i>${d}</button>`).join('')}</div>${C.d != null ? `<p style="margin-top:10px">${NOTE}</p>` : ''}</div>`;
+      return row;
+    }).join('')}</div>`;
+    document.getElementById('optC').innerHTML = shell(body);
+  }
+  document.getElementById('optC').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.view) C.view = b.dataset.view;
+    else if (b.dataset.open != null) { C.open = C.open === +b.dataset.open ? null : +b.dataset.open; C.d = null; }
+    else if (b.dataset.d != null) C.d = +b.dataset.d;
+    renderC();
+  });
+
+  renderA(); renderB(); renderC();
+</script>
+</body>
+</html>

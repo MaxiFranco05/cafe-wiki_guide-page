@@ -1,4 +1,4 @@
-import { GRAIN_SEEDS, grainCount, grainHeight, grainPeriodMs } from '../../scene/grains';
+import { GRAIN_SEEDS, grainCount, grainHeight, grainPeriodMs, isRestingPeriod } from '../../scene/grains';
 import { impactPoint, spiralPoint, type Surface } from '../../scene/layout';
 import { interpRing, round1, type Ring } from '../../scene/projection';
 import type { SceneState } from '../../scene/scene-state';
@@ -46,10 +46,16 @@ export function GrainField({
         const { rx, ry } = interpRing(rings, z);
         const radius = seed.u * 0.9 * rx;
         const depth = Math.min(0.6, ((z1 - z) / span) * 0.75);
+        const period = grainPeriodMs(seed.u, state.agitator, pouring);
+        // C-22 D-08: resting grains share one angle set by useRestingGrains, not a CSS spin each.
+        const resting = isRestingPeriod(period);
         return (
           <DiscLayer key={index} z={z} className="scene-grain-layer">
             <g transform={`scale(1 ${round1((ry / rx) * 100) / 100})`}>
-              <g className="scene-spin" style={cssVars({ '--spin': `${grainPeriodMs(seed.u, state.agitator, pouring)}ms` })}>
+              <g
+                className={resting ? 'scene-spin-rest' : 'scene-spin'}
+                style={resting ? undefined : cssVars({ '--spin': `${period}ms` })}
+              >
                 <Dot
                   x={radius * Math.cos(seed.angle)}
                   y={radius * Math.sin(seed.angle)}

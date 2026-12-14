@@ -32,6 +32,9 @@ export type ImmersionMix = 'slurry' | 'crust' | 'press' | 'brew';
 
 export interface ScenePhase {
   readonly svgDirective: Directive;
+  /** C-22 D-02: phase bounds, so a gesture timeline in seconds becomes progress. */
+  readonly startTimeSeconds?: number;
+  readonly endTimeSeconds?: number;
 }
 
 export interface SceneStateInput {
@@ -92,10 +95,60 @@ function pourWindowFor(directive: Directive): number {
   return directive.agitator !== 'none' ? POUR_WINDOW : 1;
 }
 
+/**
+ * C-22 D-02: where each gesture ends, as phase progress. With a declared timeline and a known
+ * duration the order is pour → agitation → rest; otherwise the previous fixed split applies
+ * (pour in the window, agitation from the split to the end).
+ */
+export interface GestureWindows {
+  readonly timed: boolean;
+  /** Progress where the pour stops (0 when the phase does not pour). */
+  readonly pourEnd: number;
+  /** Progress where the agitation stops; the rest of the phase is rest. */
+  readonly agitateEnd: number;
+}
+
+function phaseDuration(phase: ScenePhase | undefined): number {
+  if (!phase || phase.startTimeSeconds === undefined || phase.endTimeSeconds === undefined) return 0;
+  return phase.endTimeSeconds - phase.startTimeSeconds;
+}
+
+export function resolveGestureWindows(directive: Directive, phase?: ScenePhase): GestureWindows {
+  const gestures = directive.gestures;
+  const duration = phaseDuration(phase);
+  if (gestures && duration > 0) {
+    const pourEnd = hasPour(directive)
+      ? gestures.pourSeconds !== undefined
+        ? clamp01(gestures.pourSeconds / duration)
+        : pourWindowFor(directive)
+      : 0;
+    const agitateEnd =
+      directive.agitator !== 'none' ? clamp01(pourEnd + (gestures.agitateSeconds ?? 0) / duration) : pourEnd;
+    return { timed: true, pourEnd, agitateEnd };
+  }
+  const pourEnd = hasPour(directive) ? pourWindowFor(directive) : 0;
+  return { timed: false, pourEnd, agitateEnd: directive.agitator !== 'none' ? 1 : pourEnd };
+}
+
+/** C-22 D-05: idle previews show the middle of the main gesture (pour, else agitation). */
+export function idlePreviewProgress(phase: ScenePhase): number {
+  const windows = resolveGestureWindows(phase.svgDirective, phase);
+  if (!windows.timed) return IDLE_PREVIEW_PROGRESS;
+  if (windows.pourEnd > 0) return windows.pourEnd / 2;
+  if (windows.agitateEnd > 0) return windows.agitateEnd / 2;
+  return IDLE_PREVIEW_PROGRESS;
+}
+
 /** Camera by gesture: top for spirals and while an agitator is active, side otherwise. */
-export function resolveSceneCamera(directive: Directive, progress: number): SceneCamera {
+export function resolveSceneCamera(directive: Directive, progress: number, windows?: GestureWindows): SceneCamera {
   if (directive.vesselType === 'portafilter_espresso') return 'side';
   if (directive.vesselOrientation === 'flipping') return 'side';
+  if (windows?.timed) {
+    const p = clamp01(progress);
+    if (directive.pourStream === 'spiral' && p < windows.pourEnd) return 'top';
+    if (directive.agitator !== 'none' && p >= windows.pourEnd && p < windows.agitateEnd) return 'top';
+    return 'side';
+  }
   if (directive.pourStream === 'spiral') return 'top';
   if (directive.agitator === 'none') return 'side';
   if (!hasPour(directive)) return 'top';
@@ -119,7 +172,7 @@ function filterEnd(phases: readonly ScenePhase[] | undefined, index: number, dir
   return next && hasPour(next) ? BETWEEN_POURS_FILTER_END : LAST_POUR_FILTER_END;
 }
 
-function filterLevelFor(input: SceneStateInput, progress: number, window: number): number {
+function filterLevelFor(input: SceneStateInput, progress: number, window: number, restStart: number): number {
   const { directive, phases } = input;
   const index = input.phaseIndex ?? 0;
   const previous = index > 0 ? phases?.[index - 1]?.svgDirective : undefined;
@@ -128,7 +181,8 @@ function filterLevelFor(input: SceneStateInput, progress: number, window: number
   if (!hasPour(directive)) return lerp(start, end, easeInOutCubic(progress));
   const peak = directive.coffeeBedTurbulence === 'bubbling_bloom' ? BLOOM_FILTER_PEAK : MAX_FILTER_WATER;
   if (progress < window) return lerp(start, peak, easeInOutCubic(progress / window));
-  return lerp(peak, end, easeInOutCubic((progress - window) / (1 - window)));
+  if (progress < restStart || restStart >= 1) return peak;
+  return lerp(peak, end, easeInOutCubic((progress - restStart) / (1 - restStart)));
 }
 
 function immersionMix(directive: Directive): ImmersionMix {
@@ -141,15 +195,22 @@ export function deriveSceneState(input: SceneStateInput): SceneState {
   const { directive, phases } = input;
   const index = input.phaseIndex ?? 0;
   const progress = clamp01(input.progress);
-  const window = pourWindowFor(directive);
-  const pouring = hasPour(directive) && progress < window;
+  const windows = resolveGestureWindows(directive, phases?.[index]);
+  const window = windows.pourEnd > 0 ? windows.pourEnd : pourWindowFor(directive);
+  const pouring = hasPour(directive) && progress < windows.pourEnd;
   const agitating =
-    directive.agitator !== 'none' && (!hasPour(directive) || progress >= POUR_THEN_STIR_SPLIT);
+    directive.agitator !== 'none' &&
+    (windows.timed
+      ? progress >= windows.pourEnd && progress < windows.agitateEnd
+      : !hasPour(directive) || progress >= POUR_THEN_STIR_SPLIT);
   const isPourOver = POUR_OVER.has(directive.vesselType);
   const level = lerp(directive.liquidFillStartRatio, directive.liquidFillEndRatio, progress);
   const moving = pouring || agitating;
+  const restStart = windows.timed ? windows.agitateEnd : POUR_WINDOW;
   const restSink = hasPour(directive) || directive.agitator !== 'none'
-    ? clamp01((progress - POUR_WINDOW) / (1 - POUR_WINDOW))
+    ? restStart >= 1
+      ? 0
+      : clamp01((progress - restStart) / (1 - restStart))
     : progress;
 
   let orientation: Orientation = directive.vesselOrientation ?? 'upright';
@@ -206,14 +267,16 @@ export function deriveSceneState(input: SceneStateInput): SceneState {
   else if (moving) grainMode = 'mix';
   else if (mix === 'crust') grainMode = 'crust';
 
-  const filterLevel = isPourOver ? filterLevelFor(input, progress, window) : 0;
+  const filterLevel = isPourOver
+    ? filterLevelFor(input, progress, window, windows.timed ? windows.agitateEnd : window)
+    : 0;
   if (isPourOver) {
     drip = filterLevel > 0.6 || pouring || (!hasPour(directive) && progress < 0.95);
   }
 
   return {
     vesselType: directive.vesselType,
-    camera: resolveSceneCamera(directive, progress),
+    camera: resolveSceneCamera(directive, progress, windows),
     orientation,
     progress,
     level: resolvedLevel,

@@ -66,6 +66,7 @@ export const FRENCH_PRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 300,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 10 },
           vesselType: 'beaker_french_press',
           pourStream: 'none',
           agitator: 'spoon_stir',
@@ -161,6 +162,7 @@ export const FRENCH_PRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 270,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 10 },
           vesselType: 'beaker_french_press',
           pourStream: 'none',
           agitator: 'spoon_stir',
@@ -237,6 +239,7 @@ export const FRENCH_PRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 30,
         waterShare: 1.0,
         svgDirective: {
+          gestures: { pourSeconds: 20, agitateSeconds: 3 },
           vesselType: 'beaker_french_press',
           pourStream: 'steady',
           agitator: 'spoon_stir',
