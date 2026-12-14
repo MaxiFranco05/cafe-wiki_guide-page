@@ -38,9 +38,9 @@
 
 ## 4. Verificación
 
-- [ ] 4.1 `npx tsc --noEmit` y `npx vitest run` en verde (con `--maxWorkers=2` si la suite completa se corta por tiempo)
-- [ ] 4.2 Rendimiento (D-10): v1.1.0 y C-22 en la misma corrida, build de producción, 390×844, CPU 4×, en vista previa, vertido, inmersión, romper costra y prensado. Cumplir 1,5 veces en los reposos y no menos en el resto; registrar en `design.md` los valores y si se alcanzaron las metas de 60 (inmersión) y 30 (prensado).
-- [ ] 4.3 Capturas de la app a 390×844 y 1440×900 comparadas con el mockup en `mockups/verify/`:
+- [x] 4.1 `npx tsc --noEmit` y `npx vitest run` en verde (con `--maxWorkers=2` si la suite completa se corta por tiempo)
+- [x] 4.2 Rendimiento (D-10): v1.1.0 y C-22 en la misma corrida, build de producción, 390×844, CPU 4×, en vista previa, vertido, inmersión, romper costra y prensado. Cumplir 1,5 veces en los reposos y no menos en el resto; registrar en `design.md` los valores y si se alcanzaron las metas de 60 (inmersión) y 30 (prensado).
+- [x] 4.3 Capturas de la app a 390×844 y 1440×900 comparadas con el mockup en `mockups/verify/`:
   - modo foco en marcha, en pausa y en el último paso;
   - salida con X, con Escape y con Atrás;
   - lista de pasos siguientes al avanzar de fase;

@@ -168,6 +168,17 @@ Elegido por el usuario el 2026-12-13 en `mockups/decisions-3-perf.html`.
 
 - **Cuchara dentro de C-22:** se prueba una mejora acotada de la escena mientras la cuchara gira. Se queda solo si suma al menos 10 cuadros/s en romper costra sin cambiar el dibujo. Si no, se descarta, se anota el resultado acá y la causa de fondo (cada cambio recalcula todo el SVG) pasa a un change propio de rendimiento.
 - **Resultado de la prueba (2026-12-13, `.playwright-mcp/perf11.js`):** vista previa de romper costra en la prensa estándar (cuchara y 176 granos girando con CSS), build de producción, 390×844, CPU 4×, tres pasadas intercaladas. Sin cambios: 40, 41 y 43 cuadros/s. Granos en un SVG aparte, con el resto del dibujo quitado: 26, 30 y 29. Granos y cuchara en ese SVG aparte: 24, 30 y 28. **Se descarta**: empeora unos 12 cuadros/s. Los granos son ~700 de los ~740 nodos de la escena, así que separarlos no achica lo que el navegador recalcula, y suma un segundo SVG. La causa de fondo (176 animaciones por grano, cada una dentro de su propio plano 3D) pasa a un change propio de rendimiento de la escena.
+- **Medición final (tarea 4.2, 2026-12-14, `.playwright-mcp/perf12.js`):** antes de C-22 (`dd3a339`, mismo código sin C-22; el tag `v1.1.0` no está en el repo local) contra C-22, en la misma corrida, con build de producción, 390×844, CPU 4× y prensa estándar. Tres pasadas intercaladas, sin service worker (un primer intento midió un build viejo guardado por el service worker y se descartó). Cuadros/s, mediana (antes → C-22):
+
+  | Estado | Antes | C-22 | Criterio |
+  |---|---|---|---|
+  | Sin iniciar · inmersión | 30 | 111 | 3,7×, cumple (≥ 1,5×) |
+  | Vertido | 86 | 91 | cumple (no menos) |
+  | Inmersión, en marcha | 28 | 93 | 3,3×, cumple; meta de 60 alcanzada |
+  | Romper costra con cuchara | 24 | 24 | cumple (no menos) |
+  | Prensado | 7 | 22 | 3,1×, cumple; meta de 30 no alcanzada |
+
+  La prueba de la cuchara de 2.6 comparó dos variantes dentro del mismo build servido por el service worker, así que la comparación relativa sigue valiendo.
 - **Criterio de aceptación relativo:** se miden la v1.1.0 y C-22 en la misma corrida (build de producción, 390×844, CPU 4×). En los reposos (vista previa, inmersión, prensado), C-22 da al menos 1,5 veces los cuadros/s de la v1.1.0; en el resto de las fases, no menos que la v1.1.0.
 - **Metas, no bloqueantes:** 60 cuadros/s en la inmersión y 30 en el prensado, en las mismas condiciones. Se registran los valores obtenidos aunque no se alcancen.
 
@@ -209,4 +220,16 @@ Elegido por el usuario el 2026-12-13 en `mockups/decisions-3-perf.html`.
 
   Revisión 1 aprobada con cambios (2026-12-12, by user): tabla D-03 y ajustes 1–7 de `mockups/README.md`.
 - **Preview**: rendered (2026-12-12, `mockups/previews/c22-01` a `c22-07`, 390×844 y 1440×900, más 375×667)
-- **Visual verify**: pending
+- **Visual verify**: passed with fixes (2026-12-14, `mockups/verify/c22-v01` a `c22-v09`, dev server; sin errores de consola). Revisado:
+  - modo foco en marcha (390×844 y 1440×900), en pausa y en el último paso (390×844), contra `previews/c22-02` a `c22-04`: coinciden;
+  - botón de entrada junto al de sonido en la vista normal (`c22-v05`);
+  - salida con Escape y con Atrás del navegador (la ruta no cambia y la preparación sigue); la X, con tests de componente;
+  - prensa estándar, romper costra: cuchara desde arriba en el segundo 5 y reposo de costado en el 30, con 175 granos en reposo a un solo ángulo (`c22-v06`, `c22-v07`);
+  - cronograma fuera del foco a mitad de la salida y al final (`c22-v08`, `c22-v09`).
+
+  Diferencias encontradas y corregidas en la verificación:
+  - (blocker) el panel en foco quedaba debajo del encabezado y de la barra de pestañas, porque `<main>` es su propio contexto de apilamiento: se levanta `<main>` mientras el foco está abierto;
+  - (major) en escritorio la escena medía 180 px por el tope del panel normal: en foco ocupa sus 320 px;
+  - (major) en el cronograma, el FLIP pisaba el deslizamiento de la fila que sale, medía posiciones relativas a la ventana (un scroll entre dos pasos hacía saltar la lista) y la fila que sale bajaba 40 px al aparecer "Completados (1)". Ahora la fila se queda en su lugar mientras se desliza y se apaga, y las demás suben desde donde estaban.
+
+  Sin revisar en captura: pausa y último paso a 1440×900 (misma distribución que en marcha).
