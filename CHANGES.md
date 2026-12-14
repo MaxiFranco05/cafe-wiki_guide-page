@@ -468,7 +468,7 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 ---
 
 ### [x] [C-20] `c-20-brewer-sizes-and-step-notes`
-- **Estado**: `[ ]` en curso (`openspec/changes/c-20-brewer-sizes-and-step-notes/`)
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-12-c-20-brewer-sizes-and-step-notes/`)
 - **Scope**: tamaño de cafetera elegible (V60 01/02/03, Chemex 3–10 tazas, Melitta 1x2–1x6, AeroPress Go/Original/XL, prensa 350–1500 ml, canasta simple/doble/triple) recordado por cafetera; avisos y rango sugerido según el tamaño y la proporción activa; tope de entrada por cafetera en lugar de 2000; mínimo de agua de la AeroPress corregido (Alan Adler sin aviso); descripción opcional por paso en el creador de recetas
 - **Dependencias**: C-04, C-14, C-17, C-19
 - **Governance**: MEDIO
@@ -482,6 +482,15 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 - **Dependencias**: C-11, C-12, C-16
 - **Governance**: BAJO
 - **Leer antes**: `openspec/specs/interactive-sca-flavor-wheel-ui/spec.md`, `openspec/specs/app-shell-and-foundation/spec.md`
+
+---
+
+### [x] [C-22] `c-22-brew-gesture-timeline-and-focus-mode`
+- **Estado**: `[x]` archivado (`openspec/changes/archive/2026-12-13-c-22-brew-gesture-timeline-and-focus-mode/`)
+- **Scope**: línea de tiempo de gestos por paso (vertido, agitación y reposo en segundos según el texto de cada receta; recetas propias derivan revolver 10 s y girar 5 s) y escena que la sigue, con vista previa en el gesto principal; modo foco a página completa en el mismo panel (lista de pasos siguientes sin scroll que sube al terminar cada paso, Atrás/X/Escape para salir, estación inactiva y sin dibujar detrás); cronograma con la fila que se desliza mientras la lista sube; granos en reposo a 6 saltos por segundo en lugar de una animación por grano (inmersión 28 → 93 cuadros/s y prensado 7 → 22 con CPU 4×)
+- **Dependencias**: C-08, C-13, C-17, C-19
+- **Governance**: MEDIO
+- **Leer antes**: `openspec/specs/procedural-svg-brew-scene/spec.md`, `openspec/specs/brew-timer-live-execution-ui/spec.md`, `openspec/specs/multi-recipe-and-custom-recipes-domain/spec.md`; D-08 a D-10 del `design.md` archivado (rendimiento de la escena)
 
 ---
 
@@ -510,6 +519,7 @@ Paso │ Agente A (Backend/Domain Core)          │ Agente B (Backend/Domain Au
 | `C-19` | `c-19-brew-scene-camera-tilt` | FASE 6 | `C-06, C-08, C-17` | MEDIO | Sí (Escena con cámara por gesto e inclinación) |
 | `C-20` | `c-20-brewer-sizes-and-step-notes` | FASE 6 | `C-04, C-14, C-17, C-19` | MEDIO | Sí (Tamaño de cafetera y descripción por paso) |
 | `C-21` | `c-21-flavor-wheel-mobile-and-home-splash` | FASE 6 | `C-11, C-12, C-16` | BAJO | Sí (Rueda SCA compacta en móvil + splash de carga) |
+| `C-22` | `c-22-brew-gesture-timeline-and-focus-mode` | FASE 6 | `C-08, C-13, C-17, C-19` | MEDIO | Sí (Modo foco, pasos siguientes y ritmo de la escena) |
 
 ## Backlog futuro (sin change asignado)
 
