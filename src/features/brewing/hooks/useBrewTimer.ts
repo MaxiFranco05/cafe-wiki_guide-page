@@ -22,7 +22,7 @@ export interface BrewTimerClock {
   cancelFrame(id: number): void;
 }
 
-const browserClock: BrewTimerClock = {
+export const browserClock: BrewTimerClock = {
   now: () => performance.now(),
   requestFrame: (callback) => window.requestAnimationFrame(callback),
   cancelFrame: (id) => window.cancelAnimationFrame(id),

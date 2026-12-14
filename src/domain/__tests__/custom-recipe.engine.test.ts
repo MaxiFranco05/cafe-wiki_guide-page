@@ -242,3 +242,60 @@ describe('Multi-Recipe Scaling & Custom Recipe Engine (Block 3)', () => {
     }
   });
 });
+
+describe('C-22 D-04: custom recipes derive a gesture timeline by step type', () => {
+  const frenchPress = getMethodBySlug('french-press')!;
+  const build = (type: 'stir' | 'swirl' | 'pour' | 'wait', durationSeconds: number) => {
+    const built = buildCustomRecipe(
+      {
+        methodId: 'french-press',
+        title: 'Prueba de gestos',
+        baseRatio: 15,
+        phases: [
+          { type: 'pour', title: 'Vertido', durationSeconds: 30, waterAmount: 300 },
+          { type, title: 'Paso', durationSeconds, waterAmount: 0 },
+        ],
+      },
+      frenchPress
+    );
+    if (!built.ok) throw new Error('build failed');
+    return built.recipe.phases[1]!.svgDirective;
+  };
+
+  it('a 60 s stir animates 10 s of spoon and then rests', () => {
+    expect(build('stir', 60).gestures).toEqual({ agitateSeconds: 10 });
+  });
+
+  it('a 3 s swirl is capped to the phase duration', () => {
+    expect(build('swirl', 3).gestures).toEqual({ agitateSeconds: 3 });
+  });
+
+  it('a 20 s swirl animates 5 s of swirl', () => {
+    expect(build('swirl', 20).gestures).toEqual({ agitateSeconds: 5 });
+  });
+
+  it('pour and wait steps keep no timeline', () => {
+    expect(build('wait', 30).gestures).toBeUndefined();
+    const pour = buildCustomRecipe(
+      { methodId: 'french-press', title: 'Solo vertido', baseRatio: 15, phases: [{ type: 'pour', title: 'Vertido', durationSeconds: 30, waterAmount: 300 }] },
+      frenchPress
+    );
+    expect(pour.ok && pour.recipe.phases[0]!.svgDirective.gestures).toBeUndefined();
+  });
+
+  it('the built recipe still validates', () => {
+    const built = buildCustomRecipe(
+      {
+        methodId: 'french-press',
+        title: 'Con revolver',
+        baseRatio: 15,
+        phases: [
+          { type: 'pour', title: 'Vertido', durationSeconds: 30, waterAmount: 300 },
+          { type: 'stir', title: 'Revolver', durationSeconds: 60, waterAmount: 0 },
+        ],
+      },
+      frenchPress
+    );
+    expect(built.ok && CustomBrewRecipeSchema.safeParse(built.recipe).success).toBe(true);
+  });
+});

@@ -75,10 +75,29 @@ export function grainHeight(seed: GrainSeed, mode: GrainMode, sink: number): num
   return seed.height;
 }
 
+/** Spin period of a resting grain: one revolution per minute. */
+export const REST_PERIOD_MS = 60000;
+/** C-22 D-08: resting grains share one angle that jumps this many times per second. */
+export const REST_JUMPS_PER_SECOND = 6;
+
+export function isRestingPeriod(periodMs: number): boolean {
+  return periodMs >= REST_PERIOD_MS;
+}
+
+/**
+ * Angle of every resting grain for a total brew time, quantised to REST_JUMPS_PER_SECOND.
+ * Uses the total time (not the phase time) so the turn continues across phases.
+ */
+export function restingGrainAngle(elapsedMs: number): number {
+  const stepsPerTurn = (REST_PERIOD_MS / 1000) * REST_JUMPS_PER_SECOND;
+  const step = Math.floor((Math.max(0, elapsedMs) * REST_JUMPS_PER_SECOND) / 1000 + 1e-9);
+  return ((step % stepsPerTurn) * 360) / stepsPerTurn;
+}
+
 /** Spin period around the vertical axis: a spoon vortex is faster near the centre. */
 export function grainPeriodMs(u: number, agitator: SvgStageDirective['agitator'], pouring: boolean): number {
   if (agitator === 'spoon_stir') return Math.round(1400 / (1.35 - Math.min(0.95, u)));
   if (agitator === 'vessel_swirl') return 2600;
   if (pouring) return 9000;
-  return 60000;
+  return REST_PERIOD_MS;
 }

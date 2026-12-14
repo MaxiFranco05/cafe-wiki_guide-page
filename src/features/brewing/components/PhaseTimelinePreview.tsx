@@ -6,8 +6,11 @@ import { t } from '../../../i18n';
 import { formatBrewNumber, formatMinutesSeconds } from '../utils/brew-station.helpers';
 import { resolvePhaseInstruction, resolvePhaseTitle } from '../utils/recipe-display.helpers';
 
-/** Exit slide duration for a finished phase row (C-17 D-09). */
-export const LEAVE_MS = 220;
+/**
+ * Exit of a finished phase row (C-22 D-09): it slides right and fades while the rows below rise,
+ * in one movement. The leaving row is taken out of the flow so the FLIP of the others starts at once.
+ */
+export const LEAVE_MS = 360;
 
 export interface PhaseTimelinePreviewProps {
   readonly phases: readonly ScaledBrewPhase[];
@@ -104,7 +107,7 @@ export const PhaseTimelinePreview: React.FC<PhaseTimelinePreviewProps> = ({
         </button>
       )}
 
-      <div ref={listRef} className="divide-y divide-border-subtle border-b border-border-subtle">
+      <div ref={listRef} className="relative divide-y divide-border-subtle border-b border-border-subtle">
         {phases.map((phase, index) => {
           const isLeaving = leaving.includes(index);
           const isHiddenDone = isBrewing && index < liveState.activeIndex && !showDone && !isLeaving;

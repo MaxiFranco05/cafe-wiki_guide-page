@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { GRAIN_SEEDS, grainCount, grainHeight, grainPeriodMs } from '../grains';
+import {
+  GRAIN_SEEDS,
+  REST_JUMPS_PER_SECOND,
+  grainCount,
+  grainHeight,
+  grainPeriodMs,
+  isRestingPeriod,
+  restingGrainAngle,
+} from '../grains';
 
 function pearson(xs: readonly number[], ys: readonly number[]): number {
   const n = xs.length;
@@ -63,5 +71,30 @@ describe('grains: seeded coffee particles (texture B)', () => {
     expect(grainPeriodMs(0.1, 'spoon_stir', false)).toBeLessThan(grainPeriodMs(0.9, 'spoon_stir', false));
     expect(grainPeriodMs(0.1, 'vessel_swirl', false)).toBe(grainPeriodMs(0.9, 'vessel_swirl', false));
     expect(grainPeriodMs(0.5, 'none', true)).toBeLessThan(grainPeriodMs(0.5, 'none', false));
+  });
+});
+
+describe('C-22 D-08: resting grains turn in jumps', () => {
+  it('turns one revolution per minute in 6 jumps per second', () => {
+    expect(REST_JUMPS_PER_SECOND).toBe(6);
+    expect(restingGrainAngle(10_000)).toBeCloseTo(60, 6);
+    expect(restingGrainAngle(10_500)).toBeCloseTo(63, 6);
+  });
+
+  it('changes 3 times between 10.00 s and 10.50 s, 1° each', () => {
+    const angles = new Set<number>();
+    for (let ms = 10_000; ms <= 10_500; ms += 1) angles.add(Math.round(restingGrainAngle(ms) * 1000));
+    expect([...angles].sort((x, y) => x - y)).toEqual([60_000, 61_000, 62_000, 63_000]);
+  });
+
+  it('uses the total brew time, so it keeps turning across phases', () => {
+    expect(restingGrainAngle(90_000)).toBeCloseTo(180, 6);
+    expect(restingGrainAngle(0)).toBe(0);
+  });
+
+  it('only the rest period counts as resting', () => {
+    expect(isRestingPeriod(grainPeriodMs(0.5, 'none', false))).toBe(true);
+    expect(isRestingPeriod(grainPeriodMs(0.5, 'none', true))).toBe(false);
+    expect(isRestingPeriod(grainPeriodMs(0.5, 'spoon_stir', false))).toBe(false);
   });
 });

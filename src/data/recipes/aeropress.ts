@@ -28,6 +28,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 25,
         waterShare: 1.0,
         svgDirective: {
+          gestures: { pourSeconds: 15, agitateSeconds: 5 },
           vesselType: 'cylinder_aeropress',
           pourStream: 'steady',
           agitator: 'spoon_stir',
@@ -142,6 +143,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 150,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 5 },
           vesselType: 'cylinder_aeropress',
           pourStream: 'none',
           agitator: 'vessel_swirl',
@@ -218,6 +220,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 20,
         waterShare: 0,
         svgDirective: {
+          gestures: { agitateSeconds: 10 },
           vesselType: 'cylinder_aeropress',
           pourStream: 'none',
           agitator: 'spoon_stir',
@@ -275,6 +278,7 @@ export const AEROPRESS_RECIPES: readonly CatalogBrewRecipe[] = [
         endTimeSeconds: 30,
         waterShare: 0.3,
         svgDirective: {
+          gestures: { pourSeconds: 15, agitateSeconds: 10 },
           vesselType: 'cylinder_aeropress',
           pourStream: 'spiral',
           agitator: 'spoon_stir',

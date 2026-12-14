@@ -251,9 +251,13 @@
 .brew-timer-stage:focus { outline: none; }
 .brew-timer-stage:focus-visible { box-shadow: 0 0 0 2px var(--border-focus); }
 
-/* C-17 D-09: finished phases slide right and fade, then collapse (FLIP moves the rest). */
-.brew-timeline-row { transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
-.brew-timeline-row.is-leaving { transform: translateX(24px); opacity: 0; pointer-events: none; }
+/* C-22 D-09: a finished phase slides right and fades while the rows below rise (FLIP), in one
+   360 ms movement. The leaving row leaves the flow at once so the others start rising with it. */
+.brew-timeline-row { transition: transform 360ms var(--ease-in-out), opacity 360ms var(--ease-in-out); }
+.brew-timeline-row.is-leaving {
+  position: absolute; top: 0; left: 0; right: 0;
+  transform: translateX(24px); opacity: 0; pointer-events: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .brew-timeline-row { transition: opacity 200ms ease; }
   .brew-timeline-row.is-leaving { transform: none; }
@@ -288,3 +292,117 @@
     linear-gradient(to bottom, transparent 0%, var(--bg-canvas) 22%, var(--bg-canvas) 78%, transparent 100%);
   mask-composite: intersect;
 }
+
+/* =====================================================================
+   C-22 D-06 — Modo foco: el mismo <aside> a página completa (mockup aprobado, revisión 2).
+   ===================================================================== */
+.brew-timer-kbar > .brew-timer-mute:not(.brew-timer-focus-toggle) { margin-left: auto; }
+.brew-timer[data-focus='true'] .brew-timer-focus-toggle { color: var(--text-primary); }
+.brew-timer-focus-head { display: none; margin-right: auto; margin-left: 14px; font-size: 14px; color: var(--text-secondary); min-width: 0; }
+.brew-timer-focus-head b { color: var(--text-primary); }
+.brew-timer-focus-head span { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted); margin-left: 8px; }
+.brew-timer-navrow { display: contents; }
+
+.brew-timer[data-focus='true'] {
+  position: fixed; inset: 0; z-index: 60; height: 100dvh; margin: 0; border: 0; border-radius: 0;
+  display: grid; overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'kbar' 'stage' 'nav' 'card' 'list' 'actions';
+  gap: 10px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  animation: brewFocusIn var(--duration-normal) var(--ease-out);
+}
+.brew-timer[data-focus='true']::before { border-radius: 0; }
+@keyframes brewFocusIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+.brew-timer[data-focus='true'] .brew-timer-kbar { grid-area: kbar; }
+.brew-timer[data-focus='true'] .brew-timer-stage { grid-area: stage; }
+.brew-timer[data-focus='true'] .brew-timer-card-viewport,
+.brew-timer[data-focus='true'] .brew-timer-done { grid-area: card; }
+.brew-timer[data-focus='true'] .brew-timer-upcoming { grid-area: list; display: flex; }
+.brew-timer[data-focus='true'] .brew-timer-actions { grid-area: actions; flex-direction: row; }
+.brew-timer[data-focus='true'] .brew-timer-actions .brew-timer-btn { flex: 1; }
+.brew-timer[data-focus='true'] .brew-timer-dial-hint { display: none; }
+
+/* Flechas a los lados del título de la fase: una sola fila. */
+.brew-timer[data-focus='true'] .brew-timer-navrow {
+  grid-area: nav; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+}
+.brew-timer[data-focus='true'] .brew-timer-steps { display: contents; }
+.brew-timer[data-focus='true'] .brew-timer-steps .brew-timer-step { min-height: 44px; grid-row: 1; }
+.brew-timer[data-focus='true'] .brew-timer-steps .brew-timer-step:first-child { grid-column: 1; }
+.brew-timer[data-focus='true'] .brew-timer-steps .brew-timer-step:last-child { grid-column: 3; }
+.brew-timer[data-focus='true'] .brew-timer-phasehead {
+  grid-column: 2; grid-row: 1; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0;
+}
+.brew-timer[data-focus='true'] .brew-timer-phasehead b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Pasos siguientes: filas fijas de 44 px, sin scroll ni recuadro. */
+.brew-timer-upcoming { display: none; flex-direction: column; min-height: 0; overflow: hidden; }
+.brew-timer-upcoming h3 { margin: 0; padding: 2px 4px 6px; font: 600 10.5px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.upcoming-viewport { overflow: hidden; border-top: 1px solid var(--border-subtle); }
+.upcoming-viewport[hidden] { display: none; }
+.brew-timer-upcoming ol { list-style: none; margin: 0; padding: 0; }
+.brew-timer-upcoming li {
+  box-sizing: border-box; height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 0 8px; font-size: 14px; color: var(--text-secondary);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--border-subtle) 60%, transparent);
+}
+.brew-timer-upcoming li:first-child { color: var(--text-primary); }
+.brew-timer-upcoming li span { font: 500 12.5px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.brew-timer-upcoming li b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brew-timer-upcoming li em { font: 600 12.5px var(--font-mono); font-style: normal; color: var(--svg-water-stream); white-space: nowrap; }
+.brew-timer-last {
+  display: flex; align-items: center; gap: 10px; margin: 8px 0 0; padding: 12px; height: 44px; box-sizing: border-box; border-radius: 12px;
+  border: 1px dashed var(--border-strong); font-size: 14px; font-weight: 600; color: var(--text-secondary);
+}
+.brew-timer-last svg { color: var(--accent-gold); flex: none; }
+
+@media (max-width: 1023px) {
+  .brew-timer[data-focus='true'] .brew-timer-stage { padding: 8px 6px; }
+  .brew-timer[data-focus='true'] .brew-timer-ring { width: 156px; height: 156px; }
+  .brew-timer[data-focus='true'] .brew-timer-scene { width: 160px; height: 166px; }
+  .brew-timer[data-focus='true'] .brew-timer-card { padding: 12px 14px; }
+  .brew-timer[data-focus='true'] .brew-timer-grams b { font-size: 24px; }
+  .brew-timer[data-focus='true']:not([data-status='idle']) .brew-timer-actions {
+    position: static; margin: 0; padding: 0; background: none; border: 0; box-shadow: none;
+  }
+  .brew-timer[data-focus='true']:not([data-status='idle']) .brew-timer-btn { min-height: 52px; }
+}
+
+@media (min-width: 1024px) {
+  .brew-timer[data-focus='true'] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'kbar kbar'
+      'stage nav'
+      'stage card'
+      'stage list'
+      'stage actions';
+    column-gap: 28px; row-gap: 14px; padding: 20px max(28px, calc((100vw - 1280px) / 2)) 28px;
+  }
+  .brew-timer[data-focus='true'] .brew-timer-focus-head { display: block; }
+  .brew-timer[data-focus='true'] .brew-timer-stage { justify-content: center; padding: 24px; }
+  .brew-timer[data-focus='true'] .brew-timer-ring { width: 340px; height: 340px; }
+  .brew-timer[data-focus='true'] .brew-timer-clock small { max-width: 180px; font-size: 12px; }
+  .brew-timer[data-focus='true'] .brew-timer-clock b { font-size: 4.5rem; }
+  .brew-timer[data-focus='true'] .brew-timer-total { font-size: 14px; }
+  .brew-timer[data-focus='true'] .brew-timer-scene { width: 320px; height: 334px; }
+  /* The scene svg is capped at 180 px for the normal panel; the focus scene fills its 320 px box. */
+  .brew-timer[data-focus='true'] .brew-timer-scene svg { max-width: none; max-height: none; }
+  .brew-timer[data-focus='true'] .brew-timer-stage-row { flex-direction: row; gap: 48px; }
+  .brew-timer[data-focus='true'] .brew-timer-card h2 { font-size: 24px; }
+  .brew-timer[data-focus='true'] .brew-timer-card p { font-size: 15.5px; }
+  .brew-timer[data-focus='true'] .brew-timer-grams b { font-size: 34px; }
+  .brew-timer[data-focus='true'] .brew-timer-phasehead { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brew-timer[data-focus='true'] { animation: none; }
+}
+
+/* C-22 D-09: the station behind focus mode is not painted (inert is set by the station). */
+.is-behind-focus,
+.is-behind-focus > * { content-visibility: hidden; }
+/* C-22: <main> is a stacking context below the header (z-40) and tab bar (z-50); lift it in focus. */
+html[data-brew-focus='true'] main { z-index: 70; }

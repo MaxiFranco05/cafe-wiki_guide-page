@@ -16,7 +16,9 @@ import { BELOW_LG_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQue
 import { useIsInView } from '../hooks/useIsInView';
 import { useSwipeCard } from '../hooks/useSwipeCard';
 import { clamp01 } from '../scene/projection';
-import { IDLE_PREVIEW_PROGRESS } from '../scene/scene-state';
+import { idlePreviewProgress } from '../scene/scene-state';
+import { useFocusMode } from '../hooks/useFocusMode';
+import { UpcomingSteps } from './UpcomingSteps';
 import './BrewTimer.css';
 
 export interface BrewTimerHandle {
@@ -36,6 +38,11 @@ export interface BrewTimerProps {
   readonly ref?: React.Ref<BrewTimerHandle>;
   readonly kitchenFactories?: KitchenAdapterFactories;
   readonly clock?: BrewTimerClock;
+  /** C-22 D-06: recipe name and one-line summary for the focus header on desktop. */
+  readonly recipeTitle?: string;
+  readonly recipeSummary?: string;
+  /** C-22 D-09: lets the station make the rest of the page inert while focus mode is open. */
+  readonly onFocusModeChange?: (focused: boolean) => void;
 }
 
 const FLASH_MS = 700;
@@ -69,6 +76,20 @@ const Icon = {
       <path d="M11 5 6 9H3v6h3l5 4V5Z" />
       <path d="M15.5 8.5a5 5 0 0 1 0 7" />
       <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  ),
+  focus: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9V4h5" />
+      <path d="M20 9V4h-5" />
+      <path d="M4 15v5h5" />
+      <path d="M20 15v5h-5" />
+    </svg>
+  ),
+  close: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <line x1="6" y1="6" x2="18" y2="18" />
+      <line x1="18" y1="6" x2="6" y2="18" />
     </svg>
   ),
   muted: (
@@ -112,6 +133,9 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
   ref,
   kitchenFactories,
   clock,
+  recipeTitle,
+  recipeSummary,
+  onFocusModeChange,
 }) => {
   const kitchen = useKitchenAdapters(kitchenFactories);
   const timer = useBrewTimer({
@@ -125,6 +149,12 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
   const panelRef = useRef<HTMLElement>(null);
   const isBelowLg = useMediaQuery(BELOW_LG_QUERY);
   const isPanelInView = useIsInView(panelRef);
+  const focusButtonRef = useRef<HTMLButtonElement>(null);
+  const focusMode = useFocusMode(panelRef, focusButtonRef);
+  const isFocus = focusMode.focused;
+  useEffect(() => {
+    onFocusModeChange?.(isFocus);
+  }, [isFocus, onFocusModeChange]);
   const { status, snapshot, flashKey } = timer;
   const isIdle = status === 'idle';
   const isCompleted = status === 'completed';
@@ -137,7 +167,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
   const nextPhase = phases[activeIndex + 1] ?? null;
   const phaseDuration = Math.max(0, phase.endTimeSeconds - phase.startTimeSeconds);
   // Idle previews show each phase mid-way: pouring, half-drained or half-settled (C-19).
-  const sceneProgress = isIdle ? IDLE_PREVIEW_PROGRESS : Math.round(snapshot.phaseProgress * 100) / 100;
+  const sceneProgress = isIdle ? idlePreviewProgress(phase) : Math.round(snapshot.phaseProgress * 100) / 100;
   const ringProgress = isIdle ? 0 : snapshot.phaseProgress;
   const elapsed = isIdle ? 0 : snapshot.elapsedSeconds;
   const remaining = isIdle
@@ -291,7 +321,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
     else timer.start();
   };
 
-  const showStartBar = isIdle && isStartEnabled && isPanelInView === false;
+  const showStartBar = isIdle && isStartEnabled && isPanelInView === false && !isFocus;
 
   const primary =
     status === 'running'
@@ -323,7 +353,10 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
   return (
     <aside
       ref={panelRef}
-      aria-label={t('brew.timer.panelAria')}
+      role={isFocus ? 'dialog' : undefined}
+      aria-modal={isFocus ? 'true' : undefined}
+      aria-label={t(isFocus ? 'brew.timer.focus.dialogAria' : 'brew.timer.panelAria')}
+      data-focus={isFocus ? 'true' : 'false'}
       data-status={status}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       className="brew-timer order-2 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24 timer-panel-surface border border-border-subtle rounded-[18px] shadow-xl"
@@ -349,6 +382,12 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
           )}
           {isIdle && <span className="brew-timer-pill brew-timer-pill--hint">{t('brew.kitchen.idleHint')}</span>}
         </div>
+        {isFocus && recipeTitle && (
+          <div className="brew-timer-focus-head">
+            <b>{recipeTitle}</b>
+            {recipeSummary && <span>{recipeSummary}</span>}
+          </div>
+        )}
         <button
           type="button"
           className="brew-timer-mute pressable"
@@ -357,6 +396,15 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
           onClick={kitchen.toggleMute}
         >
           {kitchen.muted ? Icon.muted : Icon.sound}
+        </button>
+        <button
+          ref={focusButtonRef}
+          type="button"
+          className="brew-timer-mute brew-timer-focus-toggle pressable"
+          aria-label={t(isFocus ? 'brew.timer.focus.exit' : 'brew.timer.focus.enter')}
+          onClick={isFocus ? focusMode.exit : focusMode.enter}
+        >
+          {isFocus ? Icon.close : Icon.focus}
         </button>
       </div>
 
@@ -440,6 +488,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
 
       </div>
 
+      <div className="brew-timer-navrow">
       <div className="brew-timer-phasehead">
         <b>
           {t('brew.timer.phaseOf', { current: activeIndex + 1, total: phases.length, title: resolvePhaseTitle(phase) })}
@@ -472,7 +521,9 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
           {Icon.next}
         </button>
       </div>
+      </div>
 
+      {!isFocus && (
       <div className="brew-timer-dots" role="group" aria-label={t('brew.timer.phasesGroupAria')}>
         {phases.map((p, idx) => (
           <button
@@ -485,6 +536,7 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
           />
         ))}
       </div>
+      )}
 
       {isCompleted ? (
         <div className="brew-timer-done" role="status">
@@ -570,6 +622,10 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
             </div>
           </div>
           </div>
+          {isFocus ? (
+            <UpcomingSteps phases={phases} activeIndex={activeIndex} reducedMotion={reducedMotion} />
+          ) : (
+          <>
           <p className="brew-timer-swipe-hint" aria-hidden="true">{t('brew.timer.swipeHint')}</p>
 
           <div className="brew-timer-next">
@@ -586,6 +642,8 @@ export const BrewTimer: React.FC<BrewTimerProps> = ({
               </span>
             )}
           </div>
+          </>
+          )}
         </>
       )}
 

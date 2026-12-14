@@ -9,6 +9,8 @@ import { AeroCup, AeroPressBody, EspressoBody, FrenchPressBody, PourOverBody } f
 import { Bubbles, PourStreamFx, SpoonFx, SwirlVortexFx } from './scene/SceneEffects';
 import { cssVars } from './scene/SceneLayers';
 import { useCameraTilt } from './scene/useCameraTilt';
+import { useRestingGrains } from './scene/useRestingGrains';
+import { browserClock, type BrewTimerClock } from '../hooks/useBrewTimer';
 import './scene/brew-scene.css';
 
 export { POUR_THEN_STIR_SPLIT } from '../scene/scene-state';
@@ -60,6 +62,10 @@ export interface ProceduralBrewSceneProps {
   readonly phaseIndex?: number;
   /** Freezes every continuous animation in place (paused or completed brew). */
   readonly paused?: boolean;
+  /** Frame scheduler for the resting grains (injectable for tests). */
+  readonly clock?: BrewTimerClock;
+  /** C-22 D-08: total brew time in ms while brewing; without it resting grains use their own counter. */
+  readonly restingElapsedMs?: () => number;
 }
 
 /**
@@ -77,6 +83,8 @@ export const ProceduralBrewScene = memo(function ProceduralBrewScene({
   phases,
   phaseIndex,
   paused = false,
+  clock = browserClock,
+  restingElapsedMs,
 }: ProceduralBrewSceneProps) {
   const osReducedMotion = usePrefersReducedMotion();
   const effectiveReducedMotion = reducedMotion ?? osReducedMotion;
@@ -95,6 +103,12 @@ export const ProceduralBrewScene = memo(function ProceduralBrewScene({
     cssVars({ '--cam-sin': Math.sin(targetAngle).toFixed(4), '--cam-cos': Math.cos(targetAngle).toFixed(4) }),
   );
   useCameraTilt(wrapperRef, targetAngle, effectiveReducedMotion);
+  useRestingGrains(
+    wrapperRef,
+    paused || effectiveReducedMotion ? 'frozen' : restingElapsedMs ? 'live' : 'idle',
+    clock,
+    restingElapsedMs,
+  );
 
   const flipping = state.orientation === 'flipping';
   const swirling = state.agitator === 'vessel_swirl';

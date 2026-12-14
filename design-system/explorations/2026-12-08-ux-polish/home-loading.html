@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Propuestas — carga del inicio</title>
+<link rel="stylesheet" href="../../tokens.css" />
+<script src="../../brand.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); }
+  header.doc { max-width: 1320px; margin: 0 auto; padding: 32px 20px 8px; }
+  header.doc h1 { font-size: var(--text-2xl); margin: 0 0 6px; letter-spacing: var(--tracking-tight); }
+  header.doc p { color: var(--text-secondary); margin: 0 0 6px; max-width: 760px; line-height: 1.5; font-size: var(--text-sm); }
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-strong); color: var(--accent-gold); margin-right: 6px; }
+  .grid { max-width: 1320px; margin: 0 auto; padding: 16px 20px 48px; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .option h2 { font-size: var(--text-lg); margin: 0 0 4px; }
+  .option .meta { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px; min-height: 54px; }
+  .option.recommended h2::after { content: 'Recomendada'; margin-left: 8px; font-size: 11px; font-family: var(--font-mono); color: var(--text-on-accent); background: var(--accent-gold); padding: 2px 7px; border-radius: 6px; vertical-align: middle; }
+
+  /* Phone frame: a 390x844 viewport scaled to fit the column. */
+  .phone { position: relative; width: 100%; aspect-ratio: 390 / 640; border-radius: 28px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-canvas); box-shadow: var(--shadow-card); }
+  .appbar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-glass); }
+  .appbar .logo { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border-strong); }
+  .appbar b { font-size: 14px; }
+  .hero { position: relative; margin: 14px; height: 46%; border-radius: 18px; overflow: hidden; background: var(--bg-dark-card); }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.82) contrast(1.08) saturate(1.15); }
+  .hero .copy { position: absolute; left: 16px; right: 16px; bottom: 16px; }
+  .hero .copy b { display: block; font-size: 20px; line-height: 1.15; }
+  .hero .copy span { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 10px; background: var(--accent-primary); color: var(--text-on-accent); font-weight: 700; font-size: 13px; }
+  .cards { margin: 0 14px; display: grid; gap: 10px; }
+  .card { height: 64px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+  .replay { margin-top: 10px; font: inherit; font-size: 12px; font-weight: 600; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 12px; cursor: pointer; transition: transform 160ms var(--ease-out); }
+  .replay:active { transform: scale(0.97); }
+
+  /* ---------- A: brown splash with a dark bean (timer.coffee-like) ---------- */
+  .splash { position: absolute; inset: 0; display: grid; place-items: center; background: var(--accent-primary); z-index: 5; transition: opacity 420ms var(--ease-out); }
+  .splash svg { width: 76px; height: 104px; animation: beanBreath 1.6s var(--ease-in-out) infinite; }
+  .splash small { position: absolute; bottom: 22%; font-family: var(--font-mono); font-size: 11px; color: var(--text-on-accent); letter-spacing: var(--tracking-wide); }
+  .loaded .splash { opacity: 0; pointer-events: none; }
+  @keyframes beanBreath { 0%, 100% { transform: scale(0.94) rotate(-8deg); } 50% { transform: scale(1.04) rotate(4deg); } }
+
+  /* ---------- B: minimal bean pattern as hero placeholder ---------- */
+  .pattern { position: absolute; inset: 0; z-index: 2; background-color: var(--bg-dark-card); transition: opacity 500ms var(--ease-out); overflow: hidden; }
+  .pattern svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pattern::after { content: ''; position: absolute; inset: 0; width: 60%; background: linear-gradient(100deg, transparent, var(--bg-glass), transparent); transform: translateX(-120%); animation: sweep 1.6s var(--ease-in-out) infinite; }
+  .loaded .pattern { opacity: 0; }
+  @keyframes sweep { to { transform: translateX(260%); } }
+
+  /* ---------- C: no loader — dominant color + blurred preview + fade-in ---------- */
+  .lqip { position: absolute; inset: 0; background: linear-gradient(160deg, var(--bg-beans-top), var(--bg-dark-card) 55%, var(--bg-beans-deep)); }
+  .lqip img.blur { filter: blur(18px) brightness(0.7); transform: scale(1.12); }
+  .c .hero img.full { opacity: 0; transition: opacity 450ms var(--ease-out); }
+  .c.loaded .hero img.full { opacity: 1; }
+
+  /* ---------- D: warm skeleton ---------- */
+  .sk { position: absolute; inset: 0; z-index: 3; background: var(--bg-surface); transition: opacity 400ms var(--ease-out); overflow: hidden; }
+  .sk i { position: absolute; display: block; border-radius: 8px; background: var(--bg-elevated); }
+  .sk::after { content: ''; position: absolute; inset: 0; width: 50%; background: linear-gradient(100deg, transparent, var(--bg-glass), transparent); transform: translateX(-120%); animation: sweep 1.4s var(--ease-in-out) infinite; }
+  .loaded .sk { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .splash svg, .pattern::after, .sk::after { animation: none; }
+    .splash, .pattern, .sk, .c .hero img.full { transition: opacity 200ms linear; }
+  }
+
+  section.notes { max-width: 1320px; margin: 0 auto; padding: 0 20px 56px; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+  section.notes h2 { color: var(--text-primary); font-size: var(--text-lg); }
+  section.notes code { font-family: var(--font-mono); font-size: 12px; color: var(--accent-gold); }
+</style>
+</head>
+<body>
+<header class="doc">
+  <span class="tag">Exploración · pendiente de aprobación</span><span class="tag">Design system rev. 8</span>
+  <h1>Carga del inicio: cuatro propuestas</h1>
+  <p>Hoy el hero aparece de golpe y las tarjetas se ven cargar. Cada marco simula un teléfono de 390×844 con una carga lenta (2,2 s). Tocá "Repetir" para volver a ver la animación. Colores y radios salen solo de <code>tokens.css</code>; el texto de marca usa <span data-brand-name>Atelier Brew</span> desde <code>brand.js</code>.</p>
+</header>
+
+<div class="grid">
+  <article class="option" data-option="a">
+    <h2>A · Grano que respira</h2>
+    <p class="meta">Pantalla marrón con un grano oscuro que late (escala y giro leve, solo transform). Se desvanece cuando el hero terminó de cargar. Es la idea del usuario, estilo timer.coffee.</p>
+    <div class="phone">
+      <div class="splash" aria-hidden="true">
+        <svg viewBox="0 0 76 104"><ellipse cx="38" cy="52" rx="34" ry="48" fill="var(--bg-canvas)"/><path d="M38 8 C 26 34, 50 70, 38 96" fill="none" stroke="var(--accent-primary)" stroke-width="4" stroke-linecap="round"/></svg>
+        <small>Preparando la barra…</small>
+      </div>
+      <div class="appbar"><span class="logo"></span><b data-brand-name>Atelier Brew</b></div>
+      <div class="hero"><img src="../../assets/photos/pro-machine-moody.jpg" alt="" /><div class="copy"><b>Precisión de barra en cada extracción.</b><span>Abrir Hario V60</span></div></div>
+      <div class="cards"><div class="card"></div><div class="card"></div></div>
+    </div>
+    <button class="replay" type="button">Repetir</button>
+  </article>
+
+  <article class="option" data-option="b">
+    <h2>B · Estampado de granos</h2>
+    <p class="meta">El hero muestra un patrón minimalista de granos (contorno fino, sin relleno) con un brillo que lo recorre. La foto entra encima con fundido. El resto de la página ya es usable.</p>
+    <div class="phone">
+      <div class="appbar"><span class="logo"></span><b data-brand-name>Atelier Brew</b></div>
+      <div class="hero">
+        <div class="pattern" aria-hidden="true">
+          <svg><defs><pattern id="beans" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><ellipse cx="14" cy="14" rx="7" ry="10" fill="none" stroke="var(--bg-bean-border)" stroke-width="1.2"/><path d="M14 5 C 11 11, 17 17, 14 23" fill="none" stroke="var(--bg-bean-border)" stroke-width="1.2"/><ellipse cx="37" cy="37" rx="5" ry="7" fill="none" stroke="var(--border-subtle)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#beans)"/></svg>
+        </div>
+        <img src="../../assets/photos/pro-machine-moody.jpg" alt="" />
+        <div class="copy"><b>Precisión de barra en cada extracción.</b><span>Abrir Hario V60</span></div>
+      </div>
+      <div class="cards"><div class="card"></div><div class="card"></div></div>
+    </div>
+    <button class="replay" type="button">Repetir</button>
+  </article>
+
+  <article class="option recommended c" data-option="c">
+    <h2>C · Sin loader: color, desenfoque y fundido</h2>
+    <p class="meta">Nada bloquea: el hero arranca con un degradé del tono de la foto y una miniatura desenfocada (≈1 KB, en línea); la foto real se precarga y entra con un fundido de 450 ms. Es lo que menos espera agrega.</p>
+    <div class="phone">
+      <div class="appbar"><span class="logo"></span><b data-brand-name>Atelier Brew</b></div>
+      <div class="hero">
+        <div class="lqip"><img class="blur" src="../../assets/photos/pro-machine-moody.jpg" alt="" /></div>
+        <img class="full" src="../../assets/photos/pro-machine-moody.jpg" alt="" />
+        <div class="copy"><b>Precisión de barra en cada extracción.</b><span>Abrir Hario V60</span></div>
+      </div>
+      <div class="cards"><div class="card"></div><div class="card"></div></div>
+    </div>
+    <button class="replay" type="button">Repetir</button>
+  </article>
+
+  <article class="option" data-option="d">
+    <h2>D · Esqueleto cálido</h2>
+    <p class="meta">Bloques marrones con la forma del hero, el título y las tarjetas, con un brillo suave. Comunica estructura, pero en una app que carga rápido puede verse como un parpadeo.</p>
+    <div class="phone">
+      <div class="appbar"><span class="logo"></span><b data-brand-name>Atelier Brew</b></div>
+      <div class="hero">
+        <div class="sk" aria-hidden="true"><i style="left:16px;right:80px;bottom:58px;height:18px"></i><i style="left:16px;right:140px;bottom:36px;height:14px"></i><i style="left:16px;width:120px;bottom:14px;height:30px;border-radius:10px"></i></div>
+        <img src="../../assets/photos/pro-machine-moody.jpg" alt="" />
+        <div class="copy"><b>Precisión de barra en cada extracción.</b><span>Abrir Hario V60</span></div>
+      </div>
+      <div class="cards"><div class="card"></div><div class="card"></div></div>
+    </div>
+    <button class="replay" type="button">Repetir</button>
+  </article>
+</div>
+
+<section class="notes">
+  <h2>Lo que va con cualquier opción</h2>
+  <ul>
+    <li><b>Precarga del hero</b>: <code>&lt;link rel="preload" as="image" href="/images/coffee/pro-machine-moody.jpg" fetchpriority="high"&gt;</code> en <code>index.html</code>, así la foto se pide antes de que cargue React.</li>
+    <li><b>Formatos livianos</b>: versiones WebP/AVIF de 640 y 1200 px con <code>srcset</code> (ya está en el backlog "Imágenes para la PWA"). En la estación, la foto de molienda de 600 px se muestra a 176 px: Lighthouse estima 74 KB de ahorro.</li>
+    <li><b>Sin saltos</b>: las fotos ya declaran <code>width</code>/<code>height</code>; el fallback de carga de ruta ahora ocupa toda la pantalla para que el pie no se vea y salte (CLS 0,156 en Lighthouse).</li>
+    <li><b>Propuesta combinada</b>: C siempre y A solo si la primera visita tarda más de 400 ms (con caché o PWA, nunca se ve).</li>
+  </ul>
+</section>
+
+<script>
+  const SIMULATED_LOAD_MS = 2200;
+  function play(option) {
+    option.classList.remove('loaded');
+    clearTimeout(option._t);
+    option._t = setTimeout(() => option.classList.add('loaded'), SIMULATED_LOAD_MS);
+  }
+  document.querySelectorAll('.option').forEach((option) => {
+    play(option);
+    option.querySelector('.replay').addEventListener('click', () => play(option));
+  });
+</script>
+</body>
+</html>
