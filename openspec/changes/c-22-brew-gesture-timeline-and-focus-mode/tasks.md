@@ -27,14 +27,14 @@
 
 ## 3. Modo foco y cronograma
 
-- [ ] 3.1 Botón "Modo foco" (44 px, cuatro esquinas, a la derecha del de sonido) y estado `focus` en `BrewTimer`. El mismo `<aside>` pasa a página completa con `role="dialog"`, `aria-modal` y nombre accesible. Tests de entrada en `idle`, `running` y `paused` sin que cambie el reloj.
-- [ ] 3.2 X en el lugar del botón de entrada y Escape para salir, con el foco de vuelta en el botón de entrada; el Tab queda retenido dentro del modo. Tests de componente.
-- [ ] 3.3 Atrás cierra el foco (D-06, D-09): entrada en el historial con `history.pushState` marcada en `history.state`; la X y Escape la descartan; después de recargar, Atrás salta esa entrada una vez. Tests con el historial del navegador simulado, sin cambiar de ruta ni de estado del temporizador.
-- [ ] 3.4 Lista de pasos siguientes (D-06): filas de 44 px sin scroll ni recuadro, solo las que entran enteras (`ResizeObserver`); sube con la fila que se apaga en 360 ms al avanzar y baja al volver; "Último paso" con check; no se mueve en pausa ni al espiar; fundido de 140 ms con movimiento reducido. Tests.
-- [ ] 3.5 Distribución de D-06 en `BrewTimer.css`: flechas a los lados del título de la fase, sin puntos ni "Siguiente" en foco, botones lado a lado fijos abajo; una columna en el celular y dos desde 1024 px (anillo de 340 px y escena de 320 px), con el nombre de la receta y el resumen en la barra superior de escritorio. Bloqueo de scroll del documento, barra fija de inicio oculta y entrada sin animación con `prefers-reduced-motion`.
-- [ ] 3.6 Estación detrás del foco (D-09): el resto de la estación con `inert` y `content-visibility: hidden` mientras el foco está abierto; al salir, el cronograma al día sin animar lo que cambió. Tests.
-- [ ] 3.7 Cronograma fuera del foco (D-09): la fila se desliza a la derecha y se apaga mientras la lista sube, en un solo movimiento de 360 ms; con movimiento reducido, fundido. Actualizar `PhaseTimelinePreview`, `useFlipList` y sus tests.
-- [ ] 3.8 Textos de D-07 en `src/i18n/locales/es/ui.json`, sin textos fijos en componentes.
+- [x] 3.1 Botón "Modo foco" (44 px, cuatro esquinas, a la derecha del de sonido) y estado `focus` en `BrewTimer`. El mismo `<aside>` pasa a página completa con `role="dialog"`, `aria-modal` y nombre accesible. Tests de entrada en `idle`, `running` y `paused` sin que cambie el reloj.
+- [x] 3.2 X en el lugar del botón de entrada y Escape para salir, con el foco de vuelta en el botón de entrada; el Tab queda retenido dentro del modo. Tests de componente.
+- [x] 3.3 Atrás cierra el foco (D-06, D-09): entrada en el historial con `history.pushState` marcada en `history.state`; la X y Escape la descartan; después de recargar, Atrás salta esa entrada una vez. Tests con el historial del navegador simulado, sin cambiar de ruta ni de estado del temporizador.
+- [x] 3.4 Lista de pasos siguientes (D-06): filas de 44 px sin scroll ni recuadro, solo las que entran enteras (`ResizeObserver`); sube con la fila que se apaga en 360 ms al avanzar y baja al volver; "Último paso" con check; no se mueve en pausa ni al espiar; fundido de 140 ms con movimiento reducido. Tests.
+- [x] 3.5 Distribución de D-06 en `BrewTimer.css`: flechas a los lados del título de la fase, sin puntos ni "Siguiente" en foco, botones lado a lado fijos abajo; una columna en el celular y dos desde 1024 px (anillo de 340 px y escena de 320 px), con el nombre de la receta y el resumen en la barra superior de escritorio. Bloqueo de scroll del documento, barra fija de inicio oculta y entrada sin animación con `prefers-reduced-motion`.
+- [x] 3.6 Estación detrás del foco (D-09): el resto de la estación con `inert` y `content-visibility: hidden` mientras el foco está abierto; al salir, el cronograma al día sin animar lo que cambió. Tests.
+- [x] 3.7 Cronograma fuera del foco (D-09): la fila se desliza a la derecha y se apaga mientras la lista sube, en un solo movimiento de 360 ms; con movimiento reducido, fundido. Actualizar `PhaseTimelinePreview`, `useFlipList` y sus tests.
+- [x] 3.8 Textos de D-07 en `src/i18n/locales/es/ui.json`, sin textos fijos en componentes.
 
 ## 4. Verificación
 

@@ -80,7 +80,7 @@ describe('BrewStationView live execution (C-08)', () => {
     const liveRow = screen.getByRole('button', { name: /^0:45 Vertido 1/i });
     expect(liveRow.className).toContain('brew-timer-row-live');
     // C-17 D-09: completed phases leave the timeline and live behind "Completados (N)"
-    advance(300);
+    advance(400); // C-22 D-09: the finished row leaves in 360 ms
     expect(screen.queryByRole('button', { name: /^0:00 Bloom/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Completados (1)' }));
     expect(screen.getByRole('button', { name: /^0:00 Bloom/i }).className).toContain('brew-timer-row-done');

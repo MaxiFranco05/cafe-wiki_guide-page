@@ -366,6 +366,13 @@
       "phaseAnnouncement": "Fase {index}: {title}",
       "ringAria": "Avance de la fase: {percent}%",
       "phasesGroupAria": "Fases de la receta",
+      "focus": {
+        "enter": "Modo foco",
+        "exit": "Salir del modo foco",
+        "dialogAria": "Preparación en modo foco",
+        "upcomingTitle": "Pasos siguientes",
+        "upcomingItem": "{start} · {title} · → {cumulative} g"
+      },
       "panelAria": "Temporizador de preparación",
       "stageAria": "Escena de la preparación en curso"
     },

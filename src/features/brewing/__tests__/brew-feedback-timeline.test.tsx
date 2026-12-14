@@ -222,9 +222,14 @@ describe('Brew Feedback & Phase Timeline Components (Strict TDD)', () => {
 
         rerender(renderTimeline({ activeIndex: 1, completed: false }));
         // leaving animation first, then removed
+        // C-22 D-09: the row slides right and fades while the list rises, in one 360 ms movement.
         expect(bloomRow()?.className).toContain('is-leaving');
         act(() => {
           vi.advanceTimersByTime(250);
+        });
+        expect(bloomRow()?.className).toContain('is-leaving');
+        act(() => {
+          vi.advanceTimersByTime(150);
         });
         expect(bloomRow()).toBeNull();
 

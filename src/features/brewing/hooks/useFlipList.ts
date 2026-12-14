@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
-const FLIP_DURATION_MS = 200;
-const FLIP_EASING = 'cubic-bezier(0.23, 1, 0.32, 1)';
+/** C-22 D-09: same movement as the focus list (360 ms, --ease-in-out). */
+const FLIP_DURATION_MS = 360;
+const FLIP_EASING = 'cubic-bezier(0.77, 0, 0.175, 1)';
 
 /**
  * FLIP for a list whose items disappear: remembers where each `[data-flip-key]` child was and,

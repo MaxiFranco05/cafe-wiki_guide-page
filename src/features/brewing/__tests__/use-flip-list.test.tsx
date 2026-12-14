@@ -44,7 +44,8 @@ describe('useFlipList (C-17 D-09)', () => {
     expect(animate).toHaveBeenCalledTimes(2);
     expect(animate).toHaveBeenCalledWith(
       [{ transform: 'translateY(40px)' }, { transform: 'translateY(0)' }],
-      expect.objectContaining({ duration: 200 })
+      // C-22 D-09: the rows rise in the same 360 ms movement as the focus list.
+      expect.objectContaining({ duration: 360, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' })
     );
   });
 
